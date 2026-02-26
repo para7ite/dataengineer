@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive SQL & Data Warehouse Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Set theme on initial load
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .code-block {
+            background-color: #1e293b; /* slate-800 */
+            color: #e2e8f0; /* slate-200 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            position: relative;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #475569; /* slate-600 */
+            color: #f8fafc; /* slate-50 */
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover { background-color: #64748b; /* slate-500 */ }
+        .nav-link { transition: all 0.2s; }
+        .nav-link.active {
+            background-color: #e2e8f0; /* slate-200 */
+            color: #0f172a; /* slate-900 */
+            font-weight: 600;
+        }
+        .dark .nav-link.active {
+            background-color: #334155; /* slate-700 */
+            color: #f8fafc; /* slate-50 */
+        }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+        .diagram-box {
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .diagram-box.active {
+            border-color: #6366f1; /* indigo-500 */
+            background-color: #e0e7ff; /* indigo-100 */
+            transform: scale(1.05);
+        }
+        .dark .diagram-box.active { background-color: #3730a3; /* indigo-800 */ }
+        table th, table td { border-bottom: 1px solid #e2e8f0; }
+        .dark table th, .dark table td { border-color: #334155; }
+        
+        /* Custom scrollbar for sidebar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+
+    <div class="flex h-screen">
+        <aside class="w-64 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex-shrink-0 flex flex-col">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">SQL Guide</h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Interactive Notes</p>
+                </div>
+                 <button id="theme-toggle" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500">
+                    <svg id="theme-icon-light" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    <svg id="theme-icon-dark" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 10.607a1 1 0 011.414 0l.707-.707a1 1 0 111.414 1.414l-.707.707a1 1 0 01-1.414 0zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z"></path></svg>
+                </button>
+            </div>
+            <nav id="sidebar-nav" class="p-2 flex flex-col space-y-1 flex-grow overflow-y-auto text-sm">
+                <a href="#" class="nav-link active px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="commands">1. SQL Command Categories</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="datatypes">2. Data Types & Constraints</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="normalization">3. Database Normalization</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="keys">4. Keys in DBMS</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="joins">5. SQL Joins</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="intermediate">6. Intermediate & Execution</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="acid">7. ACID Properties</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="advanced">8. Advanced & Data Warehouse</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="best-practices">9. Best Practices</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="interview">10. Interview Questions</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="triggers">11. Triggers & Integrity</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-indigo-600 dark:text-indigo-400 font-bold" data-target="my-notes">★ My Notes</a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-8 lg:p-10 overflow-y-auto">
+            
+            <section id="commands" class="content-section active">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">1. SQL Command Categories</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">SQL commands are broadly classified into four main categories based on their functionality.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
+                        <h3 class="text-xl font-bold mb-2">DDL (Data Definition)</h3>
+                        <p class="text-sm mb-2 text-slate-500">Define or modify database structure.</p>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">CREATE</code>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">ALTER</code>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">DROP</code>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">TRUNCATE</code>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border-l-4 border-green-500">
+                        <h3 class="text-xl font-bold mb-2">DML (Data Manipulation)</h3>
+                        <p class="text-sm mb-2 text-slate-500">Manage data within schema objects.</p>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">SELECT</code>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">INSERT</code>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">UPDATE</code>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">DELETE</code>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border-l-4 border-yellow-500">
+                        <h3 class="text-xl font-bold mb-2">DCL (Data Control)</h3>
+                        <p class="text-sm mb-2 text-slate-500">Control access to data.</p>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">GRANT</code>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">REVOKE</code>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border-l-4 border-purple-500">
+                        <h3 class="text-xl font-bold mb-2">TCL (Transaction Control)</h3>
+                        <p class="text-sm mb-2 text-slate-500">Manage transactions.</p>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">COMMIT</code>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">ROLLBACK</code>
+                        <code class="text-sm bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">SAVEPOINT</code>
+                    </div>
+                </div>
+            </section>
+
+            <section id="datatypes" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">2. Data Types & Constraints</h2>
+                
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm mb-8">
+                    <h3 class="text-xl font-semibold mb-4">CHAR vs. VARCHAR2</h3>
+                    <ul class="space-y-3">
+                        <li><strong>CHAR:</strong> Fixed-length. Padded with spaces if input is shorter.</li>
+                        <li><strong>VARCHAR2:</strong> Variable-length. Uses only necessary storage. Saves space.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-semibold mb-4">Common Constraints</h3>
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800">
+                                    <th class="p-3">Constraint</th>
+                                    <th class="p-3">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold text-indigo-600">NOT NULL</td><td class="p-3">Column cannot have NULL value.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold text-indigo-600">UNIQUE</td><td class="p-3">All values must be different.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold text-indigo-600">PRIMARY KEY</td><td class="p-3">UNIQUE + NOT NULL. Uniquely identifies row.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold text-indigo-600">FOREIGN KEY</td><td class="p-3">Links to a PRIMARY KEY in another table.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold text-indigo-600">CHECK</td><td class="p-3">Ensures values satisfy a condition.</td></tr>
+                                <tr><td class="p-3 font-semibold text-indigo-600">DEFAULT</td><td class="p-3">Sets a default value if none specified.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h4 class="font-semibold mb-2">Example: DEFAULT Constraint</h4>
+                    <div class="code-block mb-4">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code>CREATE TABLE Employees (
+    EmployeeID INT PRIMARY KEY,
+    EmployeeName VARCHAR(255) NOT NULL,
+    Department VARCHAR(100) DEFAULT 'Unassigned',
+    HireDate DATE DEFAULT GETDATE()
+);</code></pre>
+                    </div>
+
+                    <h4 class="font-semibold mb-2">Example: UNIQUE Constraint</h4>
+                    <div class="code-block">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code>CREATE TABLE Users (
+    UserID INT PRIMARY KEY,
+    Username VARCHAR(50) UNIQUE,
+    Email VARCHAR(100) UNIQUE NOT NULL
+);</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="normalization" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">3. Database Normalization</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Organizing columns and tables to minimize redundancy and improve integrity.</p>
+                
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <div id="normalization-tabs" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center mb-6">
+                        <div class="diagram-box active p-4 bg-slate-50 dark:bg-slate-800 rounded-lg" data-target="1nf">
+                            <h4 class="font-semibold">1st Normal Form (1NF)</h4>
+                            <p class="text-xs text-slate-500">Atomic values only.</p>
+                        </div>
+                        <div class="diagram-box p-4 bg-slate-50 dark:bg-slate-800 rounded-lg" data-target="2nf">
+                            <h4 class="font-semibold">2nd Normal Form (2NF)</h4>
+                            <p class="text-xs text-slate-500">No partial dependencies.</p>
+                        </div>
+                        <div class="diagram-box p-4 bg-slate-50 dark:bg-slate-800 rounded-lg" data-target="3nf">
+                            <h4 class="font-semibold">3rd Normal Form (3NF)</h4>
+                            <p class="text-xs text-slate-500">No transitive dependencies.</p>
+                        </div>
+                    </div>
+
+                    <div id="normalization-content">
+                        <div data-id="1nf" class="content-section active">
+                            <h3 class="text-xl font-semibold mb-2">First Normal Form (1NF)</h3>
+                            <ul class="list-disc list-inside mb-4">
+                                <li>All attributes must be atomic (indivisible).</li>
+                                <li>No repeating groups or arrays.</li>
+                                <li>Each row is unique.</li>
+                            </ul>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <div>
+                                    <p class="text-red-500 font-bold mb-2">❌ Before 1NF (Multi-valued)</p>
+                                    <table class="w-full text-sm">
+                                        <thead><tr class="bg-red-50 dark:bg-red-900/20"><th>ID</th><th>Name</th><th>Courses</th></tr></thead>
+                                        <tbody><tr><td>1</td><td>Alice</td><td>SQL, Java</td></tr></tbody>
+                                    </table>
+                                </div>
+                                <div>
+                                    <p class="text-green-500 font-bold mb-2">✅ After 1NF (Atomic)</p>
+                                    <table class="w-full text-sm">
+                                        <thead><tr class="bg-green-50 dark:bg-green-900/20"><th>ID</th><th>Name</th><th>Course</th></tr></thead>
+                                        <tbody>
+                                            <tr><td>1</td><td>Alice</td><td>SQL</td></tr>
+                                            <tr><td>1</td><td>Alice</td><td>Java</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div data-id="2nf" class="content-section">
+                            <h3 class="text-xl font-semibold mb-2">Second Normal Form (2NF)</h3>
+                            <ul class="list-disc list-inside mb-4">
+                                <li>Must be in 1NF.</li>
+                                <li><strong>No Partial Dependencies:</strong> Non-prime attributes must depend on the <em>whole</em> key, not just part of a composite key.</li>
+                            </ul>
+                            <p class="mb-2 font-semibold">Problem:</p>
+                            <p class="mb-4 text-sm text-slate-600">Key is {STUD_NO, COURSE_NO}. COURSE_FEE depends only on COURSE_NO (partial).</p>
+                            
+                            <p class="text-green-500 font-bold mb-2">✅ Solution: Split Tables</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <p class="font-semibold text-sm">Student-Course</p>
+                                    <table class="w-full text-sm">
+                                        <thead><tr class="bg-slate-100 dark:bg-slate-800"><th>STUD_NO</th><th>COURSE_NO</th></tr></thead>
+                                        <tbody><tr><td>1</td><td>C101</td></tr><tr><td>1</td><td>C102</td></tr></tbody>
+                                    </table>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-sm">Course Details</p>
+                                    <table class="w-full text-sm">
+                                        <thead><tr class="bg-slate-100 dark:bg-slate-800"><th>COURSE_NO</th><th>COURSE_FEE</th></tr></thead>
+                                        <tbody><tr><td>C101</td><td>500</td></tr><tr><td>C102</td><td>600</td></tr></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div data-id="3nf" class="content-section">
+                            <h3 class="text-xl font-semibold mb-2">Third Normal Form (3NF)</h3>
+                            <ul class="list-disc list-inside mb-4">
+                                <li>Must be in 2NF.</li>
+                                <li><strong>No Transitive Dependencies:</strong> Non-prime attributes must depend only on the Key, not on other non-prime attributes.</li>
+                            </ul>
+                             <p class="mb-2 font-semibold">Problem:</p>
+                            <p class="mb-4 text-sm text-slate-600">ID → State → Country. Country depends on ID via State (Transitive).</p>
+                            
+                            <p class="text-green-500 font-bold mb-2">✅ Solution: Decompose</p>
+                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <p class="font-semibold text-sm">Candidate</p>
+                                    <table class="w-full text-sm">
+                                        <thead><tr class="bg-slate-100 dark:bg-slate-800"><th>ID</th><th>Name</th><th>State</th></tr></thead>
+                                        <tbody><tr><td>101</td><td>John</td><td>California</td></tr></tbody>
+                                    </table>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-sm">State-Country</p>
+                                    <table class="w-full text-sm">
+                                        <thead><tr class="bg-slate-100 dark:bg-slate-800"><th>State</th><th>Country</th></tr></thead>
+                                        <tbody><tr><td>California</td><td>USA</td></tr></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="keys" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">4. Keys in DBMS</h2>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800">
+                                    <th class="p-3">Key Type</th>
+                                    <th class="p-3">Unique?</th>
+                                    <th class="p-3">Nullable?</th>
+                                    <th class="p-3">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Primary Key</td><td class="p-3">✅</td><td class="p-3">❌</td><td class="p-3">Uniquely identifies row. Only 1 per table.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Candidate Key</td><td class="p-3">✅</td><td class="p-3">❌</td><td class="p-3">Minimal set of attributes to identify a row.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Super Key</td><td class="p-3">✅</td><td class="p-3">❌</td><td class="p-3">Any set of attributes that identifies a row.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Foreign Key</td><td class="p-3">❌</td><td class="p-3">✅</td><td class="p-3">Points to Primary Key in another table.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Unique Key</td><td class="p-3">✅</td><td class="p-3">✅ (1 null)</td><td class="p-3">Like PK but allows one null. Multiple allowed.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Composite Key</td><td class="p-3">✅</td><td class="p-3">❌</td><td class="p-3">PK made of 2+ columns.</td></tr>
+                                <tr><td class="p-3 font-semibold">Surrogate Key</td><td class="p-3">✅</td><td class="p-3">❌</td><td class="p-3">System-generated (e.g., Auto-Increment ID).</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="joins" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">5. SQL Joins</h2>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <ul class="space-y-2 mb-6 text-slate-700 dark:text-slate-300">
+                        <li><strong>INNER JOIN:</strong> Matching values in both tables.</li>
+                        <li><strong>LEFT JOIN:</strong> All from Left + Matched from Right.</li>
+                        <li><strong>RIGHT JOIN:</strong> All from Right + Matched from Left.</li>
+                        <li><strong>FULL JOIN:</strong> Match in either Left or Right.</li>
+                        <li><strong>CROSS JOIN:</strong> Cartesian product (all combinations).</li>
+                        <li><strong>SELF JOIN:</strong> Join a table with itself (Hierarchy).</li>
+                    </ul>
+
+                    <h3 class="text-xl font-semibold mb-2">Self Join Example</h3>
+                    <p class="mb-4 text-sm text-slate-600 dark:text-slate-400">Finding employees and their managers in the same table.</p>
+                    <div class="code-block">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code>SELECT e.Name AS EmployeeName, m.Name AS ManagerName
+FROM Employees e
+JOIN Employees m ON e.ManagerID = m.EmployeeID;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="intermediate" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">6. Intermediate Concepts & Execution</h2>
+                
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm mb-6 border-l-4 border-indigo-500">
+                    <h3 class="text-2xl font-bold mb-4">SQL Order of Execution</h3>
+                    
+                    <p class="mb-4 text-sm text-slate-500">Unlike the written order (SELECT first), the database engine processes queries in this specific logical order:</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-indigo-50 dark:bg-indigo-900/30">
+                                <tr>
+                                    <th class="p-3 w-16">Step</th>
+                                    <th class="p-3 w-32">Clause</th>
+                                    <th class="p-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">1</td><td class="p-3 font-bold">FROM</td><td class="p-3">Selects the table(s).</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">2</td><td class="p-3 font-bold">JOIN</td><td class="p-3">Combines tables based on conditions.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">3</td><td class="p-3 font-bold">ON</td><td class="p-3">Filters the join rows.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">4</td><td class="p-3 font-bold">WHERE</td><td class="p-3">Filters base rows (Pre-aggregation).</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">5</td><td class="p-3 font-bold">GROUP BY</td><td class="p-3">Aggregates data into groups.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">6</td><td class="p-3 font-bold">HAVING</td><td class="p-3">Filters aggregated groups.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">7</td><td class="p-3 font-bold">SELECT</td><td class="p-3">Selects columns to return.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">8</td><td class="p-3 font-bold">DISTINCT</td><td class="p-3">Removes duplicate rows.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">9</td><td class="p-3 font-bold">ORDER BY</td><td class="p-3">Sorts the result set.</td></tr>
+                                <tr><td class="p-3 font-mono">10</td><td class="p-3 font-bold">LIMIT / OFFSET</td><td class="p-3">Restricts number of rows returned.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2">Views</h3>
+                        <ul class="list-disc list-inside">
+                            <li><strong>Standard View:</strong> Virtual table. Query runs when accessed.</li>
+                            <li><strong>Materialized View:</strong> Physical copy. Faster, needs refreshing.</li>
+                        </ul>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                            <h3 class="text-xl font-semibold mb-2">WHERE vs HAVING</h3>
+                            <p><strong>WHERE:</strong> Filters rows <em>before</em> grouping.</p>
+                            <p><strong>HAVING:</strong> Filters groups <em>after</em> grouping.</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                            <h3 class="text-xl font-semibold mb-2">DELETE vs TRUNCATE</h3>
+                            <p><strong>DELETE:</strong> Row by row, slower, can rollback.</p>
+                            <p><strong>TRUNCATE:</strong> All at once, fast, cannot rollback (usually).</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2">Common Table Expressions (CTEs)</h3>
+                        <p class="mb-4 text-sm">Temporary named result set. Increases readability.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>WITH RegionalSales AS (
+    SELECT Region, SUM(Amount) AS TotalSales
+    FROM Sales
+    GROUP BY Region
+)
+SELECT Region, TotalSales
+FROM RegionalSales
+WHERE TotalSales > 100000;</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
+                        <h3 class="text-xl font-semibold mb-2">Recursive CTEs</h3>
+                        <p class="mb-4 text-sm">Useful for hierarchical data (e.g., Org charts, Folder structures).</p>
+                        <div class="code-block mb-4">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>WITH RECURSIVE cte_name AS (
+    -- 1️⃣ Anchor member (starting point)
+    SELECT base_columns FROM base_table WHERE base_condition
+    UNION ALL
+    -- 2️⃣ Recursive member
+    SELECT recursive_columns FROM base_table t
+    JOIN cte_name c ON t.parent_id = c.id
+)
+SELECT * FROM cte_name;</code></pre>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                            <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded">
+                                <span class="font-bold text-indigo-600">1. Anchor Member</span>
+                                <p class="text-xs mt-1">Runs once. Defines the start (Root node, Top level).</p>
+                            </div>
+                            <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded">
+                                <span class="font-bold text-indigo-600">2. Recursive Member</span>
+                                <p class="text-xs mt-1">Runs repeatedly. Uses previous results until no new rows appear.</p>
+                            </div>
+                            <div class="p-3 bg-slate-50 dark:bg-slate-800 rounded">
+                                <span class="font-bold text-indigo-600">3. UNION ALL</span>
+                                <p class="text-xs mt-1">Combines results. Mandatory (faster than UNION).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2">Window Functions</h3>
+                        <p class="mb-4">Perform calculations across related rows.</p>
+                        <table class="w-full text-left text-sm mb-4">
+                            <thead><tr class="bg-slate-100 dark:bg-slate-800"><th>Function</th><th>Behavior</th></tr></thead>
+                            <tbody>
+                                <tr><td class="p-2 font-mono">ROW_NUMBER()</td><td class="p-2">1, 2, 3, 4 (Unique sequential)</td></tr>
+                                <tr><td class="p-2 font-mono">RANK()</td><td class="p-2">1, 2, 2, 4 (Skips on ties)</td></tr>
+                                <tr><td class="p-2 font-mono">DENSE_RANK()</td><td class="p-2">1, 2, 2, 3 (No gaps on ties)</td></tr>
+                                <tr><td class="p-2 font-mono">LAG() / LEAD()</td><td class="p-2">Access prev/next row values.</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>SELECT month, sales,
+    LAG(sales, 1) OVER (ORDER BY month) AS prev_month
+FROM Sales;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="acid" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">7. ACID Properties</h2>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 border border-slate-200 dark:border-slate-700 rounded">
+                            <h4 class="font-bold text-indigo-600 dark:text-indigo-400">Atomicity</h4>
+                            <p class="text-sm">All-or-nothing. If one part fails, entire transaction fails.</p>
+                        </div>
+                        <div class="p-4 border border-slate-200 dark:border-slate-700 rounded">
+                            <h4 class="font-bold text-indigo-600 dark:text-indigo-400">Consistency</h4>
+                            <p class="text-sm">Database goes from one valid state to another.</p>
+                        </div>
+                        <div class="p-4 border border-slate-200 dark:border-slate-700 rounded">
+                            <h4 class="font-bold text-indigo-600 dark:text-indigo-400">Isolation</h4>
+                            <p class="text-sm">Concurrent transactions act as if they are alone.</p>
+                        </div>
+                        <div class="p-4 border border-slate-200 dark:border-slate-700 rounded">
+                            <h4 class="font-bold text-indigo-600 dark:text-indigo-400">Durability</h4>
+                            <p class="text-sm">Committed changes are permanent, even after crash.</p>
+                        </div>
+                    </div>
+                    <div class="code-block mt-6">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code>BEGIN TRANSACTION;
+UPDATE Accounts SET Balance = Balance - 100 WHERE ID = 'A';
+UPDATE Accounts SET Balance = Balance + 100 WHERE ID = 'B';
+COMMIT;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="advanced" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">8. Advanced & Data Warehouse</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-4">OLTP vs. OLAP</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead>
+                                    <tr class="bg-slate-100 dark:bg-slate-800">
+                                        <th class="p-3">Feature</th>
+                                        <th class="p-3">OLTP (Transactional)</th>
+                                        <th class="p-3">OLAP (Analytical)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Use</td><td class="p-3">Day-to-day ops (Banking, E-com)</td><td class="p-3">Analysis, BI, Reporting</td></tr>
+                                    <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Queries</td><td class="p-3">Simple INSERT/UPDATE/DELETE</td><td class="p-3">Complex SELECT, Aggregates</td></tr>
+                                    <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Schema</td><td class="p-3">Normalized (3NF)</td><td class="p-3">Denormalized (Star/Snowflake)</td></tr>
+                                    <tr><td class="p-3 font-semibold">Priority</td><td class="p-3">Fast Writes & Consistency</td><td class="p-3">Fast Reads & Big Data</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-2xl font-bold mb-4 text-indigo-600 dark:text-indigo-400">Schema Design & DMQL</h3>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <h4 class="font-bold text-lg mb-2">Comparison</h4>
+                                <table class="w-full text-sm">
+                                    <thead class="bg-slate-100 dark:bg-slate-800">
+                                        <tr><th>Feature</th><th>Star Schema</th><th>Snowflake Schema</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td class="p-2 font-semibold">Structure</td><td class="p-2">Simple</td><td class="p-2">Complex (Normalized)</td></tr>
+                                        <tr><td class="p-2 font-semibold">Dim Tables</td><td class="p-2">Single large table</td><td class="p-2">Split tables</td></tr>
+                                        <tr><td class="p-2 font-semibold">Joins</td><td class="p-2">Fewer (Faster)</td><td class="p-2">More (Slower)</td></tr>
+                                        <tr><td class="p-2 font-semibold">Space</td><td class="p-2">More redundancy</td><td class="p-2">Less space</td></tr>
+                                        <tr><td class="p-2 font-semibold">Maintenance</td><td class="p-2">Easier</td><td class="p-2">Harder</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-2">Dimensional Modeling</h4>
+                                <ul class="list-disc list-inside text-sm space-y-2">
+                                    <li><strong>Dimensions (ONE side):</strong> Describe objects (Who, What, Where). E.g., Date, Product, Customer. Unique keys.</li>
+                                    <li><strong>Fact Table (MANY side):</strong> Records events/transactions. Contains Foreign Keys to Dimensions + Measures.</li>
+                                    <li><strong>Relationship:</strong> 1 Dimension Row → Many Fact Rows.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <h4 class="font-bold text-lg mb-2">Data Mining Query Language (DMQL)</h4>
+                        <p class="mb-4 text-sm text-slate-600 dark:text-slate-400">
+                            DMQL is used to define data warehouses and data mining tasks. Unlike standard SQL which manipulates data, DMQL is used to define the <strong>cubes</strong> (multidimensional datasets) and <strong>dimensions</strong> that structure the warehouse. The star schema that we have discussed can be defined using DMQL as follows:
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-xs font-semibold uppercase text-slate-500 mb-1">Star Schema DMQL</p>
+                                <div class="code-block text-xs">
+<pre><code>define cube sales star [time, item, branch, location]:
+dollars sold = sum(sales in dollars), units sold = count(*)
+
+define dimension time as (time key, day, day of week, month, quarter, year)
+define dimension item as (item key, item name, brand, type, supplier type)
+define dimension branch as (branch key, branch name, branch type)
+define dimension location as (location key, street, city, province or state, country)</code></pre>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold uppercase text-slate-500 mb-1">Snowflake Schema DMQL</p>
+                                <div class="code-block text-xs">
+<pre><code>define cube sales snowflake [time, item, branch, location]:
+dollars sold = sum(sales in dollars), units sold = count(*)
+
+define dimension time as (time key, day, day of week, month, quarter, year)
+define dimension item as (item key, item name, brand, type, supplier (supplier key, supplier type))
+define dimension branch as (branch key, branch name, branch type)
+define dimension location as (location key, street, city (city key, city, province or state, country))</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-2xl font-bold mb-4 text-indigo-600 dark:text-indigo-400">Slowly Changing Dimensions (SCD)</h3>
+                        <p class="mb-4 text-slate-600 dark:text-slate-400">Strategies for managing how data changes over time in a data warehouse dimension table.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 border-l-4 border-red-500 bg-slate-50 dark:bg-slate-800 rounded shadow-sm">
+                                <h4 class="text-lg font-bold text-slate-900 dark:text-white">📌 SCD 0: Fixed / Passive</h4>
+                                <p class="text-sm mt-1">No changes are allowed after the initial load. New values are ignored. Keeps only original data.</p>
+                                <p class="text-xs font-mono mt-2 bg-slate-200 dark:bg-slate-700 inline-block px-2 py-1 rounded">Example: Customer DOB, Original Join Date</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 text-sm">
+                                    <div><strong>✅ Pros:</strong> Zero maintenance, fastest performance, simplest storage.</div>
+                                    <div><strong>❌ Cons:</strong> Data becomes stale; cannot correct errors or reflect reality.</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border-l-4 border-yellow-500 bg-slate-50 dark:bg-slate-800 rounded shadow-sm">
+                                <h4 class="text-lg font-bold text-slate-900 dark:text-white">📌 SCD 1: Overwrite</h4>
+                                <p class="text-sm mt-1">New value simply overwrites the old value. No history is maintained.</p>
+                                <p class="text-xs font-mono mt-2 bg-slate-200 dark:bg-slate-700 inline-block px-2 py-1 rounded">Example: Correcting a spelling mistake (Rahul → Rahul Kumar)</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 text-sm">
+                                    <div><strong>✅ Pros:</strong> Simple to implement, saves storage space.</div>
+                                    <div><strong>❌ Cons:</strong> Complete loss of history; historical reports may become inaccurate.</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border-l-4 border-green-500 bg-slate-50 dark:bg-slate-800 rounded shadow-sm">
+                                <h4 class="text-lg font-bold text-slate-900 dark:text-white">📌 SCD 2: Full History (Row Versioning)</h4>
+                                <p class="text-sm mt-1">Creates a new row for every change. Uses <code>StartDate</code>, <code>EndDate</code>, and <code>IsCurrent</code> flags to track validity.</p>
+                                <p class="text-xs font-mono mt-2 bg-slate-200 dark:bg-slate-700 inline-block px-2 py-1 rounded">Example: Customer moves from Mumbai → Delhi (Track both)</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 text-sm">
+                                    <div><strong>✅ Pros:</strong> Unlimited history; accurate point-in-time analysis.</div>
+                                    <div><strong>❌ Cons:</strong> Table grows rapidly; complex ETL logic required.</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 border-l-4 border-blue-500 bg-slate-50 dark:bg-slate-800 rounded shadow-sm">
+                                <h4 class="text-lg font-bold text-slate-900 dark:text-white">📌 SCD 3: Limited History</h4>
+                                <p class="text-sm mt-1">Stores "Current" and "Previous" value in the same row as separate columns.</p>
+                                <p class="text-xs font-mono mt-2 bg-slate-200 dark:bg-slate-700 inline-block px-2 py-1 rounded">Example: Columns for <code>Current_City</code> and <code>Prev_City</code></p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 text-sm">
+                                    <div><strong>✅ Pros:</strong> Keeps some history without adding rows; easy to compare "now vs then".</div>
+                                    <div><strong>❌ Cons:</strong> History is limited (usually only 1 step back); schema change needed to track more.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-bold mb-2">Factless Fact Tables</h3>
+                        <p class="mb-4 text-slate-600 dark:text-slate-400">A fact table containing <strong>only Foreign Keys</strong> (no numeric measures/facts). Used to track events or coverage.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-bold text-sm">1. Event Tracking</h4>
+                                <p class="text-xs mb-2">Records that an event happened (e.g., Attendance).</p>
+                                <code class="block text-xs bg-slate-100 dark:bg-slate-800 p-2 rounded">Table: Student_Attendance<br>Cols: Student_ID, Class_ID, Date_ID</code>
+                                <p class="text-xs mt-2 italic">"How many students attended class?"</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm">2. Coverage (Conditions)</h4>
+                                <p class="text-xs mb-2">Records eligibility or availability.</p>
+                                <code class="block text-xs bg-slate-100 dark:bg-slate-800 p-2 rounded">Table: Product_Promo_Eligibility<br>Cols: Product_ID, Promo_ID</code>
+                                <p class="text-xs mt-2 italic">"Which products are eligible for a promo?"</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2">Indexing vs Denormalization</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-bold">Indexing</h4>
+                                <ul class="list-disc list-inside text-sm">
+                                    <li>Separate data structure (B-Tree).</li>
+                                    <li>Speeds up READS.</li>
+                                    <li>Slows down WRITES (maintenance).</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-bold">Denormalization</h4>
+                                <ul class="list-disc list-inside text-sm">
+                                    <li>Adding redundancy.</li>
+                                    <li>Avoids complex JOINs.</li>
+                                    <li>Risk of data inconsistency.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2">Sharding vs Partitioning</h3>
+                        <p class="mb-2"><strong>Sharding:</strong> Horizontal scaling. Splitting database across <em>multiple servers</em>.</p>
+                        <p><strong>Partitioning:</strong> Splitting a table into smaller pieces within the <em>same database</em>.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="best-practices" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">9. Best Practices</h2>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <ul class="space-y-3 list-disc list-inside">
+                        <li><strong>Filter Early:</strong> Use <code>WHERE</code> clauses immediately.</li>
+                        <li><strong>Avoid SELECT *:</strong> Only fetch columns you need to save I/O.</li>
+                        <li><strong>Use Indexes:</strong> On JOIN and WHERE columns.</li>
+                        <li><strong>Execution Plans:</strong> Use <code>EXPLAIN</code> to find bottlenecks.</li>
+                        <li><strong>Batch Ops:</strong> Break huge deletes/updates into batches.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="interview" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">10. Query Interview Questions</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Common scenarios found in interviews (Questions 81-100).</p>
+                
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h4 class="font-bold text-lg mb-2">81. Find 2nd Highest Salary</h4>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>SELECT MAX(Salary) FROM Employee
+WHERE Salary < (SELECT MAX(Salary) FROM Employee);</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h4 class="font-bold text-lg mb-2">83. Fetch Duplicates</h4>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>SELECT ColName, COUNT(*) FROM Table
+GROUP BY ColName HAVING COUNT(*) > 1;</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h4 class="font-bold text-lg mb-2">86. Delete Duplicates (Keep Min ID)</h4>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>DELETE FROM Employee 
+WHERE ID NOT IN (
+    SELECT MIN(ID) FROM Employee GROUP BY Name, Dept
+);</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h4 class="font-bold text-lg mb-2">91. Fetch 3rd & 4th Highest Salary</h4>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>WITH Ranked AS (
+    SELECT Salary, DENSE_RANK() OVER (ORDER BY Salary DESC) as rk
+    FROM Employee
+)
+SELECT Salary FROM Ranked WHERE rk IN (3, 4);</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h4 class="font-bold text-lg mb-2">92. Pivot (Rows to Columns)</h4>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>SELECT 
+    MAX(CASE WHEN Col = 'Val1' THEN Val END) AS Col1,
+    MAX(CASE WHEN Col = 'Val2' THEN Val END) AS Col2
+FROM Table GROUP BY ID;</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h4 class="font-bold text-lg mb-2">96. Employees earning more than Managers</h4>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>SELECT e.Name 
+FROM Employee e 
+JOIN Employee m ON e.ManagerID = m.ID 
+WHERE e.Salary > m.Salary;</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h4 class="font-bold text-lg mb-2">97. Alternating Rows</h4>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>WITH Numbered AS (
+    SELECT *, ROW_NUMBER() OVER(ORDER BY ID) as rn 
+    FROM Employee
+)
+SELECT * FROM Numbered WHERE rn % 2 = 0;</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="triggers" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">11. Triggers & Data Integrity</h2>
+                
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border-l-4 border-indigo-500 mb-6">
+                    <h3 class="text-2xl font-bold mb-4 text-indigo-600 dark:text-indigo-400">How to Maintain Data Integrity?</h3>
+                    <p class="mb-4 text-sm text-slate-600 dark:text-slate-400">If asked in an interview, break it down into these four layers:</p>
+                    
+                    <ul class="space-y-4 list-none text-sm">
+                        <li class="flex items-start">
+                            <span class="mr-2 text-xl">1️⃣</span>
+                            <div>
+                                <strong>Enforce Database Constraints:</strong>
+                                <p>Use <em>Primary Keys</em> to ensure record uniqueness and <em>Foreign Keys</em> to strictly define relationships between tables. This prevents invalid data entry at the source.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 text-xl">2️⃣</span>
+                            <div>
+                                <strong>Referential Integrity & Cascading Rules:</strong>
+                                <p>Ensure relationships are respected. For example, in a <em>Customer and Order</em> system:</p>
+                                <ul class="list-disc list-inside mt-1 text-slate-500">
+                                    <li>You cannot insert an Order without a valid Customer ID.</li>
+                                    <li>You cannot delete a Customer if they have active Orders (unless Cascade Delete is enabled).</li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 text-xl">3️⃣</span>
+                            <div>
+                                <strong>ACID Properties:</strong>
+                                <p>Ensure transactions are <em>Atomic</em>. Complex updates (like processing an order) must either fully complete or fully fail, maintaining a consistent state.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 text-xl">4️⃣</span>
+                            <div>
+                                <strong>CDC (Change Data Capture) & Auditing:</strong>
+                                <p>Implement triggers to log historical changes for auditing purposes.</p>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        <div>
+                            <p class="font-bold text-sm mb-2">Example: Cascade Constraint</p>
+                            <div class="code-block text-xs">
+                                <button class="copy-btn">Copy</button>
+<pre><code>ALTER TABLE orders 
+ADD CONSTRAINT fk_orders_user 
+FOREIGN KEY (user_id) 
+REFERENCES users(id) 
+ON DELETE CASCADE;</code></pre>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm mb-2">Example: Audit Trigger</p>
+                            <div class="code-block text-xs">
+                                <button class="copy-btn">Copy</button>
+<pre><code>CREATE TRIGGER customer_update_log 
+AFTER UPDATE ON customer 
+FOR EACH ROW 
+INSERT INTO customer_audit (id, old_val, new_val, updated_at) 
+VALUES (OLD.id, OLD.name, NEW.name, now());</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm mb-6">
+                    <h3 class="text-2xl font-bold mb-4 text-indigo-600 dark:text-indigo-400">Foreign Key Actions</h3>
+                    <p class="mb-4 text-slate-600 dark:text-slate-400">Defining what happens to child rows when a parent is deleted or updated.</p>
+            
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-100 dark:bg-slate-800">
+                                <tr>
+                                    <th class="p-3">Action</th>
+                                    <th class="p-3">Behavior</th>
+                                    <th class="p-3">Use Case</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b dark:border-slate-700">
+                                    <td class="p-3 font-mono font-bold text-red-500">ON DELETE CASCADE</td>
+                                    <td class="p-3">Deletes child rows automatically.</td>
+                                    <td class="p-3">Child cannot exist without parent (e.g., Order Items).</td>
+                                </tr>
+                                <tr class="border-b dark:border-slate-700">
+                                    <td class="p-3 font-mono font-bold text-yellow-600">ON DELETE SET NULL</td>
+                                    <td class="p-3">Keeps child, sets FK to NULL.</td>
+                                    <td class="p-3">Child survives parent (e.g., Employee's Manager leaves).</td>
+                                </tr>
+                                <tr class="border-b dark:border-slate-700">
+                                    <td class="p-3 font-mono font-bold text-green-600">RESTRICT / NO ACTION</td>
+                                    <td class="p-3">Prevents deletion if children exist.</td>
+                                    <td class="p-3">Safety, Audit, Financial records (Default).</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-mono font-bold text-blue-600">ON UPDATE CASCADE</td>
+                                    <td class="p-3">Updates child FK when parent PK changes.</td>
+                                    <td class="p-3">If Natural Keys change (Rare but possible).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="space-y-4 mt-6 mb-6">
+                        <h4 class="font-bold text-lg mb-2">Cascade Syntax Examples</h4>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded">
+                                <h5 class="font-bold text-sm text-red-500 mb-2">1. ON DELETE CASCADE</h5>
+                                <p class="text-xs mb-2 text-slate-500">Deletes child rows automatically.</p>
+                                <div class="code-block text-xs">
+                                    <button class="copy-btn">Copy</button>
+                    <pre><code>FOREIGN KEY (child_col) 
+REFERENCES parent(id) 
+ON DELETE CASCADE;</code></pre>
+                                </div>
+                            </div>
+                    
+                            <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded">
+                                <h5 class="font-bold text-sm text-yellow-600 mb-2">2. ON DELETE SET NULL</h5>
+                                <p class="text-xs mb-2 text-slate-500">Keeps child, sets FK to NULL.</p>
+                                <div class="code-block text-xs">
+                                    <button class="copy-btn">Copy</button>
+                    <pre><code>FOREIGN KEY (child_col) 
+REFERENCES parent(id) 
+ON DELETE SET NULL;</code></pre>
+                                </div>
+                            </div>
+                    
+                            <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded">
+                                <h5 class="font-bold text-sm text-green-600 mb-2">3. ON DELETE RESTRICT</h5>
+                                <p class="text-xs mb-2 text-slate-500">Prevents deletion if children exist.</p>
+                                <div class="code-block text-xs">
+                                    <button class="copy-btn">Copy</button>
+                    <pre><code>FOREIGN KEY (child_col) 
+REFERENCES parent(id) 
+ON DELETE RESTRICT;</code></pre>
+                                </div>
+                            </div>
+                    
+                            <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded">
+                                <h5 class="font-bold text-sm text-blue-600 mb-2">4. ON UPDATE CASCADE</h5>
+                                <p class="text-xs mb-2 text-slate-500">Updates child FK when parent PK changes.</p>
+                                <div class="code-block text-xs">
+                                    <button class="copy-btn">Copy</button>
+                    <pre><code>FOREIGN KEY (child_col) 
+REFERENCES parent(id) 
+ON UPDATE CASCADE;</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+            
+                    <div class="p-4 border-l-4 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20 rounded shadow-sm">
+                        <h4 class="font-bold text-slate-900 dark:text-white">⚠️ Production Rule</h4>
+                        <p class="text-sm mt-1"><strong>CASCADE</strong> is powerful but dangerous (accidental data loss). <strong>RESTRICT</strong> is boring but safe.</p>
+                        <p class="text-sm mt-1"><em>"Default to RESTRICT, opt-in to CASCADE."</em></p>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm mb-6">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-900 dark:text-white">WHERE vs. HAVING: Execution Order</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                        <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded">
+                            <h4 class="font-bold text-indigo-600">WHERE</h4>
+                            <p class="text-sm">Filters <strong>rows</strong> before grouping.</p>
+                            <p class="text-sm mt-2"><em>Can only filter columns, NOT aggregates.</em></p>
+                        </div>
+                        <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded">
+                            <h4 class="font-bold text-indigo-600">HAVING</h4>
+                            <p class="text-sm">Filters <strong>groups</strong> after grouping.</p>
+                            <p class="text-sm mt-2"><em>Can filter aggregates (SUM, COUNT, AVG).</em></p>
+                        </div>
+                    </div>
+
+                    <h4 class="font-bold mb-2">Internal Execution Order</h4>
+                    <p class="text-sm mb-4 text-slate-500">WHERE runs early (fast), HAVING runs late (slower if misused).</p>
+                    <div class="flex flex-col space-y-2 text-sm font-mono bg-slate-100 dark:bg-slate-800 p-4 rounded w-full md:w-1/2">
+                        <div class="flex"><span class="w-24 text-slate-400">1.</span> FROM</div>
+                        <div class="flex"><span class="w-24 text-slate-400">2.</span> WHERE <span class="text-green-600 ml-2">← Row Filter</span></div>
+                        <div class="flex"><span class="w-24 text-slate-400">3.</span> GROUP BY</div>
+                        <div class="flex"><span class="w-24 text-slate-400">4.</span> HAVING <span class="text-green-600 ml-2">← Group Filter</span></div>
+                        <div class="flex"><span class="w-24 text-slate-400">5.</span> SELECT</div>
+                    </div>
+                    
+                    <p class="mt-4 text-sm text-red-500 font-semibold">
+                        ⚠️ Note: Window functions in WHERE clauses are invalid because the window rank is created during the SELECT phase, which happens <em>after</em> WHERE is processed.
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm mb-6">
+                    <h3 class="text-2xl font-bold mb-6 text-slate-900 dark:text-white">The Ultimate Trigger Guide</h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 text-center">
+                        <div class="p-3 border border-slate-200 dark:border-slate-700 rounded">
+                            <h5 class="font-bold mb-1">Event</h5>
+                            <p class="text-xs">INSERT, UPDATE, DELETE</p>
+                        </div>
+                        <div class="p-3 border border-slate-200 dark:border-slate-700 rounded">
+                            <h5 class="font-bold mb-1">Timing</h5>
+                            <p class="text-xs">BEFORE (Validate), AFTER (Log)</p>
+                        </div>
+                        <div class="p-3 border border-slate-200 dark:border-slate-700 rounded">
+                            <h5 class="font-bold mb-1">Level</h5>
+                            <p class="text-xs">FOR EACH ROW</p>
+                        </div>
+                    </div>
+
+                    <h4 class="font-bold text-lg mb-4 text-indigo-600">OLD vs NEW: The Core Concept</h4>
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-100 dark:bg-slate-800">
+                                <tr>
+                                    <th class="p-2">Operation</th>
+                                    <th class="p-2">OLD (Snapshot before change)</th>
+                                    <th class="p-2">NEW (Row after modification)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="p-2 font-mono">INSERT</td>
+                                    <td class="p-2 text-red-500">❌ NULL</td>
+                                    <td class="p-2 text-green-500">✅ Available</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 font-mono">UPDATE</td>
+                                    <td class="p-2 text-green-500">✅ Available</td>
+                                    <td class="p-2 text-green-500">✅ Available</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2 font-mono">DELETE</td>
+                                    <td class="p-2 text-green-500">✅ Available</td>
+                                    <td class="p-2 text-red-500">❌ NULL</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded border-l-4 border-yellow-500">
+                            <h5 class="font-bold text-sm mb-2">Golden Rules (Memorize)</h5>
+                            <ul class="list-disc list-inside text-xs space-y-1">
+                                <li><strong>OLD</strong> is read-only history.</li>
+                                <li><strong>NEW</strong> is writable <em>only</em> in <code>BEFORE</code> triggers.</li>
+                                <li><strong>AFTER</strong> triggers are strictly read-only (used for logging).</li>
+                                <li>Triggers run automatically—use sparingly to avoid hidden complexity.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-sm mb-2">BEFORE vs AFTER</h5>
+                            <table class="w-full text-xs">
+                                <thead>
+                                    <tr class="border-b dark:border-slate-700 text-left">
+                                        <th class="pb-1">Feature</th>
+                                        <th class="pb-1">BEFORE</th>
+                                        <th class="pb-1">AFTER</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="py-1">Modify NEW?</td><td>✅ Yes</td><td>❌ No</td></tr>
+                                    <tr><td class="py-1">Validation?</td><td>✅ Yes</td><td>❌ No</td></tr>
+                                    <tr><td class="py-1">Logging?</td><td>❌ No</td><td>✅ Yes</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <h4 class="font-bold text-lg mb-2">Example: Auto-Timestamp Trigger</h4>
+                    <p class="text-sm mb-2 text-slate-500">Ensures the database controls the update time, preventing app-side mistakes.</p>
+                    <div class="code-block">
+                        <button class="copy-btn">Copy</button>
+<pre><code>CREATE TRIGGER update_timestamp 
+BEFORE UPDATE ON users 
+FOR EACH ROW 
+BEGIN 
+    SET NEW.updated_at = CURRENT_TIMESTAMP; 
+END;</code></pre>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <h3 class="text-2xl font-bold mb-6 text-slate-900 dark:text-white">Real-World Trigger Scenarios</h3>
+
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-bold text-lg mb-2 text-indigo-600 dark:text-indigo-400">1. DDL Trigger (Prevent Changes)</h4>
+                            <p class="text-sm mb-2 text-slate-600 dark:text-slate-400">Prevents users from creating, dropping, or altering tables in a specific database.</p>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+<pre><code>CREATE TRIGGER prevent_table_creation
+ON DATABASE
+FOR CREATE_TABLE, ALTER_TABLE, DROP_TABLE
+AS 
+BEGIN
+   PRINT 'You cannot create, drop, or alter tables in this database.';
+   ROLLBACK;
+END;</code></pre>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-lg mb-2 text-indigo-600 dark:text-indigo-400">2. DML Trigger (Prevent Data Modification)</h4>
+                            <p class="text-sm mb-2 text-slate-600 dark:text-slate-400">Locks a specific table (e.g., `students`) from any data changes.</p>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+<pre><code>CREATE TRIGGER prevent_update
+ON students
+FOR UPDATE, INSERT, DELETE
+AS
+BEGIN
+    RAISERROR ('You cannot insert, update, or delete rows in this table.', 16, 1);
+END;</code></pre>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-lg mb-2 text-indigo-600 dark:text-indigo-400">3. Logon Trigger (Audit Access)</h4>
+                            <p class="text-sm mb-2 text-slate-600 dark:text-slate-400">Automatically tracks whenever a new user session is established.</p>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+<pre><code>CREATE TRIGGER track_logon
+ON LOGON
+AS
+BEGIN
+   PRINT 'A new user has logged in.';
+END;</code></pre>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-lg mb-2 text-indigo-600 dark:text-indigo-400">4. Auto-Update Related Tables</h4>
+                            <p class="text-sm mb-2 text-slate-600 dark:text-slate-400">Automatically updates a parent table (Total Score) when a child table (Grades) changes.</p>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+<pre><code>CREATE TRIGGER update_student_score
+AFTER UPDATE ON student_grades
+FOR EACH ROW
+BEGIN
+   UPDATE total_scores
+   SET score = score + :new.grade
+   WHERE student_id = :new.student_id;
+END;</code></pre>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-lg mb-2 text-indigo-600 dark:text-indigo-400">5. Data Validation (Business Logic)</h4>
+                            <p class="text-sm mb-2 text-slate-600 dark:text-slate-400">Validates data <em>before</em> it is saved. Rejects invalid grades (e.g., < 0 or > 100).</p>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+<pre><code>CREATE TRIGGER validate_grade
+BEFORE INSERT ON student_grades
+FOR EACH ROW
+BEGIN
+   IF :new.grade < 0 OR :new.grade > 100 THEN
+      RAISE_APPLICATION_ERROR(-20001, 'Invalid grade value.');
+   END IF;
+END;</code></pre>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-lg mb-2 text-indigo-600 dark:text-indigo-400">6. View All Triggers</h4>
+                            <p class="text-sm mb-2 text-slate-600 dark:text-slate-400">Query the system table to list all triggers in the database.</p>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+<pre><code>SELECT name, is_instead_of_trigger
+FROM sys.triggers
+WHERE type = 'TR';</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="my-notes" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">My Notes</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Use this space to write down your own thoughts. Notes are saved to your browser's Local Storage.</p>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <textarea id="notes-textarea" class="w-full h-48 p-3 border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="Start typing your SQL notes here..."></textarea>
+                    <button id="save-notes-btn" class="mt-4 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-slate-900">Save Notes</button>
+                    <div id="save-notes-feedback" class="mt-2 text-sm text-green-600 dark:text-green-400"></div>
+                </div>
+                 <div class="mt-6">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-900 dark:text-white">Saved Notes</h3>
+                    <div id="saved-notes-display" class="p-6 bg-white dark:bg-slate-900/50 rounded-lg shadow-sm prose dark:prose-invert max-w-none">
+                        <p class="text-slate-500 dark:text-slate-400">Your saved notes will appear here.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('#sidebar-nav .nav-link');
+            const contentSections = document.querySelectorAll('main > .content-section');
+            const normTabs = document.querySelectorAll('#normalization-tabs .diagram-box');
+            const normContent = document.querySelectorAll('#normalization-content .content-section');
+            const themeToggleButton = document.getElementById('theme-toggle');
+            const lightIcon = document.getElementById('theme-icon-light');
+            const darkIcon = document.getElementById('theme-icon-dark');
+            const notesTextarea = document.getElementById('notes-textarea');
+            const saveNotesBtn = document.getElementById('save-notes-btn');
+            const savedNotesDisplay = document.getElementById('saved-notes-display');
+            const saveNotesFeedback = document.getElementById('save-notes-feedback');
+
+            // Theme Management
+            function updateThemeIcons() {
+                if (document.documentElement.classList.contains('dark')) {
+                    lightIcon.classList.remove('hidden');
+                    darkIcon.classList.add('hidden');
+                } else {
+                    lightIcon.classList.add('hidden');
+                    darkIcon.classList.remove('hidden');
+                }
+            }
+            updateThemeIcons();
+
+            themeToggleButton.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+                updateThemeIcons();
+            });
+
+            // Sidebar Navigation
+            function setActiveSection(targetId) {
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.target === targetId);
+                });
+                contentSections.forEach(section => {
+                    section.classList.toggle('active', section.id === targetId);
+                });
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    setActiveSection(e.currentTarget.dataset.target);
+                });
+            });
+
+            // Normalization Tabs Interaction
+            if (normTabs.length) {
+                normTabs.forEach(box => {
+                    box.addEventListener('click', (e) => {
+                        const targetId = e.currentTarget.dataset.target;
+                        // Reset all tabs
+                        normTabs.forEach(b => b.classList.remove('active', 'border-indigo-500', 'bg-indigo-100', 'transform', 'scale-105'));
+                        // Activate clicked tab
+                        e.currentTarget.classList.add('active', 'border-indigo-500', 'bg-indigo-100', 'transform', 'scale-105');
+                        
+                        // Switch Content
+                        normContent.forEach(section => {
+                            section.classList.toggle('active', section.dataset.id === targetId);
+                        });
+                    });
+                });
+            }
+
+            // Copy to Clipboard Logic
+            document.querySelectorAll('.copy-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const code = e.target.nextElementSibling.querySelector('code').innerText;
+                    const textarea = document.createElement('textarea');
+                    textarea.value = code;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    try {
+                        document.execCommand('copy');
+                        e.target.textContent = 'Copied!';
+                    } catch (err) {
+                        e.target.textContent = 'Failed!';
+                    }
+                    document.body.removeChild(textarea);
+                    setTimeout(() => { e.target.textContent = 'Copy'; }, 2000);
+                });
+            });
+
+            // Notes / LocalStorage Logic
+            function loadNotes() {
+                const savedNotes = localStorage.getItem('sqlNotes');
+                if (savedNotes) {
+                    notesTextarea.value = savedNotes;
+                    savedNotesDisplay.innerHTML = savedNotes.replace(/\n/g, '<br>');
+                }
+            }
+
+            saveNotesBtn.addEventListener('click', () => {
+                const notes = notesTextarea.value;
+                localStorage.setItem('sqlNotes', notes);
+                savedNotesDisplay.innerHTML = notes.replace(/\n/g, '<br>');
+                saveNotesFeedback.textContent = 'Notes saved successfully!';
+                setTimeout(() => { saveNotesFeedback.textContent = ''; }, 3000);
+            });
+
+            loadNotes();
+        });
+    </script>
+</body>
+</html>

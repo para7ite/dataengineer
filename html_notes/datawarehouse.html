@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Data Warehouse & Spark Master Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="datawarehouse.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+    <div class="flex h-screen overflow-hidden">
+        <aside class="w-72 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col">
+            <div class="p-6 border-b flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">DW & Spark</h1>
+                    <p class="text-xs text-slate-500">Complete Master Notes</p>
+                </div>
+                <button id="theme-toggle" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">🌓</button>
+            </div>
+            <nav id="sidebar-nav" class="p-4 flex flex-col space-y-2 overflow-y-auto flex-grow">
+                <a href="#" class="nav-link active p-3 rounded-lg transition-all" data-target="fundamentals">1. OLAP vs OLTP & Basics</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="etl">2. ETL, Loading & Staging</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="modeling">3. Dimensional Modeling</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="advanced-dims">4. Advanced Dimensions (SCD)</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="facts">5. Fact Tables & Granularity</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="keys">6. Surrogate Keys & Design</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="spark">7. Spark Architecture</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="optimization">8. Spark Optimization</a>
+                <div class="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800">
+                    <a href="#" class="nav-link p-3 rounded-lg transition-all text-blue-500 font-bold" data-target="cheat-sheet">🚀 Interview Cheat Sheet</a>
+                    <a href="#" class="nav-link p-3 rounded-lg transition-all text-indigo-500 font-bold" data-target="mynotes">📝 My Notes</a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-10 overflow-y-auto">
+            
+            <section id="fundamentals" class="content-section active">
+                <h2 class="text-4xl font-extrabold mb-6">OLTP vs OLAP & Fundamentals</h2>
+                
+                <h3 class="text-xl font-semibold mb-4">What is Data Warehousing & Business Intelligence?</h3>
+                <div class="mb-6 p-4 border rounded bg-slate-50 dark:bg-slate-900">
+                    <ul class="list-disc ml-6 space-y-2 text-sm">
+                        <li><strong>Data Warehousing:</strong> A central repository where data from various heterogeneous systems flows in. Its primary purpose is to analyze historical data to enable informed decisions (predicting future actions based on past trends, without relying on AI/ML).</li>
+                        <li><strong>Business Intelligence (BI):</strong> A technical infrastructure that analyzes, collects, and stores data to support company decisions through analytical reporting. BI is closely linked with and built upon the data warehouse.</li>
+                        <li><strong>Upstream vs Downstream:</strong> <em>Upstream</em> refers to the source where data originates (e.g., store POS systems). <em>Downstream</em> refers to where data is ingested (e.g., the data warehouse or analytical reporting systems).</li>
+                    </ul>
+                    <div class="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                        <strong class="text-blue-700 dark:text-blue-400">Real-World Benefit Example:</strong>
+                        <p class="text-sm mt-1">Consider a store selling pens with branches in NY and SF. Historical data shows that in December, NY sells more red pens, while SF sells fewer. By analyzing this data in the warehouse, the business can proactively move red pen stock from SF to NY the following December to efficiently meet customer demand.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold mb-4">Database Relationships</h3>
+                <div class="mb-6 p-4 border rounded bg-slate-50 dark:bg-slate-900">
+                     <ul class="list-disc ml-6 space-y-2 text-sm">
+                        <li><strong>One-to-One (1:1):</strong> Rare. Each record in Table A links to one in Table B (e.g., Student -> Health Record).</li>
+                        <li><strong>One-to-Many (1:M):</strong> Most common. Record in A links to multiple in B (e.g., Customer -> Orders).</li>
+                        <li><strong>Many-to-Many (M:N):</strong> Requires a "Junction Table" with composite keys (e.g., Book <-> Author).</li>
+                    </ul>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">Core Definitions (OLTP vs OLAP)</h3>
+                <div class="grid grid-cols-1 gap-6 mb-8">
+                    <div class="p-6 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <h4 class="text-xl font-bold text-blue-600 mb-2">OLTP (Online Transaction Processing)</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">Designed for processing daily transactional data. Focuses on day-to-day operations and fast transactions.</p>
+                        <ul class="list-disc ml-4 text-sm space-y-1 mb-4">
+                            <li><strong>Recent Data:</strong> Deals with online, recent data.</li>
+                            <li><strong>Huge Read/Write Operations:</strong> Supports a large volume of read and write operations simultaneously.</li>
+                            <li><strong>Response Time:</strong> Requires response times in milliseconds.</li>
+                            <li><strong>Less Maintenance:</strong> Generally requires less maintenance compared to analytical systems.</li>
+                            <li><strong>Highly Normalized:</strong> Data is typically highly normalized, adhering to normalization forms like 3NF (Third Normal Form) or BCNF (Boyce-Codd Normal Form) for consistency and atomicity.</li>
+                            <li><strong>NoSQL Database Support:</strong> Can support NoSQL databases for faster operations. Examples include MongoDB, DynamoDB (Amazon), Cosmos DB (Azure), and Firebase (Google).</li>
+                        </ul>
+                        
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700">
+                            <h5 class="font-bold text-sm mb-2 text-slate-800 dark:text-slate-200">OLTP System Example: E-commerce Platform (Amazon)</h5>
+                            <p class="text-sm mb-2">When an order is placed on an e-commerce platform like Amazon, the order information is inserted into multiple database tables. These tables are designed based on the platform's data model and are often connected via foreign keys. Examples of tables include: order table, customer info, billing info, shipping address, warehouse info, and order tracking processing. This forms a complex system designed using Entity-Relationship (ER) models.</p>
+                            <p class="text-sm mb-2"><strong>Challenge of Real-time Processing:</strong> Because millions of orders are written and retrieved simultaneously, maintaining real-time response requires:</p>
+                            <ul class="list-disc ml-6 text-sm mb-4">
+                                <li><strong>Limited Historical Data:</strong> OLTP systems typically store only recent data (e.g., six months to two years) to ensure fast query performance. Older data is often archived.</li>
+                                <li><strong>Rapid Read/Write:</strong> The system must handle a high volume of concurrent read and write operations with millisecond response times.</li>
+                            </ul>
+                            <div class="code-block text-xs">
++--------------------+
+|  E-commerce App    |
+| (e.g., Amazon)     |
++--------------------+
+| User interacts (places order, checks status)
+V
++-------------------------------------------------------------+
+|                     OLTP System (Complex Data Model)        |
++-------------------------------------------------------------+
+|  +----------------+    +----------------+    +-------------+ |
+|  |  Order Table   |----| Customer Info  |----| Billing Info | |
+|  | (Order Number, |    | (Name, Address)|    | (Payment,   | |
+|  |  Date, Status) |    |                |    |  Shipping)  | |
+|  +----------------+    +----------------+    +-------------+ |
+|        | (Foreign Key)         |                   |           |
+|        V                       V                   V           |
+|  +----------------+    +----------------+    +-------------+ |
+|  | Product Table  |    | Warehouse Info |    | Order Track | |
+|  | (Item Details) |    | (Stock, Loc)   |    | (Updates)   | |
+|  +----------------+    +----------------+    +-------------+ |
++-------------------------------------------------------------+
+|   - Handles millions of concurrent reads/writes           |
+|   - Data is highly normalized (3NF, BCNF)                 |
+|   - Stores recent data (e.g., 6 months - 2 years)         |
+|   - Response time in milliseconds                         |
+|   - Can use SQL (e.g., MySQL) or NoSQL (e.g., MongoDB)    |
++-------------------------------------------------------------+
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <h4 class="text-xl font-bold text-purple-600 mb-2">OLAP (Online Analytical Processing)</h4>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">An analytical system specifically designed for analytical reporting. Its primary goal is to contrast with OLTP systems by supporting complex queries and providing insights from data.</p>
+                        
+                        <h5 class="font-bold text-md mb-2 mt-4 text-slate-800 dark:text-slate-200">Key Features of an OLAP System</h5>
+                        <ul class="list-disc ml-6 text-sm space-y-3 mb-4">
+                            <li><strong>Historical Data:</strong> OLAP systems store historical data from the "beginning" or "origin" of a company's operations. Unlike OLTP systems that might archive or remove old data, OLAP systems retain all data history (e.g., from 2001 to 2023).</li>
+                            <li><strong>More Denormalized:</strong> This refers to the database structure where tables are less normalized compared to OLTP systems. In OLTP, tables are often broken into multiple tables to reduce redundancy. In OLAP, multiple tables are combined and the data is put into a single table, making it more denormalized. This design is highly optimized for read performance and faster querying.</li>
+                            <li><strong>Data is Mostly Read:</strong> The primary operations on OLAP systems are select queries. Data is "written once" and "read multiple times". As a result, there is a very low update frequency.</li>
+                            <li><strong>Data is Filtered and Cleaned:</strong> OLAP systems (which are often data warehouses) contain filtered and cleaned data. Raw data is not kept here. Data is processing through ETL (Extract, Transform, Load) or ELT jobs to ensure it is clean and structured before being loaded into the data warehouse.</li>
+                            <li><strong>Supported by Row and Columnar Databases:</strong> Modern OLAP systems can be hosted on both row-oriented databases (like Oracle) and columnar databases (like Redshift). Columnar databases are often preferred for OLAP because they offer massive performance benefits when aggregating specific columns; they only need to read the relevant columns rather than entire rows.</li>
+                            <li><strong>Supports Analytical Reports & Complex Queries:</strong> Built to handle complex queries involving joins, aggregations, trend analysis, and pattern analysis. These queries help companies analyze key performance indicators (KPIs) like sales orders based on date, month, or year.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">In-Depth Comparison: OLAP vs OLTP</h3>
+                <table class="custom-table mb-8">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>OLTP (Transactional)</th>
+                            <th>OLAP (Analytical)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Data Retention</strong></td>
+                            <td>Supports time-bound data, typically for a shorter period (e.g., six months, one year, two years). Data is then archived or removed.</td>
+                            <td>Contains historical data from the beginning of the company's operations, providing a complete history.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Normalization</strong></td>
+                            <td>Tables are generally more normalized (broken into multiple, smaller tables) to reduce data redundancy and improve transactional integrity.</td>
+                            <td>Tables are more denormalized (multiple tables combined into fewer, larger tables) to optimize for analytical queries and faster data retrieval.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Query Types & Update Frequency</strong></td>
+                            <td>Primarily supports transactional queries (inserts, updates, deletes) with high update frequencies.</td>
+                            <td>Majorly runs select queries; data is written once and read many times, leading to very low update frequency.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Data Quality</strong></td>
+                            <td>May contain raw, uncleaned data from direct user inputs (e.g., various spellings of "India" in a country field).</td>
+                            <td>Data is filtered, cleaned, and structured through ETL processes, ensuring consistency and accuracy for analysis (e.g., mapping all variations to a single "India" value).</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 class="text-xl font-semibold mb-4">Why Do We Need OLAP Systems? (Problems with OLTP for Analytics)</h3>
+                <div class="mb-8 p-6 border rounded-lg bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800">
+                    <p class="text-sm mb-4">Attempting to run analytical queries directly on an OLTP system introduces several critical limitations:</p>
+                    <ul class="list-disc ml-6 space-y-4 text-sm">
+                        <li><strong>Lack of Historical Data:</strong> OLTP systems do not store extensive historical data, making it impossible to perform long-term trend analysis (e.g., analyzing company trends from 2001 to 2023) directly on them.</li>
+                        <li><strong>Excessive Load on Live Systems:</strong> OLTP systems host live data and handle a high volume of real-time user interactions (e.g., "1 million reads per second or per minute" on an e-commerce website like Amazon). Running complex analytical queries—which require multiple joins due to heavy normalization—on these live systems would put an excessive load on them. This severely impacts user experience and core system performance.
+                            <br><strong class="text-red-700 dark:text-red-400">The Solution:</strong> Data is loaded from the OLTP system into the OLAP system (data warehouse) via ETL/ELT jobs, usually at night. All analytical queries are then run exclusively on the OLAP system, perfectly separating the analytical workload from the operational workload.
+                        </li>
+                        <li><strong>Data Cleaning and Refinement Issues:</strong> OLTP systems often contain uncleaned and unrefined data resulting from direct user inputs. For instance, users might input "India," "IN," "IND," "I N D I A," or "Hindustan" to refer to the exact same country. If analytical queries were run on OLTP directly, they would provide inaccurate or incomplete results because they wouldn't account for these variations. OLAP systems resolve this because they receive data *after* it has been cleaned and transformed (e.g., ensuring all variations of "India" are mapped to a single "India" value), which guarantees accurate analytical results.</li>
+                    </ul>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">Why Columnar Storage Wins for OLAP</h3>
+                <div class="code-block">
+<span class="comment">-- Row-based (OLTP): Reads entire row. Wastes I/O for analytics.</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> sales <span class="keyword">WHERE</span> id = 101;
+
+<span class="comment">-- Columnar (OLAP): Reads ONLY relevant columns. Massive speedup.</span>
+<span class="keyword">SELECT</span> region, <span class="func">SUM</span>(sales) 
+<span class="keyword">FROM</span> sales 
+<span class="keyword">WHERE</span> year = 2024 
+<span class="keyword">GROUP BY</span> region;
+</div>
+                <ul class="list-disc ml-6 space-y-2 mb-6 text-sm">
+                    <li><strong>Compression:</strong> Values in a column are similar (e.g., "India" repeated), allowing 5x-100x compression.</li>
+                    <li><strong>Vectorized Processing:</strong> CPU processes batches of column data efficiently.</li>
+                    <li><strong>Block Skipping:</strong> Stores Min/Max metadata. If query asks for `amount > 5000`, it skips blocks where max < 5000.</li>
+                </ul>
+
+                <h3 class="text-xl font-semibold mb-4">Data Warehouse vs. Data Lake vs. Data Mart vs. Lakehouse</h3>
+                <table class="custom-table mb-6">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Data Warehouse</th>
+                            <th>Data Lake</th>
+                            <th>Data Lakehouse</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Data Type</strong></td>
+                            <td>Structured only</td>
+                            <td>Raw (Structured + Unstructured)</td>
+                            <td>Best of both</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Storage</strong></td>
+                            <td>Expensive, optimized</td>
+                            <td>Cheap (S3, ADLS)</td>
+                            <td>Cheap Storage + ACID Layer</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Governance</strong></td>
+                            <td>High (Strict Schema)</td>
+                            <td>Low (Swamp risk)</td>
+                            <td>High (Unity Catalog/Delta)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="p-6 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 mb-8">
+                    <h4 class="text-lg font-bold mb-4">Deep Dive: Data Lakes, Data Warehouses, and Data Marts</h4>
+                    
+                    <div class="mb-4">
+                        <h5 class="font-bold text-md text-blue-500">What is a Data Lake?</h5>
+                        <p class="text-sm mb-2">The concept of a Data Lake emerged with the rise of Big Data. A Data Lake is like a large ocean or lake where various types of data are ingested. Data Lakes are primarily used to store huge volumes of raw data.</p>
+                        <ul class="list-disc ml-6 text-sm mb-2">
+                            <li><strong>Unstructured Data:</strong> Binary files like JPEG images, PDFs, and sound files.</li>
+                            <li><strong>Semi-structured Data:</strong> Data with some structure but not fully relational, such as HTML data or log files.</li>
+                            <li><strong>Structured Data:</strong> Relational data like CSV files or data loaded from tables in formats like Parquet.</li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="font-bold text-md text-indigo-500">What is a Data Warehouse?</h5>
+                        <p class="text-sm mb-2">A Data Warehouse is a central repository for structured data. It primarily supports structured data, with occasional ingestion of semi-structured data, but never unstructured data. Data in a Data Warehouse is cleansed, aligned, and analyzed according to business requirements. Only necessary data is ingested. Data Warehouses are used for designing analytical reports after the data has been cleaned and moved from a Data Lake.</p>
+                        <p class="text-sm font-semibold mt-2">Key Differences with Example:</p>
+                        <ul class="list-disc ml-6 text-sm mb-2">
+                            <li>A Data Lake is used to store raw, uncleaned data.</li>
+                            <li>A Data Warehouse contains cleaned, refined, and required data for analytical reporting.</li>
+                            <li><strong>Size comparison:</strong> A Data Lake is generally much larger in volume than a Data Warehouse, as the Data Warehouse is a confirmed portion of a Data Lake.</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h5 class="font-bold text-md text-green-500">What is a Data Mart?</h5>
+                        <p class="text-sm mb-2">A Data Mart is a subset of a Data Warehouse. It is subject-oriented, meaning they are defined for a particular business subject or department. Like Data Warehouses, Data Marts also contain structured data. A single Data Warehouse can contain multiple Data Marts, each serving a specific subject area.</p>
+                        <p class="text-sm mb-2"><strong>Examples:</strong> A sales data mart, a promotion data mart, a workforce management data mart, or an absence and actual data mart.</p>
+                        
+                        <div class="code-block text-xs mt-4">
++-----------------+
+| Data Warehouse  |
+| (All Data)      |
+|                 |
+| +-------------+ |
+| | Data Mart A | |  (e.g., Sales Data)
+| | (Subset)    | |
+| +-------------+ |
+|                 |
+| +-------------+ |
+| | Data Mart B | |  (e.g., HR Data)
+| | (Subset)    | |
+| +-------------+ |
+|                 |
+| +-------------+ |
+| | Data Mart C | |  (e.g., Marketing Data)
+| | (Subset)    | |
+| +-------------+ |
++-----------------+
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <section id="etl" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">ETL, ELT & Data Loading</h2>
+
+                <h3 class="text-xl font-semibold mb-4 text-indigo-500">ETL vs ELT</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div class="p-4 border-l-4 border-blue-500 bg-slate-50 dark:bg-slate-900">
+                        <h4 class="font-bold">ETL (Extract -> Transform -> Load)</h4>
+                        <p class="text-xs mt-2">Transform happens BEFORE loading. Used in legacy systems (Oracle, Teradata). Good for strict schemas but slow for huge data.</p>
+                    </div>
+                    <div class="p-4 border-l-4 border-green-500 bg-slate-50 dark:bg-slate-900">
+                        <h4 class="font-bold">ELT (Extract -> Load -> Transform)</h4>
+                        <p class="text-xs mt-2">Load raw data first, then transform INSIDE the warehouse. Used in Cloud (Snowflake, BigQuery, Delta). Scales better.</p>
+                    </div>
+                </div>
+
+                 <h3 class="text-xl font-semibold mb-4">11 Common ETL Challenges</h3>
+                <div class="mb-6 p-4 border rounded bg-red-50 dark:bg-red-900/10">
+                    <ol class="list-decimal ml-6 text-sm space-y-1">
+                        <li><strong>Data Quality:</strong> Duplicates, missing values, inconsistencies.</li>
+                        <li><strong>Scalability:</strong> Handling increased load as data grows.</li>
+                        <li><strong>Governance & Compliance:</strong> Adhering to GDPR/Policies.</li>
+                        <li><strong>Real-Time Processing:</strong> Moving from batch to near-real-time.</li>
+                        <li><strong>Data Security:</strong> Protecting data during extraction/loading.</li>
+                        <li><strong>Testing & Monitoring:</strong> Ensuring process reliability.</li>
+                        <li><strong>Time Sensitivity:</strong> Handling different time zones.</li>
+                        <li><strong>Metadata Management:</strong> Understanding data flow.</li>
+                        <li><strong>Legacy Integration:</strong> Extracting from outdated systems.</li>
+                        <li><strong>Unstructured Data:</strong> Handling logs/documents/images.</li>
+                        <li><strong>Data Lineage:</strong> Tracing origin and transformations.</li>
+                    </ol>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">Loading Strategies</h3>
+                <div class="mb-6">
+                    <h4 class="font-bold text-sm mb-2">1. Full Load</h4>
+                    <p class="text-sm mb-2">Truncate target table and reload entire dataset. Simple but resource-intensive.</p>
+                    <h4 class="font-bold text-sm mb-2">2. Incremental Load</h4>
+                    <p class="text-sm mb-2">Load only new/changed data based on `updated_at`, `CDC`, or `Audit Columns`.</p>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">Data Staging</h3>
+                <p class="mb-4 text-sm">Intermediate storage area between Source and Target. Benefits: Quality Assurance, Performance Optimization (separates extraction from transformation), Consistency, and Recovery.</p>
+
+                <h3 class="text-xl font-semibold mb-4">Data Lineage</h3>
+                <p class="mb-4 text-sm">The "Audit Trail" or "GPS" of data. Answers: <em>Where did this data come from? How was it transformed?</em></p>
+                <div class="code-block">
+POS System -> ETL Pipeline (Cleanse) -> Warehouse (Fact_Sales) -> PowerBI Dashboard
+</div>
+                <ul class="list-disc ml-6 mb-6 text-sm">
+                    <li><strong>Backward Lineage (Upstream):</strong> Trace report column back to source.</li>
+                    <li><strong>Forward Lineage (Downstream):</strong> Trace source field to all uses ("If I change this, what breaks?").</li>
+                </ul>
+            </section>
+
+            <section id="modeling" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Dimensional Modeling</h2>
+                
+                <h3 class="text-xl font-semibold mb-4">Data Warehousing Modeling Schemas: Star vs. Snowflake</h3>
+                <p class="text-sm mb-4">The most popular data warehousing modeling schemas are the Star Schema and the Snowflake Schema.</p>
+                
+                <div class="space-y-6 mb-8">
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold mb-2 text-indigo-500">⭐ What is a Star Schema?</h4>
+                        <p class="text-sm mb-2"><strong>Concept:</strong> A Star Schema generally looks like a star. The Fact Table resides in the center, and Dimension Tables directly surround the Fact Table. It is considered the simplest and most widely used Data Warehousing (DW) modeling schema. It is generally denormalized.</p>
+                        <ul class="list-disc ml-6 text-sm space-y-1 mb-4">
+                            <li>Simpler design</li>
+                            <li>Fewer joins = Faster queries</li>
+                            <li>Preferred for analytical reporting (PowerBI/Tableau)</li>
+                            <li>No branching out happens from the dimension tables themselves.</li>
+                        </ul>
+                                                <strong class="text-sm block mt-4 mb-2">Diagram (Text-based conceptual):</strong>
+                        <div class="code-block text-xs mt-2">
+<pre class="font-mono text-xs overflow-x-auto">
+Dimension A
+    |
+Dimension B -- Fact Table -- Dimension C
+    |
+Dimension D
+</pre>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">Explanation: This simple diagram shows a central Fact Table with Dimension tables directly connected to it, forming a star-like structure.</p>
+                    </div>
+
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold mb-2 text-blue-500">❄️ What is a Snowflake Schema?</h4>
+                        <p class="text-sm mb-2"><strong>Concept:</strong> A Snowflake Schema is similar to a Star Schema. The key difference is that Dimension Tables can be broken down into multiple segments or sub-dimensions. This creates a branching structure from the main dimension tables. These branched-out tables act as a bridge to join between the main dimension and the fact table, adding a level of normalization.</p>
+                        <ul class="list-disc ml-6 text-sm space-y-1 mb-4">
+                            <li>Reduces redundancy (saving storage)</li>
+                            <li>More joins = Slower queries</li>
+                            <li>Harder to maintain compared to Star Schema</li>
+                        </ul>
+                                                <strong class="text-sm block mt-4 mb-2">Diagram (Text-based conceptual):</strong>
+                        <div class="code-block text-xs mt-2">
+<pre class="font-mono text-xs overflow-x-auto">
+Dimension A
+    |
+Dimension B -- Fact Table -- Dimension C
+    |
+Dimension D
+    |
+Sub-Dimension D1
+</pre>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">Explanation: This diagram illustrates how Dimension D branches out into Sub-Dimension D1. This normalization of dimension tables is the defining characteristic of a Snowflake Schema.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">Measures, Attributes & KPIs</h3>
+                <div class="mb-6 p-6 border rounded-lg bg-slate-50 dark:bg-slate-900 shadow-sm">
+                    
+                    <h4 class="font-bold text-lg mb-2 text-indigo-500">What is an Attribute in Data Warehousing?</h4>
+                    <p class="text-sm mb-2"><strong>Concept Explanation:</strong> An attribute is a property of data that helps define and give logical meaning to a measure.</p>
+                    <p class="text-sm mb-4"><strong>Example:</strong> If you have a measure like "Total Sales is 3000", it lacks meaning on its own. Attributes like "per month" or "per store" provide context, making the measure understandable. Without attributes, measures may be calculated but lack logical meaning.</p>
+
+                    <h4 class="font-bold text-lg mb-2 text-indigo-500 mt-6">What is a Fact or Measure?</h4>
+                    <p class="text-sm mb-2"><strong>Measure (Fact):</strong> Measures are typically quantitative, numerical values that can be aggregated (e.g., summed, averaged) to provide meaningful insights. They primarily reside in fact tables in a data warehouse.</p>
+                    <p class="text-sm mb-4"><strong>Attribute (Dimension):</strong> Attributes describe or qualify measures, providing context and categories for analysis. They typically reside in dimension tables in a data warehouse.</p>
+
+                    <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg mt-3 mb-4">
+                        <strong class="text-yellow-700 dark:text-yellow-400">How to differentiate between Fact and Attribute? (Interview Perspective)</strong>
+                        <p class="text-sm mt-1 mb-2">It's crucial to differentiate what is a measure and what is an attribute, especially since not every number is a measure. The ability to differentiate between a measure and an attribute is a common interview question for data warehousing roles.</p>
+                        <ul class="list-disc ml-6 text-sm space-y-2">
+                            <li><strong>Building Number / Room Number / Floor Number:</strong> These are attributes. While they are numbers, summing them up would not provide a logical or meaningful result.</li>
+                            <li><strong>Price of a Product:</strong> This is an attribute because it describes the product's cost. The price is a descriptive characteristic of a product (e.g., "30 rupees of Product A" means Product A's price is 30 rupees). It only becomes a measure when combined with quantity to form a subtotal or total sales.</li>
+                        </ul>
+                    </div>
+
+                    <h4 class="font-bold text-lg mb-2 text-indigo-500 mt-6">What is KPI (Key Performance Indicators) in Data Warehousing?</h4>
+                    <p class="text-sm mb-2"><strong>Concept Explanation:</strong> KPIs are measurable values that demonstrate how effectively a company is achieving its key business objectives. They are determined before starting the data modeling process for a data warehouse.</p>
+                    <p class="text-sm mb-2"><strong>Role in Design:</strong> KPIs are essentially the client's requirements. Understanding these indicators is vital because they dictate the purpose and design of the data warehouse. The data warehouse is designed to support the calculation and reporting of these specific KPIs.</p>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">What is Grain? (Granularity in Data Warehousing)</h3>
+                <div class="mb-6 p-6 border rounded-lg bg-slate-50 dark:bg-slate-900 shadow-sm">
+                    <p class="text-sm mb-4"><strong>Concept Explanation:</strong> Grain (or granularity) is the level of measurement at which data is recorded in a data warehouse. It's crucial to determine the correct grain before designing a data warehouse, as it dictates the level of detail available for analysis.</p>
+                    <ul class="list-disc ml-6 text-sm space-y-3">
+                        <li><strong>Atomic Level:</strong> The most detailed level of data, where records are at their lowest possible aggregation.</li>
+                        <li><strong>Roll Up:</strong> If a data warehouse is designed at a lower (more atomic) grain, you can "roll up" or aggregate the data to calculate higher-level grains, such as going from daily sales to monthly sales.</li>
+                        <li><strong>Cannot Roll Down:</strong> If the data warehouse is designed at a higher-level grain, you cannot "roll down" to a lower, more detailed grain. For example, if you only have monthly sales data, you cannot determine daily sales from that.</li>
+                        <li><strong>Importance:</strong> Defining the correct grain initially is critical because it impacts what calculations and analyses are possible within the data warehouse.</li>
+                    </ul>
+                </div>
+
+                <table class="custom-table mb-8 mt-4">
+                    <thead>
+                        <tr>
+                            <th>Concept</th>
+                            <th>Definition</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Measure</strong></td>
+                            <td>Numeric value to be aggregated (SUM/AVG). Stored in Fact.</td>
+                            <td>Sales Amount, Quantity, Balance</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Attribute</strong></td>
+                            <td>Descriptive context. Stored in Dimension.</td>
+                            <td>Product Name, Region, Date</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Grain</strong></td>
+                            <td>What one row represents. <strong>Must be defined first.</strong></td>
+                            <td>One row per transaction (Low) vs One row per month (High)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 class="text-2xl font-bold mb-6 border-t pt-8 dark:border-slate-800 text-indigo-600 dark:text-indigo-400">Study Guide: Complete Walkthrough on Designing Your First Data Warehousing Model</h3>
+                <p class="text-sm mb-6">This guide breaks down the process of designing a data warehouse schema from raw source data, covering essential concepts like Fact and Dimension tables, Measures, Attributes, and Star Schemas.</p>
+
+                <div class="space-y-6">
+                    
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-blue-500 mb-2">Step 1: Introduction & Source Data Analysis</h4>
+                        <p class="text-sm mb-3">The process begins by examining the source data, which in this demonstration is a typical billing invoice. Before creating any models, you must understand the data you have.</p>
+                        <strong class="text-sm block mb-2">Source Data Components (Billing Invoice):</strong>
+                        <ul class="list-disc ml-6 text-sm space-y-2">
+                            <li><strong>Order Info:</strong> Order ID, Order Date</li>
+                            <li><strong>Customer Info:</strong> Customer ID, Customer Name, Shipping Address, Billing Address</li>
+                            <li><strong>Line Items (Products):</strong> For each product purchased (e.g., Product A, B, C), the bill lists the Price, Quantity (QTY), Subtotal, and Tax.</li>
+                            <li><strong>Store Info:</strong> Store ID, Store Name</li>
+                            <li><strong>Biller Info:</strong> Biller ID, Biller Name (the employee processing the bill)</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-blue-500 mb-2">Step 2: Identifying Key Performance Indicators (KPIs)</h4>
+                        <p class="text-sm mb-3">Before structuring the warehouse, you must determine what business questions the data warehouse needs to answer. These are defined as KPIs.</p>
+                        <p class="text-sm mb-2"><strong>Key Performance Indicators (KPIs):</strong> Metrics used to evaluate performance or success.</p>
+                        <strong class="text-sm block mb-2">Examples derived from the billing data:</strong>
+                        <ul class="list-disc ml-6 text-sm space-y-2">
+                            <li><strong>Total sales by store:</strong> This can be further drilled down (rolled up/down) to per day, per month, or per year.</li>
+                            <li><strong>Total sales per product.</strong></li>
+                            <li><strong>Total sales per biller:</strong> Useful for calculating employee bonuses or tracking performance.</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-blue-500 mb-2">Step 3: Segregating Measures and Attributes</h4>
+                        <p class="text-sm mb-3">Once KPIs are established, the next step is to categorize every piece of information on the bill as either an Attribute or a Measure. This segregation dictates where the data will eventually live (Dimension vs. Fact tables).</p>
+                        <ul class="list-disc ml-6 text-sm space-y-3">
+                            <li><strong>Attributes:</strong> Descriptive, qualitative information. 
+                                <br><span class="text-slate-500">Identified Attributes: Order ID, Order Date, Product ID, Product Name, Customer ID, Customer Name, Shipping Address, Billing Address, Store ID, Store Name, Biller ID, Biller Name.</span>
+                            </li>
+                            <li><strong>Measures:</strong> Quantifiable, numerical data that can be aggregated or calculated.
+                                <br><span class="text-slate-500">Identified Measures: Quantity (QTY), Price, Subtotal, Tax.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-blue-500 mb-2">Step 4: Creating Dimension Tables</h4>
+                        <p class="text-sm mb-3">Dimension Tables store the descriptive attributes of the business. They provide context to the numerical facts. You group related attributes together to form specific dimensions. Based on the bill, the following Dimension tables are created:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 dark:bg-slate-900 p-3 rounded border dark:border-slate-700">
+                                <strong class="text-sm">Product Dimension (Product_Dim)</strong>
+                                <ul class="list-disc ml-4 text-xs mt-1">
+                                    <li>Product ID</li>
+                                    <li>Product Name</li>
+                                    <li>Price (In this context, the standard price of the product acts as an attribute)</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-900 p-3 rounded border dark:border-slate-700">
+                                <strong class="text-sm">Customer Dimension (Customer_Dim)</strong>
+                                <ul class="list-disc ml-4 text-xs mt-1">
+                                    <li>Customer ID</li>
+                                    <li>Customer Name</li>
+                                    <li>Shipping Address</li>
+                                    <li>Billing Address</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-900 p-3 rounded border dark:border-slate-700">
+                                <strong class="text-sm">Store Dimension (Store_Dim)</strong>
+                                <ul class="list-disc ml-4 text-xs mt-1">
+                                    <li>Store ID</li>
+                                    <li>Store Name</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-900 p-3 rounded border dark:border-slate-700">
+                                <strong class="text-sm">Biller Dimension (Biller_Dim)</strong>
+                                <ul class="list-disc ml-4 text-xs mt-1">
+                                    <li>Biller ID</li>
+                                    <li>Biller Name</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-blue-500 mb-2">Step 5: Degenerate Dimensions & Creating the Fact Table</h4>
+                        <p class="text-sm mb-3">Fact Tables store the quantifiable measurements (measures) of the business events along with foreign keys referencing the dimension tables.</p>
+                        <p class="text-sm mb-3"><strong>Degenerate Dimension:</strong> This is a crucial concept. Sometimes an attribute doesn't warrant its own dimension table because it has no further descriptive attributes. For example, Order ID is purely an informational line item identifier. Instead of creating an "Order Dimension," the Order ID is placed directly inside the Fact table as a Degenerate Dimension.</p>
+                        
+                        <strong class="text-sm block mb-2">Initial Fact Table Structure:</strong>
+                        <ul class="list-disc ml-6 text-sm space-y-1 mb-4">
+                            <li>Order ID (Degenerate Dimension)</li>
+                            <li>Order Date (Will link to a Date Dimension)</li>
+                            <li>Quantity (Measure)</li>
+                            <li>Subtotal (Measure)</li>
+                            <li>Tax (Measure)</li>
+                        </ul>
+                        <p class="text-sm"><strong>Date Dimension (Date_Dim):</strong> A generic dimension used in almost all data warehouses to handle date hierarchies (day, month, year, quarter). Order Date from the fact table will connect to this dimension.</p>
+                    </div>
+
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-blue-500 mb-2">Step 6: Surrogate Keys: Connecting the Model</h4>
+                        <p class="text-sm mb-3">To connect the central Fact table to the surrounding Dimension tables, data warehousing uses Surrogate Keys rather than the natural keys (like Customer ID from the source system).</p>
+                        <p class="text-sm mb-3"><strong>Surrogate Keys:</strong> System-generated unique identifiers (often sequential integers) created specifically for the data warehouse. They insulate the warehouse from changes in the source systems' natural keys.</p>
+                        
+                        <strong class="text-sm block mb-2">Updating the Tables with Surrogate Keys (Wid = Warehouse ID):</strong>
+                        <ul class="list-disc ml-6 text-sm space-y-1 mb-4">
+                            <li>Product_Dim gets Prod_wid</li>
+                            <li>Customer_Dim gets Customer_wid</li>
+                            <li>Store_Dim gets Store_wid</li>
+                            <li>Biller_Dim gets Biller_wid</li>
+                            <li>Date_Dim gets Date_wid</li>
+                        </ul>
+                        
+                        <p class="text-sm mb-2"><strong>Populating the Fact Table:</strong> The central Fact table now stores these surrogate keys as foreign keys, linking the measures to their dimensional context.</p>
+                        <div class="code-block text-xs mt-2">
+// Final Fact Table Columns
+Order ID (Degenerate Dim)
+Order_Date_wid  --> connects to Date_Dim
+Prod_wid        --> connects to Product_Dim
+Customer_wid    --> connects to Customer_Dim
+Store_wid       --> connects to Store_Dim
+Biller_wid      --> connects to Biller_Dim
+Quantity
+Subtotal
+Tax
+                        </div>
+                    </div>
+
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-blue-500 mb-2">Step 7: Selection of Schema (Star Schema)</h4>
+                        <p class="text-sm mb-3">When you map out the connections between the single central Fact table and its surrounding descriptive Dimension tables, it visually resembles a star.</p>
+                        <p class="text-sm mb-4"><strong>Star Schema:</strong> The simplest and most common data warehouse schema. It consists of one or more fact tables referencing any number of dimension tables. It is optimized for fast query performance in analytical processing.</p>
+                        
+                        <div class="code-block mt-4">
+<pre class="font-mono text-xs overflow-x-auto">
+       [Product_Dim]           [Customer_Dim]
+              \                     /
+               \                   /
+                \                 /
+                 \               /
+                  [ ORDER_FACT ]
+                 /      |       \
+                /       |        \
+               /        |         \
+              /         |          \
+      [Store_Dim]  [Biller_Dim]  [Date_Dim]
+</pre>
+                        </div>
+                    </div>
+
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-blue-500 mb-2">Step 8: Identifying the Grain (Atomicity)</h4>
+                        <p class="text-sm mb-3">The final, critical step is defining the grain of the fact table.</p>
+                        
+                        <p class="text-sm mb-3 mt-4"><strong>Grain (Atomicity):</strong> The lowest, most detailed level of data captured in a single row of the fact table. Defining the grain tells you exactly what a single record in the fact table represents.</p>
+                        
+                        <strong class="text-sm block mb-2">Determining the Grain for this model:</strong>
+                        <p class="text-sm mb-2">Look at the dimensions connected to the fact table. A single row in our ORDER_FACT table represents a line item on a bill. Therefore, the grain is:</p>
+                        <ul class="list-disc ml-6 text-sm space-y-1 mb-4">
+                            <li>One specific Date</li>
+                            <li>One specific Product</li>
+                            <li>One specific Store</li>
+                            <li>One specific Customer</li>
+                        </ul>
+                        
+                        <div class="p-4 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg">
+                            <strong class="text-indigo-700 dark:text-indigo-400">Summary:</strong>
+                            <p class="text-sm mt-1">A single record in the fact table represents a transaction for one product, bought by one customer, at one store, on one specific date.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section id="advanced-dims" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Advanced Dimensions</h2>
+
+                <h3 class="text-xl font-semibold mb-4 text-blue-500">Slowly Changing Dimensions (SCD)</h3>
+                <p class="text-sm mb-4"><strong>Definition:</strong> Slowly Changing Dimensions (SCDs) are dimensions that manage and store both current and historical data changes over time in a data warehouse. They are crucial for maintaining historical accuracy in analytical reporting.</p>
+                <p class="text-sm mb-4"><strong>Key Concept:</strong> SCDs address how changes in dimension attributes are handled. If a customer's address changes, how do we reflect that while still being able to report on past sales linked to their old address? </p>
+                <div class="space-y-4 mb-8">
+                    <div class="border p-4 rounded bg-slate-50 dark:bg-slate-900">
+                        <strong class="block mb-1">Type 0 (Fixed):</strong> No changes allowed. Ignore updates.
+                    </div>
+                    <div class="border p-4 rounded bg-slate-50 dark:bg-slate-900">
+                        <strong class="block mb-1">Type 1 (Overwrite):</strong> Update the record. No history kept.
+                        <div class="text-xs font-mono text-slate-500 mt-1">UPDATE Customer SET Address='New' WHERE ID=1;</div>
+                    </div>
+                    <div class="border-l-4 border-green-500 p-4 rounded bg-slate-50 dark:bg-slate-900">
+                        <strong class="block mb-1">Type 2 (Add Row - History):</strong> Insert new row with `Start_Date`, `End_Date`, `Is_Current`.
+                        <div class="code-block mt-2 text-xs">
+| ID | Name | City      | Start      | End        | Current |
+|----|------|-----------|------------|------------|---------|
+| 10 | John | Delhi     | 2020-01-01 | 2023-05-01 | N       |
+| 10 | John | Bangalore | 2023-05-02 | NULL       | Y       |
+</div>
+                    </div>
+                    <div class="border p-4 rounded bg-slate-50 dark:bg-slate-900">
+                        <strong class="block mb-1">Type 3 (Add Column):</strong> Keep `Current` and `Previous` column only.
+                    </div>
+                </div>
+
+                <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm mt-8 mb-8">
+                    <h4 class="text-xl font-bold text-blue-500 mb-4">Deep Dive: Slowly Changing Dimension Type 1 (SCD 1)</h4>
+                    
+                    <h5 class="font-bold text-md mb-2">Key Characteristics</h5>
+                    <ul class="list-disc ml-6 text-sm space-y-2 mb-4">
+                        <li><strong>Current Data Only:</strong> Only maintains the current record; absolutely no history is maintained for this dimension type.</li>
+                        <li><strong>Upserts:</strong> Supports incremental updates or "upserts".</li>
+                        <li><strong>Popularity:</strong> One of the most popular dimension table types in data warehousing.</li>
+                        <li><strong>Mechanism:</strong> New data is inserted, and existing data is updated. The classification of whether to insert or update is based strictly on the <strong>natural key</strong> of the dimension.</li>
+                    </ul>
+
+                    <h5 class="font-bold text-md mt-6 mb-2 text-indigo-500">Design SCD 1 with Example: Customer Dimension</h5>
+                    <p class="text-sm mb-3">Consider an initial Customer Dimension table. The Surrogate Key (e.g., 101, 102) is generated when populating the table and exists only in the data warehouse. The Customer ID (e.g., C001, C002) is the Natural Key.</p>
+                    
+                                        
+                    <div class="code-block text-xs mt-2 mb-4">
+<pre class="font-mono text-xs overflow-x-auto">
+Initial Customer Dimension Table:
++---------------+---------------+---------------+-----------+
+| Surrogate Key | Customer ID   | Customer Name | Address   |
+| (SK)          | (Natural Key) |               |           |
++---------------+---------------+---------------+-----------+
+| 101           | C001          | John          | Kolkata   |
+| 102           | C002          | Doe           | Delhi     |
++---------------+---------------+---------------+-----------+
+</pre>
+                    </div>
+
+                    <strong class="text-sm block mb-2">Scenario 1: Update Existing Record</strong>
+                    <p class="text-sm mb-2">Customer C001's address changes from Kolkata to Bangalore. Based on the natural key (C001), the system identifies this as an existing record and updates it.</p>
+                    <ul class="list-disc ml-6 text-sm space-y-1 mb-2">
+                        <li>If other columns change (e.g., Customer Name to "Shubham K"), they are directly updated.</li>
+                        <li>Even if data is sent with no changes, the record will still be updated.</li>
+                    </ul>
+                    <div class="code-block text-xs mt-2 mb-4">
+<pre class="font-mono text-xs overflow-x-auto">
+After Update:
++---------------+---------------+---------------+-----------+
+| Surrogate Key | Customer ID   | Customer Name | Address   |
++---------------+---------------+---------------+-----------+
+| 101           | C001          | John          | Bangalore | <-- Address updated
+| 102           | C002          | Doe           | Delhi     |
++---------------+---------------+---------------+-----------+
+</pre>
+                    </div>
+
+                    <strong class="text-sm block mb-2">Scenario 2: Insert New Record</strong>
+                    <p class="text-sm mb-2">A new customer, C003 (Rakesh) from Indore, arrives. Since C003 is a new natural key that doesn't exist in the table, a new record is inserted.</p>
+                    <div class="code-block text-xs mt-2 mb-4">
+<pre class="font-mono text-xs overflow-x-auto">
+After Insert (and previous update):
++---------------+---------------+---------------+-----------+
+| Surrogate Key | Customer ID   | Customer Name | Address   |
++---------------+---------------+---------------+-----------+
+| 101           | C001          | John          | Bangalore |
+| 102           | C002          | Doe           | Delhi     |
+| 103           | C003          | Rakesh        | Indore    | <-- New record inserted
++---------------+---------------+---------------+-----------+
+</pre>
+                    </div>
+                    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                        <strong class="text-blue-700 dark:text-blue-400">Conclusion:</strong>
+                        <p class="text-sm mt-1">The data is inserted if it's new and updated if it's existing, all based on the natural key. This is the fundamental behavior of SCD Type 1.</p>
+                    </div>
+                </div>
+
+                <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm mt-8 mb-8">
+                    <h4 class="text-xl font-bold text-blue-500 mb-4">Deep Dive: Slowly Changing Dimension Type 2 (SCD 2)</h4>
+                    
+                    <h5 class="font-bold text-md mb-2">Introduction & Purpose</h5>
+                    <ul class="list-disc ml-6 text-sm space-y-2 mb-4">
+                        <li><strong>Maintains History:</strong> Maintains all historical records along with the current record. This is crucial for tracking changes over time.</li>
+                        <li><strong>Change Data Capture (CDC):</strong> Useful for Change Data Capture (CDC), which is the process of identifying and capturing changes made to data in a database.</li>
+                        <li><strong>Data Loading:</strong> SCD 2 tables are never truncate-loaded. Existing data is not simply deleted and reloaded. They are always loaded as part of incremental loads, where only new or changed data is added.</li>
+                        <li><strong>Table Size:</strong> The table size usually increases over time because historical records are maintained.</li>
+                    </ul>
+
+                    <h5 class="font-bold text-md mb-2">Important Terms for SCD 2</h5>
+                    <ul class="list-disc ml-6 text-sm space-y-2 mb-4">
+                        <li><strong>Surrogate Key:</strong> An artificial key used in dimension tables, not derived from the business data itself.</li>
+                        <li><strong>Natural Key:</strong> Used to identify changed records based on the business data.</li>
+                        <li><strong>Effective Start Date:</strong> The date from which a record is valid or active. It acts as an audit column.</li>
+                        <li><strong>Effective End Date:</strong> The date on which a record expires. For the current record, a "high date" is typically used, such as 31st December 9999.</li>
+                        <li><strong>Active Flag:</strong> Denotes whether a record is the current record. '1' (or 'Y') indicates a current/active record. '0' (or 'N') indicates an expired or historical record.</li>
+                    </ul>
+
+                    <h5 class="font-bold text-md mt-6 mb-2 text-indigo-500">Design SCD 2 with Example: Employee Dimension</h5>
+                    <p class="text-sm mb-3">This example demonstrates how updates are handled as new inserts to maintain history, and how effective dates and the active flag change.</p>
+
+                    <strong class="text-sm block mb-2">Initial State of Employee Dimension Table:</strong>
+                    <p class="text-sm mb-2">This record shows employee E001 living in Bangalore since January 1, 2023. Since it's the current record, the Effective End Date is set to the high date (9999-12-31), and Active Flag is 'Y'.</p>
+                    <div class="code-block text-xs mt-2 mb-4">
+<pre class="font-mono text-xs overflow-x-auto">
++---------------+-------------+------------------+----------------------+--------------------+-------------+
+| Surrogate Key | Employee ID | Employee Address | Effective Start Date | Effective End Date | Active Flag |
++---------------+-------------+------------------+----------------------+--------------------+-------------+
+| 001           | E001        | Bangalore        | 2023-01-01           | 9999-12-31         | Y           |
++---------------+-------------+------------------+----------------------+--------------------+-------------+
+</pre>
+                    </div>
+
+                    <strong class="text-sm block mb-2">Scenario 1: Data Load on 2023-01-10 with Changes</strong>
+                    <ul class="list-disc ml-6 text-sm space-y-1 mb-2">
+                        <li><strong>Change 1 (Update):</strong> Employee E001's address changes to Kolkata. The old record is expired (End Date = 2023-01-09, Flag = N) and a new record is inserted.</li>
+                        <li><strong>Change 2 (Insert):</strong> A new employee E002 is added with address Indore.</li>
+                    </ul>
+                    <div class="code-block text-xs mt-2 mb-4">
+<pre class="font-mono text-xs overflow-x-auto">
+After Load on 2023-01-10:
++---------------+-------------+------------------+----------------------+--------------------+-------------+
+| Surrogate Key | Employee ID | Employee Address | Effective Start Date | Effective End Date | Active Flag |
++---------------+-------------+------------------+----------------------+--------------------+-------------+
+| 001           | E001        | Bangalore        | 2023-01-01           | 2023-01-09         | N           | &lt;-- Expired
+| 002           | E001        | Kolkata          | 2023-01-10           | 9999-12-31         | Y           | &lt;-- New Active
+| 003           | E002        | Indore           | 2023-01-10           | 9999-12-31         | Y           | &lt;-- New Insert
++---------------+-------------+------------------+----------------------+--------------------+-------------+
+</pre>
+                    </div>
+
+                    <strong class="text-sm block mb-2">Scenario 2: Data Load on 2023-01-12 with Change for E002</strong>
+                    <p class="text-sm mb-2">Employee E002's address changes to Bangalore.</p>
+                    <div class="code-block text-xs mt-2 mb-4">
+<pre class="font-mono text-xs overflow-x-auto">
+After Load on 2023-01-12:
++---------------+-------------+------------------+----------------------+--------------------+-------------+
+| Surrogate Key | Employee ID | Employee Address | Effective Start Date | Effective End Date | Active Flag |
++---------------+-------------+------------------+----------------------+--------------------+-------------+
+| 001           | E001        | Bangalore        | 2023-01-01           | 2023-01-09         | N           |
+| 002           | E001        | Kolkata          | 2023-01-10           | 9999-12-31         | Y           |
+| 003           | E002        | Indore           | 2023-01-10           | 2023-01-11         | N           | &lt;-- Expired
+| 004           | E002        | Bangalore        | 2023-01-12           | 9999-12-31         | Y           | &lt;-- New Active
++---------------+-------------+------------------+----------------------+--------------------+-------------+
+</pre>
+                    </div>
+
+                    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                        <strong class="text-blue-700 dark:text-blue-400">Key Takeaways:</strong>
+                        <ul class="list-disc ml-6 text-sm space-y-1 mt-2">
+                            <li><strong>No direct updates:</strong> Instead of updating existing records, new records are inserted for changes.</li>
+                            <li><strong>Managing history:</strong> The Effective End Date and Active Flag of the old record are updated to reflect its historical status.</li>
+                            <li><strong>Current record identification:</strong> The newest record for a given natural key (e.g., Employee ID) will have the high date (9999-12-31) as its Effective End Date and 'Y' as its Active Flag. This ensures that a complete history of changes for each dimension member is maintained, allowing for accurate historical analysis.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm mt-8 mb-8">
+                    <h4 class="text-xl font-bold text-blue-500 mb-4">Deep Dive: Slowly Changing Dimension Type 3 (SCD 3)</h4>
+                    
+                    <h5 class="font-bold text-md mb-2">Concept & Key Characteristics</h5>
+                    <ul class="list-disc ml-6 text-sm space-y-2 mb-4">
+                        <li><strong>Definition:</strong> SCD 3 is a method used in data warehousing to handle changes in dimension attributes. It typically maintains data in either a row format or columnar format.</li>
+                        <li><strong>Limited History:</strong> SCD 3 only keeps the current change and the last historical data. Any data older than the last change is not kept, leading to a history loss beyond the immediate past.</li>
+                    </ul>
+
+                    <h5 class="font-bold text-md mt-6 mb-2 text-indigo-500">How to Design SCD 3 with Example: Employee Relocation</h5>
+                    <p class="text-sm mb-3">This section demonstrates how to design and implement SCD 3 using an employee relocation example. The design involves adding columns to store the "current" and "past" values of an attribute that changes over time. Consider an employee with ID e001 who changes their residing city.</p>
+
+                    <strong class="text-sm block mb-2">Initial Data Insertion (Employee in Kolkata)</strong>
+                    <p class="text-sm mb-2">When the employee e001 is initially added, their current address is Kolkata, and there's no past history.</p>
+                    <div class="code-block text-xs mt-2 mb-4">
+<pre class="font-mono text-xs overflow-x-auto">
++---------------+-------------+-----------------+--------------+
+| Surrogate Key | Employee ID | Current Address | Past Address |
++---------------+-------------+-----------------+--------------+
+| 01            | e001        | Kolkata         | NULL         |
++---------------+-------------+-----------------+--------------+
+</pre>
+                    </div>
+                    <ul class="list-disc ml-6 text-sm space-y-1 mb-4">
+                        <li><strong>Surrogate Key:</strong> 01 is a unique identifier for the dimension record.</li>
+                        <li><strong>Employee ID:</strong> e001 is the natural key for the employee.</li>
+                        <li><strong>Current Address:</strong> Kolkata is the employee's current location.</li>
+                        <li><strong>Past Address:</strong> NULL because there is no previous address recorded yet.</li>
+                    </ul>
+
+                    <strong class="text-sm block mb-2">First Change (Employee moves to Bengaluru)</strong>
+                    <p class="text-sm mb-2">When e001 moves to Bengaluru, the record is updated. The Current Address changes to Bengaluru, and the Past Address now stores the previous location, Kolkata.</p>
+                    <div class="code-block text-xs mt-2 mb-4">
+<pre class="font-mono text-xs overflow-x-auto">
++---------------+-------------+-----------------+--------------+
+| Surrogate Key | Employee ID | Current Address | Past Address |
++---------------+-------------+-----------------+--------------+
+| 01            | e001        | Bengaluru       | Kolkata      |
++---------------+-------------+-----------------+--------------+
+</pre>
+                    </div>
+                    <ul class="list-disc ml-6 text-sm space-y-1 mb-4">
+                        <li><strong>Current Address:</strong> Bengaluru is the employee's new current location.</li>
+                        <li><strong>Past Address:</strong> Kolkata is the immediately preceding location.</li>
+                    </ul>
+
+                    <strong class="text-sm block mb-2">Second Change (Employee moves to Indore)</strong>
+                    <p class="text-sm mb-2">When e001 moves to Indore, the record is updated again. The Current Address becomes Indore, and the Past Address now stores Bengaluru.</p>
+                    <div class="code-block text-xs mt-2 mb-4">
+<pre class="font-mono text-xs overflow-x-auto">
++---------------+-------------+-----------------+--------------+
+| Surrogate Key | Employee ID | Current Address | Past Address |
++---------------+-------------+-----------------+--------------+
+| 01            | e001        | Indore          | Bengaluru    |
++---------------+-------------+-----------------+--------------+
+</pre>
+                    </div>
+                    <ul class="list-disc ml-6 text-sm space-y-1 mb-4">
+                        <li><strong>Current Address:</strong> Indore is the employee's latest current location.</li>
+                        <li><strong>Past Address:</strong> Bengaluru is the immediately preceding location.</li>
+                        <li><strong>History Loss:</strong> The information about Kolkata is lost because SCD 3 only maintains the last historical record. Any history older than the immediate past is not captured and is permanently lost.</li>
+                    </ul>
+                </div>
+
+                <div class="p-6 border rounded-lg bg-indigo-50 dark:bg-indigo-900/10 shadow-sm mt-8 mb-8 border-indigo-200 dark:border-indigo-800">
+                    <h4 class="text-xl font-bold text-indigo-600 dark:text-indigo-400 mb-4">Summary Comparison: SCD 1 vs SCD 2 vs SCD 3</h4>
+                    <p class="text-sm mb-4">Understanding the differences between these three primary Slowly Changing Dimension types is a crucial concept, especially for data warehousing interviews. The key distinction lies in how they handle historical data.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div class="bg-white dark:bg-slate-800 p-4 rounded border dark:border-slate-700">
+                            <strong class="text-sm text-blue-600 dark:text-blue-400 block mb-2">SCD Type 1 (SCD 1)</strong>
+                            <p class="text-xs mb-2"><strong>Current Change Only (No History)</strong></p>
+                            <p class="text-xs">We do not capture any history. Only the recent or current change is maintained. Old data is entirely overwritten, and no historical record is kept.</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-4 rounded border dark:border-slate-700">
+                            <strong class="text-sm text-green-600 dark:text-green-400 block mb-2">SCD Type 2 (SCD 2)</strong>
+                            <p class="text-xs mb-2"><strong>All History Captured (Full History)</strong></p>
+                            <p class="text-xs">We capture all history. New records are created for every change, and effective date ranges (start and end dates) are used to track the validity of each version of the record, providing a complete historical audit trail.</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-4 rounded border dark:border-slate-700">
+                            <strong class="text-sm text-purple-600 dark:text-purple-400 block mb-2">SCD Type 3 (SCD 3)</strong>
+                            <p class="text-xs mb-2"><strong>Last Historical Change Captured (Limited History)</strong></p>
+                            <p class="text-xs">We capture only the last distinct change or historical record. As demonstrated, only the current and the immediately preceding historical value are stored within the same row. Any older historical data is discarded.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">Special Dimension Types</h3>
+                
+                <div class="mb-8 p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                    <h4 class="font-bold text-lg mb-2 text-indigo-500">1. Junk Dimension</h4>
+                    <p class="text-sm mb-3">A Junk Dimension is created to store miscellaneous, often small, boolean, or low-cardinality attributes that do not naturally fit into existing dimensions. These attributes, if left in the fact table, would inflate its size and make it less efficient.</p>
+                    <strong class="text-sm block mb-2">Explanation:</strong>
+                    <p class="text-sm mb-2">Imagine an Order Fact table that tracks order information. Besides core order details, this table might contain several "yes/no" or "0/1" flags like: <strong>Shipped</strong>, <strong>Packed</strong>, <strong>Received</strong>, <strong>Delivered</strong>, and <strong>Returned</strong>.</p>
+                    <p class="text-sm mb-3">These flags can lead to a very large fact table if kept there directly. To optimize this, a Junk Dimension called, for example, <em>Order Status</em> is created. This new dimension aggregates all these flags into a single dimension table. The fact table then only stores a foreign key (Order Status ID) referencing this new dimension.</p>
+                    <strong class="text-sm block mb-2">Benefits:</strong>
+                    <ul class="list-disc ml-6 text-sm mb-4 space-y-1">
+                        <li>Reduces the size of the fact table.</li>
+                        <li>Consolidates repetitive information into a single, manageable dimension.</li>
+                        <li>Simplifies management and improves query performance.</li>
+                    </ul>
+                    <strong class="text-sm block mb-2">Diagram:</strong>
+                    <div class="code-block mt-2">
+<pre class="font-mono text-xs overflow-x-auto">
+Before Junk Dimension:
++------------+     +-------------------------------------------------+
+| Order Fact |     | Shipped | Packed | Received | Delivered | Returned|
++------------+     +-------------------------------------------------+
+| Order ID   |-----|   Y     |   N    |     N    |     N     |    N    |
+| Product ID |     |   N     |   Y    |     Y    |     Y     |    N    |
+| Quantity   |     |   Y     |   Y    |     Y    |     Y     |    Y    |
++------------+     +-------------------------------------------------+
+
+After Junk Dimension:
++-------------------+     +-----------------------------------------+
+| Order Fact        |     | Order Status ID | Shipped | Packed | ...|
++-------------------+     +-----------------------------------------+
+| Order ID          |-----|       1         |    Y    |    N   |    |
+| Product ID        |     |       2         |    N    |    Y   |    |
+| Quantity          |     |       3         |    Y    |    Y   |    |
+| Order Status ID   |     +-----------------------------------------+
++-------------------+
+</pre>
+                    </div>
+                </div>
+
+                <div class="mb-8 p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                    <h4 class="font-bold text-lg mb-2 text-indigo-500">2. Role-Playing Dimension</h4>
+                    <p class="text-sm mb-3">A Role-Playing Dimension occurs when a single physical dimension table is used multiple times within the same fact table, with each instance representing a different logical role.</p>
+                    <strong class="text-sm block mb-2">Explanation (Time Dimension):</strong>
+                    <p class="text-sm mb-3">The most common example is the Time Dimension. In an Order Fact table, you might have <strong>Order Date</strong> (representing when the order was placed) and <strong>Shipping Date</strong> (representing when the order was shipped). Both Order Date and Shipping Date derive their data from the same underlying Time Dimension table, but they play different "roles" in the context of the fact table.</p>
+                    <strong class="text-sm block mb-2">Another Example (Employee Dimension):</strong>
+                    <p class="text-sm mb-4">Consider a Sales Fact table. It might have a <strong>Seller ID</strong> and a <strong>Buyer ID</strong>. If both sellers and buyers are employees, then the same Employee Dimension table can be linked to the Sales Fact table twice: once for the seller's role and once for the buyer's role.</p>
+                    <strong class="text-sm block mb-2">Diagrams:</strong>
+                    <div class="code-block mt-2">
+<pre class="font-mono text-xs overflow-x-auto">
+For Time Dimension:
++------------+       +-------------------+
+| Order Fact |       | Time Dimension    |
++------------+       +-------------------+
+| Order ID   |------ | Date ID           |
+| Order Date |       | Day               |
+| Ship Date  |------ | Month             |
+| ...        |       | Year              |
++------------+       +-------------------+
+
+For Employee Dimension:
++-------------+       +-------------------+
+| Employee Dimension|
++-------------+       +-------------------+
+| Sale ID     |-------| Employee ID       |
+| Seller ID   |       | Employee Name     |
+| Buyer ID    |-------| Employee Role     |
+| ...         |       +-------------------+
++-------------+
+</pre>
+                    </div>
+                </div>
+
+                <div class="mb-8 p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                    <h4 class="font-bold text-lg mb-2 text-indigo-500">3. Degenerated Dimension</h4>
+                    <p class="text-sm mb-3">A Degenerated Dimension refers to attributes that are kept directly within the fact table even though they might functionally act like a dimension key, without having a separate dimension table created for them.</p>
+                    <strong class="text-sm block mb-2">Explanation:</strong>
+                    <p class="text-sm mb-3">In an Order Fact table, you typically have an <strong>Order ID</strong>. The Order ID is an attribute of the order itself. It doesn't make practical sense to create a separate dimension table just for the Order ID when it's inherently part of every order transaction. Therefore, attributes like Order ID are kept directly in the fact table. These attributes are called Degenerated Dimensions because they function as keys within the fact table but do not have a corresponding standalone dimension table.</p>
+                    <strong class="text-sm block mb-2">Diagram:</strong>
+                    <div class="code-block mt-2">
+<pre class="font-mono text-xs overflow-x-auto">
++------------+
+| Order Fact |
++------------+
+| Order ID   | <--- Degenerated Dimension
+| Product ID |
+| Quantity   |
+| Order Date |
+| ...        |
++------------+
+</pre>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="font-bold text-lg mb-2">4. Conformed Dimension</h4>
+                    <p class="text-sm mb-4">A dimension shared across multiple fact tables with the same grain and meaning (e.g., `Dim_Product` used in both `Fact_Sales` and `Fact_Inventory`). Essential for cross-process analysis.</p>
+                    
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm mt-4">
+                        <h4 class="text-xl font-bold text-blue-500 mb-4">Study Guide: Conformed Dimensions Deep-Dive</h4>
+                        
+                        <h5 class="font-bold text-md mb-2">Introduction & Definition</h5>
+                        <p class="text-sm mb-4">A <strong>Conformed Dimension</strong> is a dimension table in a data warehouse that is shared across multiple fact tables or subject areas.</p>
+                        
+                        <strong class="text-sm block mb-2">Key Characteristics:</strong>
+                        <ul class="list-disc ml-6 text-sm space-y-2 mb-4">
+                            <li><strong>Reusability:</strong> It is designed to be used by more than one fact table.</li>
+                            <li><strong>Consistency:</strong> It holds the same meaning and structure for all the facts it is associated with. This ensures that queries spanning multiple business processes yield consistent and accurate results.</li>
+                            <li><strong>Identification:</strong> Conformed dimensions are often mapped out and determined using a Bus Matrix.</li>
+                        </ul>
+
+                        <p class="text-sm mb-4"><strong>Bus Matrix Concept:</strong> A grid where the rows represent different business processes (Fact Tables, like 'Order', 'Discount', 'Procurement') and the columns represent the common dimensions (like 'Time', 'Employee', 'Product'). An 'X' marks which dimensions are used by which facts, making it easy to spot the conformed dimensions (those with 'X's in multiple rows).</p>
+                        
+                        
+                        <h5 class="font-bold text-md mt-6 mb-2 text-indigo-500">Visual Example and Explanation</h5>
+                        <p class="text-sm mb-4">To illustrate the concept, consider a data model involving two distinct subject areas.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded border dark:border-slate-700">
+                                <strong class="text-sm text-blue-600 dark:text-blue-400">First Subject Area: Orders</strong>
+                                <p class="text-xs mb-2 mt-2">A central Order Fact table is created. To provide context to the order data, it is linked to several dimension tables:</p>
+                                <ul class="list-disc ml-4 text-xs space-y-1">
+                                    <li>Product dim</li>
+                                    <li>Staff dim</li>
+                                    <li>Time dim</li>
+                                    <li>Location dim</li>
+                                    <li>Customer dim</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded border dark:border-slate-700">
+                                <strong class="text-sm text-blue-600 dark:text-blue-400">Second Subject Area: Inventory</strong>
+                                <p class="text-xs mb-2 mt-2">A second central table, the Inventory Fact, is introduced to track inventory levels. This fact table connects to its own specific dimensions:</p>
+                                <ul class="list-disc ml-4 text-xs space-y-1 mb-2">
+                                    <li>Vendor dim</li>
+                                    <li>Region dim</li>
+                                </ul>
+                                <p class="text-xs font-semibold">However, it also connects to some of the exact same dimensions used by the Order Fact:</p>
+                                <ul class="list-disc ml-4 text-xs space-y-1 mt-1">
+                                    <li>Product dim</li>
+                                    <li>Staff dim</li>
+                                    <li>Time dim</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <h5 class="font-bold text-md mt-6 mb-2">The Conclusion</h5>
+                        <p class="text-sm mb-4">By looking at the model, the dimensions shared between the two fact tables—Product dim, Staff dim, and Time dim—are highlighted. These shared dimensions are the <strong>Conformed Dimensions</strong>. Because they are conformed, a business analyst could easily write a single query to compare the inventory levels of a Product against the orders placed for that same Product over a specific Time period, handled by a specific Staff member.</p>
+
+                        <h5 class="font-bold text-md mt-6 mb-2">Data Model Text Diagram</h5>
+                        <p class="text-sm mb-2">Here is a text-based representation of the data model, illustrating how conformed dimensions act as the "glue" between different fact tables.</p>
+                        
+                        
+                        <div class="code-block mt-4">
+<pre class="font-mono text-xs overflow-x-auto">
+      [Location Dim]     [Customer Dim]
+             \           /
+              \         /
+               [Order Fact]
+               /    |    \
+              /     |     \
+             /      |      \
+[Product Dim]  [Staff Dim]  [Time Dim]   &lt;--- CONFORMED DIMENSIONS
+             \      |      /
+              \     |     /
+               \    |    /
+             [Inventory Fact]
+                 /       \
+                /         \
+        [Vendor Dim]   [Region Dim]
+</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="facts" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Fact Tables Types & Measures</h2>
+
+                <h3 class="text-xl font-semibold mb-4">Types of Measures/Facts (Based on Aggregation)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="p-6 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-green-500 mb-2">1. Additive Fact</h4>
+                        <p class="text-sm mb-3 text-slate-600 dark:text-slate-300">A measure that can be summed across <strong>all dimensions</strong> and still yield a logical and meaningful result.</p>
+                        <strong class="text-xs text-slate-800 dark:text-slate-200 block mb-2 border-b pb-1 dark:border-slate-700">Example (Inventory Fact): Total Sales</strong>
+                        <ul class="list-disc ml-4 text-xs space-y-1 text-slate-600 dark:text-slate-400">
+                            <li><strong>Date Dimension:</strong> Total sales per day or per month.</li>
+                            <li><strong>Product Dimension:</strong> Total sales of a product or product category.</li>
+                            <li><strong>Store Dimension:</strong> Total sales of Store A or Store B.</li>
+                        </ul>
+                        <p class="text-xs mt-3 italic text-indigo-500">In all these scenarios, summing provides a valid and logical business insight.</p>
+                    </div>
+
+                    <div class="p-6 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-yellow-500 mb-2">2. Semi-Additive Fact</h4>
+                        <p class="text-sm mb-3 text-slate-600 dark:text-slate-300">A measure that cannot be summed across all dimensions, but can be summed across <strong>some dimensions</strong> while maintaining a logical meaning.</p>
+                        <strong class="text-xs text-slate-800 dark:text-slate-200 block mb-2 border-b pb-1 dark:border-slate-700">Example (Inventory Fact): Account/Product Balance</strong>
+                        <ul class="list-disc ml-4 text-xs space-y-1 text-slate-600 dark:text-slate-400">
+                            <li><strong>Product Dimension:</strong> Can sum the balance for different products (e.g., Product A + Product B = Total Balance).</li>
+                            <li><strong>Store Dimension:</strong> Can sum the balance of products within a particular store.</li>
+                            <li class="text-red-500 dark:text-red-400 mt-2"><strong>Date Dimension (Fails):</strong> If a product has a balance of 20 today and 23 tomorrow, summing them does not give a meaningful total over time. Only the current balance is relevant.</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-6 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-red-500 mb-2">3. Non-Additive Fact</h4>
+                        <p class="text-sm mb-3 text-slate-600 dark:text-slate-300">A measure that <strong>cannot be summed across any dimension</strong> while maintaining a logical and meaningful result. These often involve percentages or ratios.</p>
+                        <strong class="text-xs text-slate-800 dark:text-slate-200 block mb-2 border-b pb-1 dark:border-slate-700">Example (Inventory Fact): Profit Margin</strong>
+                        <ul class="list-disc ml-4 text-xs space-y-1 text-slate-600 dark:text-slate-400">
+                            <li class="text-red-500 dark:text-red-400"><strong>Product Dimension (Fails):</strong> If Product A has a 45% margin and Product B has a 55% margin, summing them to get a "100% store profit margin" is incorrect and illogical.</li>
+                            <li class="text-red-500 dark:text-red-400"><strong>Date Dimension (Fails):</strong> Cannot sum margins over time.</li>
+                            <li class="text-red-500 dark:text-red-400"><strong>Store Dimension (Fails):</strong> Cannot sum margins across stores.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4 border-t pt-6 dark:border-slate-800">Fact Table Structure Types</h3>
+                
+                <div class="mb-8 p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                    <h4 class="font-bold text-lg mb-2 text-blue-500">1. Transactional Fact Table</h4>
+                    <p class="text-sm mb-3"><strong>Concept:</strong> Transactional Fact Tables are the lowest grain fact tables in data warehousing. They typically have a one-to-one correspondence between the data at the source system and the data loaded into the data warehouse (DW) target. They can report on both lower grain (individual transactions) and higher grain (rolled-up data) once aggregated. Data is loaded at the transaction level, mirroring how it's captured in the source.</p>
+
+                    <strong class="text-sm block mb-2">Diagram/Flow:</strong>
+                    <div class="code-block text-xs mt-2 mb-4">
+Source System (e.g., Orders)
+|
+| ETL Batch (daily load)
+V
+Target (DW Fact Table)
+                    </div>
+                    
+                    <strong class="text-sm block mb-2">Example Walkthrough: Daily Orders</strong>
+                    <p class="text-sm mb-2">Scenario: Daily orders are processed and loaded into a transactional fact table.</p>
+                    <ul class="list-disc ml-6 text-sm space-y-2 mb-4">
+                        <li><strong>Source Data:</strong>
+                            <ul class="list-disc ml-6 mt-1">
+                                <li>Tuesday: 80 orders</li>
+                                <li>Wednesday: 70 orders</li>
+                                <li>Thursday: 90 orders</li>
+                                <li>Total Source Records: 240 orders (80 + 70 + 90)</li>
+                            </ul>
+                        </li>
+                        <li><strong>ETL Process:</strong> A daily ETL batch runs every night.</li>
+                        <li><strong>Loading into Transactional Fact Table:</strong>
+                            <ul class="list-disc ml-6 mt-1">
+                                <li>Tuesday Batch: 80 records loaded</li>
+                                <li>Wednesday Batch: 70 records loaded</li>
+                                <li>Thursday Batch: 90 records loaded</li>
+                            </ul>
+                        </li>
+                    </ul>
+                    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                        <strong class="text-blue-700 dark:text-blue-400">Key Takeaway:</strong>
+                        <p class="text-sm mt-1">By the end of Thursday, the transactional fact table also contains 240 records. The data volume at the source and target is equal because every transaction is loaded individually.</p>
+                    </div>
+                </div>
+
+                <div class="mb-8 p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                    <h4 class="font-bold text-lg mb-2 text-green-500">2. Aggregated / Periodic Snapshot Fact Table</h4>
+                    <p class="text-sm mb-3"><strong>Concept:</strong> Aggregated Fact Tables (also known as Periodic Snapshot Fact Tables) are usually at a higher grain than transactional fact tables. They accumulate data over a period and then store that aggregated data in the fact table. These tables are typically smaller in size than transactional fact tables due to the aggregation. They are useful for reporting on trends over time rather than individual transactions.</p>
+
+                    <strong class="text-sm block mb-2">Primary Benefit:</strong>
+                    <p class="text-sm mb-4">Aggregated fact tables are highly beneficial when dealing with huge volumes of transactional data.</p>
+
+                    <strong class="text-sm block mb-2">Example Walkthrough: Two-Day Aggregation</strong>
+                    <p class="text-sm mb-2">Scenario: Orders are aggregated every two days and loaded into an aggregated fact table.</p>
+                    <ul class="list-disc ml-6 text-sm space-y-2 mb-4">
+                        <li><strong>Source Data (Daily Orders):</strong>
+                            <ul class="list-disc ml-6 mt-1">
+                                <li>Monday: 10 orders</li>
+                                <li>Tuesday: 20 orders</li>
+                                <li>Wednesday: 11 orders</li>
+                                <li>Thursday: 15 orders</li>
+                                <li>Friday: 7 orders</li>
+                                <li>Saturday: 15 orders</li>
+                                <li>Next Monday: 26 orders</li>
+                            </ul>
+                        </li>
+                        <li><strong>ETL Process:</strong> Batch runs every two days.</li>
+                        <li><strong>Loading into Aggregated Fact Table:</strong>
+                            <ul class="list-disc ml-6 mt-1">
+                                <li>Tuesday Batch (Mon + Tue): 10 + 20 = 30 records loaded</li>
+                                <li>Thursday Batch (Wed + Thu): 11 + 15 = 26 records loaded</li>
+                                <li>Saturday Batch (Fri + Sat): 7 + 15 = 22 records loaded</li>
+                                <li>Monday Batch (Next Mon): 26 records loaded</li>
+                            </ul>
+                        </li>
+                    </ul>
+                    <div class="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg mb-4">
+                        <strong class="text-green-700 dark:text-green-400">Key Takeaway:</strong>
+                        <p class="text-sm mt-1">Data is loaded in an aggregated fashion over a defined period (e.g., every two days), resulting in higher-grain data. This makes it unsuitable for daily, low-grain reports.</p>
+                    </div>
+
+                    <strong class="text-sm block mb-2">Real-World Benefit Example (Amazon):</strong>
+                    <ul class="list-disc ml-6 text-sm space-y-2">
+                        <li>Amazon processes millions of records daily.</li>
+                        <li>If they want an analytical report for a full year, querying 365 days x millions of records would be extremely slow.</li>
+                        <li><strong>Solution:</strong> Amazon would likely monthly aggregate the data and store it in an aggregated fact table. When a yearly report is needed, they can simply aggregate the monthly aggregated data, which is much faster.</li>
+                    </ul>
+                </div>
+
+                <div class="mb-8 p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                    <h4 class="font-bold text-lg mb-2 text-purple-500">3. Point-in-Time Snapshot Fact Table</h4>
+                    <p class="text-sm mb-3"><strong>Concept:</strong> This refers to a point-in-time snapshot, which is a specific type of periodic snapshot fact table. Instead of accumulating new data, it captures the cumulative state of a metric at a specific point in time.</p>
+
+                    <div class="p-4 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-lg mb-4">
+                        <strong class="text-red-700 dark:text-red-400">Crucial Difference:</strong>
+                        <p class="text-sm mt-1">You cannot sum or roll up these snapshots to get a total for a period, as each snapshot already represents a cumulative total up to that point. You query the latest snapshot for the current value.</p>
+                    </div>
+
+                    <strong class="text-sm block mb-2">Example Walkthrough: YouTube Subscribers</strong>
+                    <p class="text-sm mb-2">Scenario: Tracking YouTube subscribers over time.</p>
+                    <ul class="list-disc ml-6 text-sm space-y-2 mb-4">
+                        <li><strong>Subscriber Additions:</strong>
+                            <ul class="list-disc ml-6 mt-1">
+                                <li>January: 10 subscribers added</li>
+                                <li>February: 5 subscribers added</li>
+                                <li>March: 15 subscribers added</li>
+                            </ul>
+                        </li>
+                        <li><strong>ETL Process:</strong> A monthly job runs.</li>
+                        <li><strong>Loading into Snapshot Fact Table:</strong>
+                            <ul class="list-disc ml-6 mt-1">
+                                <li>January Load: 10 subscribers (snapshot for Jan)</li>
+                                <li>February Load: 10 (Jan) + 5 (Feb) = 15 subscribers (snapshot for Feb)</li>
+                                <li>March Load: 15 (Feb snapshot) + 15 (March) = 30 subscribers (snapshot for March)</li>
+                            </ul>
+                        </li>
+                        <li><strong>Querying the Data:</strong>
+                            <p class="mt-1">To find the total subscribers at March, you look at the March snapshot, which is 30. You do <strong>NOT</strong> sum January, February, and March snapshots.</p>
+                        </li>
+                    </ul>
+
+                    <strong class="text-sm block mb-2">Use Case (Amazon Orders):</strong>
+                    <ul class="list-disc ml-6 text-sm space-y-2">
+                        <li>Amazon accumulates orders throughout the year.</li>
+                        <li>Instead of just monthly aggregation, they could take a monthly snapshot of the total accumulated orders up to that month.</li>
+                        <li>At year-end, to get the current total volume of orders, they simply query the latest December point-in-time snapshot, which already contains the aggregation from January till December.</li>
+                    </ul>
+                </div>
+
+                <div class="mb-8 p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                    <h4 class="font-bold text-lg mb-2 text-orange-500">4. Accumulating Snapshot Fact Table</h4>
+                    <p class="text-sm mb-3"><strong>Concept:</strong> An Accumulating Snapshot Fact Table is a type of fact table in data warehousing that captures the complete journey or lifecycle of data over a period of time.</p>
+                    <p class="text-sm mb-4"><strong>Key Feature:</strong> Data within this table gets updated or overwritten as the status of an event changes, allowing it to show the progression and current status of an event.</p>
+
+                    <strong class="text-sm block mb-2">Example Walkthrough: Orders Fact</strong>
+                    <p class="text-sm mb-2"><strong>Scenario:</strong> Tracking the journey of an order from its order date to delivery date. The accumulating snapshot fact table captures the complete journey of an event (in this case, an order) by updating a single record as the event progresses through different stages.</p>
+                    
+                    <p class="text-sm mb-2"><strong>Columns in Orders Fact:</strong></p>
+                    <ul class="list-disc ml-6 text-sm space-y-1 mb-4">
+                        <li>Order Date</li>
+                        <li>Order ID</li>
+                        <li>Quantity</li>
+                        <li>Total</li>
+                        <li>Pack Date</li>
+                        <li>Ship Date</li>
+                        <li>Delivered Date</li>
+                        <li>Updated Date</li>
+                    </ul>
+
+                    <strong class="text-sm block mb-2">Example Progression:</strong>
+                    <ul class="list-disc ml-6 text-sm space-y-4 mb-4">
+                        <li>
+                            <strong>10th Jan - Order Placed:</strong> An order is placed, and only Order Date, Order ID, Quantity, Total, and Updated Date are populated. Pack Date, Ship Date, and Delivered Date are null.
+                            <div class="code-block text-xs mt-2">
+| Order Date | Order ID | Quantity | Total | Pack Date | Ship Date | Delivered Date | Updated Date |
+|------------|----------|----------|-------|-----------|-----------|----------------|--------------|
+| 2023-01-10 | ORD001   | 10       | 2000  | NULL      | NULL      | NULL           | 2023-01-10   |
+                            </div>
+                        </li>
+                        <li>
+                            <strong>11th Jan - Order Packed:</strong> The order gets packed. The record is updated. Pack Date is now populated, while Ship Date and Delivered Date remain null. The Updated Date changes to reflect the latest update.
+                            <div class="code-block text-xs mt-2">
+| Order Date | Order ID | Quantity | Total | Pack Date | Ship Date | Delivered Date | Updated Date |
+|------------|----------|----------|-------|-----------|-----------|----------------|--------------|
+| 2023-01-10 | ORD001   | 10       | 2000  | 2023-01-11| NULL      | NULL           | 2023-01-11   |
+                            </div>
+                        </li>
+                        <li>
+                            <strong>12th Jan - Order Shipped:</strong> The order is shipped. The record is again updated. Ship Date is now populated, while Delivered Date remains null. The Updated Date changes.
+                            <div class="code-block text-xs mt-2">
+| Order Date | Order ID | Quantity | Total | Pack Date | Ship Date | Delivered Date | Updated Date |
+|------------|----------|----------|-------|-----------|-----------|----------------|--------------|
+| 2023-01-10 | ORD001   | 10       | 2000  | 2023-01-11| 2023-01-12| NULL           | 2023-01-12   |
+                            </div>
+                        </li>
+                        <li>
+                            <strong>13th Jan - Order Delivered:</strong> The order is delivered. The record is fully updated. Delivered Date is now populated. The Updated Date changes. This represents the latest record showing the complete journey.
+                            <div class="code-block text-xs mt-2">
+| Order Date | Order ID | Quantity | Total | Pack Date | Ship Date | Delivered Date | Updated Date |
+|------------|----------|----------|-------|-----------|-----------|----------------|--------------|
+| 2023-01-10 | ORD001   | 10       | 2000  | 2023-01-11| 2023-01-12| 2023-01-13     | 2023-01-13   |
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mb-8 p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                    <h4 class="font-bold text-lg mb-2 text-pink-500">5. Factless Fact Table</h4>
+                    <p class="text-sm mb-3"><strong>Concept:</strong> A Factless Fact Table is a fact table that does not contain any additive facts (measures). Its primary purpose is to record events or relationships between dimensions.</p>
+                    <p class="text-sm mb-4"><strong>Key Characteristic:</strong> There are no measures (additive facts) in this fact table. Only surrogate keys are populated, linking to respective dimension tables.</p>
+
+                    <strong class="text-sm block mb-2">Example Walkthrough: Attendance Fact</strong>
+                    <p class="text-sm mb-2"><strong>Scenario:</strong> Recording student attendance.</p>
+                    
+                    <p class="text-sm mb-2"><strong>Dimensions/Columns in Attendance Fact:</strong></p>
+                    <div class="code-block text-xs mt-2 mb-4">
+| Student_SK | Class_SK | Teacher_SK | Date_SK |
+|------------|----------|------------|---------|
+| 101        | 201      | 301        | 401     |
+| 102        | 201      | 301        | 401     |
+                    </div>
+
+                    <strong class="text-sm block mb-2">Use Cases for Factless Fact Tables:</strong>
+                    <p class="text-sm mb-2">It is often used for scenarios involving missed out cases or negative cases, where the absence of a measure is significant.</p>
+                    <ul class="text-sm space-y-3 list-disc ml-6">
+                        <li><strong>Missed Out Cases:</strong> Identifying students who were absent from a class (by looking for the absence of a record for a specific student on a given date).</li>
+                        <li><strong>Promotions:</strong> Tracking promotions that occurred for products, even if no sales resulted from those promotions. If promotions were only tied to a sales fact, you would miss promotions for unsold products. By creating a separate factless fact table for promotions, you can capture all promotion events regardless of sales outcomes.</li>
+                    </ul>
+                </div>
+
+            </section>
+
+            <section id="keys" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Surrogate Keys & Design Patterns</h2>
+
+                <h3 class="text-xl font-semibold mb-4">What are Natural Keys and Surrogate Keys?</h3>
+                <div class="mb-8 p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                        <div>
+                            <h4 class="font-bold text-lg mb-2 text-indigo-500">Natural Key (NK)</h4>
+                            <ul class="list-disc ml-6 text-sm space-y-2">
+                                <li>Unique identifiers for records.</li>
+                                <li>They have business value.</li>
+                                <li>They exist in the real world.</li>
+                                <li><strong>Example:</strong> Employee IDs like <code>e001</code>, <code>e002</code>.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2 text-indigo-500">Surrogate Key (SK)</h4>
+                            <ul class="list-disc ml-6 text-sm space-y-2">
+                                <li>Artificial keys created within the data warehouse.</li>
+                                <li>They do not exist in the real world.</li>
+                                <li>They have absolutely no business value.</li>
+                                <li>They are strictly unique.</li>
+                                <li><strong>Examples:</strong> Sequential numbers (e.g., <code>101</code>, <code>102</code>, <code>103</code>) or UUIDs/GUIDs. In Big Data, UUIDs/GUIDs are often used, though sequential row numbers can also be utilized.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <h4 class="font-bold text-md mb-2">Example Scenario: Employee Dimension</h4>
+                    <p class="text-sm mb-2">In a transactional system, you have employee data tracked by a Natural Key. When loaded into a Data Warehouse, an artificial Surrogate Key is generated to track the record independently of the source system's key.</p>
+                    
+                                        
+                    <div class="code-block text-xs mt-2">
+<pre class="font-mono text-xs overflow-x-auto">
+Transactional System (Real World)
++-----------------+
+| Employee Data   |
+| Employee ID (NK)|
+| Employee Name   |
+| Address         |
++-----------------+
+        |
+        | Load into Data Warehouse
+        V
+Data Warehouse (Employee Dimension)
++-------------------------------------------------------------------------+
+| Employee_SK (Surrogate Key) | <-- e.g., 101, 102 (Artificial, No Value) |
+| Employee_ID (Natural Key)   | <-- e.g., e001, e002 (Unique, Bus. Value) |
+| Employee_Name               |                                           |
+| Address                     |                                           |
++-------------------------------------------------------------------------+
+</pre>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">How to Load Surrogate Keys in Data Warehousing?</h3>
+                <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm mb-6">
+                    <p class="text-sm mb-4"><strong>Concept:</strong> In an ideal data warehousing scenario, dimensions are loaded before facts.</p>
+                    <ol class="list-decimal ml-6 text-sm space-y-2 mb-4">
+                        <li>First, the dimension load happens.</li>
+                        <li>Then, the fact load happens, ensuring all dependent dimensions are loaded.</li>
+                    </ol>
+                    <p class="text-sm mb-4">Surrogate Keys are populated into the fact table by performing a lookup on dimensions during the ETL (Extract, Transform, Load) job. <strong>Lookup:</strong> This is essentially a <code>LEFT OUTER JOIN</code> operation. The purpose of the lookup is to bring in the surrogate key from the dimension table and populate it into the fact table.</p>
+                                        
+                    <h4 class="font-bold text-md mt-4 mb-2 text-indigo-500">Code Discussion/Explanation</h4>
+                    <p class="text-sm mb-2">This process uses an example of order Source data having columns like order ID, order date, prod ID, quantity, and total. When the ETL job runs, it performs a lookup.</p>
+                    
+                    <div class="code-block text-xs mt-2 mb-4">
+<span class="comment">-- Conceptual SQL for loading surrogate keys</span>
+<span class="keyword">SELECT</span>
+<span class="comment">-- Selecting columns from the fact table</span>
+F.order_ID,
+F.order_date,
+F.quantity,
+F.total,
+<span class="comment">-- Populating surrogate keys from dimension tables</span>
+D_prod.product_surrogate_key <span class="keyword">AS</span> prod_sk, <span class="comment">-- Surrogate key for product</span>
+D_date.date_surrogate_key <span class="keyword">AS</span> order_date_sk <span class="comment">-- Surrogate key for order date</span>
+<span class="keyword">FROM</span>
+FactTable <span class="keyword">AS</span> F <span class="comment">-- Assuming this is the fact table</span>
+<span class="keyword">LEFT OUTER JOIN</span>
+Dimension_Product <span class="keyword">AS</span> D_prod <span class="comment">-- Joining with Product Dimension</span>
+<span class="keyword">ON</span>
+F.product_ID = D_prod.product_ID <span class="comment">-- Joining on natural key</span>
+<span class="keyword">LEFT OUTER JOIN</span>
+Dimension_Date <span class="keyword">AS</span> D_date <span class="comment">-- Joining with Date Dimension (conceptual)</span>
+<span class="keyword">ON</span>
+F.order_date = D_date.order_date; <span class="comment">-- Joining on natural key</span>
+                    </div>
+
+                    <strong class="text-sm block mb-2">Explanation:</strong>
+                    <ul class="list-disc ml-6 text-sm space-y-2">
+                        <li><code>FactTable AS F</code>: Represents the fact table where the transactional data resides.</li>
+                        <li><code>LEFT OUTER JOIN Dimension_Product AS D_prod ON F.product_ID = D_prod.product_ID</code>: This line shows a left outer join with the Dimension_Product table. It matches on the natural key (<code>product_ID</code>) to find the corresponding product dimension entry.</li>
+                        <li><code>D_prod.product_surrogate_key AS prod_sk</code>: From the joined Dimension_Product table, the surrogate key (<code>product_surrogate_key</code>) is selected and aliased as <code>prod_sk</code>. This is the surrogate key that gets populated into the fact table.</li>
+                        <li>A similar process is applied for order date where a <code>date_surrogate_key</code> would be populated.</li>
+                    </ul>
+                    <p class="text-sm mt-4 font-semibold text-green-600 dark:text-green-400">The final output of the fact table would include these populated surrogate keys: order ID, order date, prod SK, order date SK, quantity, total.</p>
+                </div>
+
+                <h3 class="text-2xl font-bold mb-6 border-t pt-8 dark:border-slate-800 text-indigo-600 dark:text-indigo-400">Advanced Topics: Early Arriving Facts & Late Arriving Dimensions</h3>
+                
+                <div class="space-y-6">
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-red-500 mb-2">The Problem: Missing Dimension Keys</h4>
+                        <p class="text-sm mb-3"><strong>Concept Overview:</strong> In a typical Data Warehouse design, dimension tables (like Product, Customer, etc.) are loaded before fact tables (like Sales, Orders, etc.). However, in real-world scenarios, transactional systems might generate facts involving new dimension attributes that haven't been processed or loaded into the dimension table yet.</p>
+                        
+                        <ul class="list-disc ml-6 text-sm space-y-2 mb-4">
+                            <li><strong>Early Arriving Fact:</strong> A fact record arrives at the data warehouse before its corresponding dimension record is available.</li>
+                            <li><strong>Late Arriving Dimension:</strong> The dimension record corresponding to a fact is delayed and loaded after the fact has already arrived.</li>
+                        </ul>
+
+                        <p class="text-sm mb-2"><strong>The Issue:</strong> When the ETL/ELT job runs to load the Fact Table, it performs a lookup against the Dimension Table using the Natural Key (e.g., Product ID) to fetch the Surrogate Key (SK). Because the dimension record doesn't exist yet, the lookup fails, resulting in a NULL Surrogate Key in the Fact Table.</p>
+                        <p class="text-sm mb-4">Having a NULL Surrogate Key is a poor practice because it breaks inner joins between facts and dimensions, causing data loss in reporting.</p>
+                        
+                        <strong class="text-sm block mb-2">Text Diagram: The Problem Scenario</strong>
+                        <div class="code-block text-xs">
+[Source System] ---> Order created with Product ID: "P-999"
+
+[Data Warehouse Load Process]
+1. Load Product Dimension: "P-999" is NOT present.
+2. Load Order Fact: 
+   - Lookup Product SK for "P-999"
+   - Result: Not Found (NULL)
+   - Fact Table record inserted with Surrogate_Key = NULL ❌
+                        </div>
+                    </div>
+
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-blue-500 mb-2">Solution 1: Temporary Fact Table</h4>
+                        <p class="text-sm mb-3"><strong>Concept Overview:</strong> To prevent NULL surrogate keys in the main Fact table, this solution intercepts the problematic records and holds them in a staging area until the dimension catches up.</p>
+                        
+                        <strong class="text-sm block mb-2">Workflow:</strong>
+                        <ol class="list-decimal ml-6 text-sm space-y-2 mb-4">
+                            <li>During the fact loading process, check if the Product ID (Natural Key) is missing from the Product Dimension.</li>
+                            <li>If missing, divert and load these specific fact records into a Temporary Table (e.g., temporary_fact).</li>
+                            <li>Keep these records parked in the temporary table.</li>
+                            <li>Once the Product Dimension is successfully loaded with the missing data in a future run, re-process the temporary table and load those records into the main Fact table.</li>
+                        </ol>
+
+                        <strong class="text-sm block mb-2">Text Diagram: Solution 1 Flow</strong>
+                        <div class="code-block text-xs mb-4">
+Incoming Fact Record (Product ID: P-999)
+       |
+       v
+Is P-999 in Product Dim?
+      / \
+   YES   NO
+   /       \
+  v         v
+Load into   Load into Temporary
+Main Fact   Fact Table
+Table             |
+                  v
+            (Later, after Dim updates)
+            Reprocess and load into Main Fact Table
+                        </div>
+
+                        <strong class="text-sm block mb-2">Logical Implementation (Pseudo-SQL):</strong>
+                        <div class="code-block text-xs">
+<span class="comment">-- Step 1: Divert missing dimension records to a temp table</span>
+<span class="keyword">INSERT INTO</span> temporary_fact (order_id, product_id, amount, ...)
+<span class="keyword">SELECT</span> 
+    stg.order_id, 
+    stg.product_id, 
+    stg.amount
+<span class="keyword">FROM</span> staging_orders stg
+<span class="keyword">LEFT JOIN</span> product_dim pd <span class="keyword">ON</span> stg.product_id = pd.product_id
+<span class="keyword">WHERE</span> pd.surrogate_key <span class="keyword">IS NULL</span>; <span class="comment">-- Identifies missing dimensions</span>
+
+<span class="comment">-- Step 2: Load valid records into the main fact table</span>
+<span class="keyword">INSERT INTO</span> main_fact (order_id, product_sk, amount)
+<span class="keyword">SELECT</span> 
+    stg.order_id, 
+    pd.surrogate_key, 
+    stg.amount
+<span class="keyword">FROM</span> staging_orders stg
+<span class="keyword">JOIN</span> product_dim pd <span class="keyword">ON</span> stg.product_id = pd.product_id;
+                        </div>
+                    </div>
+
+                    <div class="p-6 border rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                        <h4 class="text-lg font-bold text-green-500 mb-2">Solution 2: Zero WID (Dummy Dimension Record)</h4>
+                        <p class="text-sm mb-3"><strong>Concept Overview:</strong> This is generally the preferred solution. Instead of staging the data elsewhere, you ensure every dimension has a default "Unknown" or "Dummy" record. This record typically has a Surrogate Key of 0 or -1 and descriptive columns filled with "Not Applicable" (NA) or "Unknown".</p>
+                        
+                        <strong class="text-sm block mb-2">Workflow:</strong>
+                        <ol class="list-decimal ml-6 text-sm space-y-2 mb-4">
+                            <li>Create a default record in the Dimension table where the Surrogate Key is 0.</li>
+                            <li>During the fact load, if the lookup for the Natural Key fails (returns NULL), you force the Surrogate Key to become 0.</li>
+                            <li><strong>Crucial Step:</strong> You must store the original missing Natural Key (Product ID) in the Fact table itself (or an Integration Key column).</li>
+                            <li>Because the record is tied to the 0 SK, it will not be dropped during reporting joins.</li>
+                            <li>Later, when the Product Dimension is properly populated with the new product, a subsequent update job uses the saved Natural Key in the Fact table to update the 0 SK to the newly generated, correct SK.</li>
+                        </ol>
+
+                        <strong class="text-sm block mb-2">Text Diagram: Solution 2 Flow</strong>
+                        <div class="code-block text-xs mb-4">
+[Product Dimension Table]
+SK | Product ID | Description
+-----------------------------
+0  | UNKNOWN    | N/A          <-- Dummy "Zero WID" record
+1  | P-100      | Laptop
+
+[Fact Table Load]
+Incoming Product ID: P-999 -> Lookup fails!
+Action: Assign SK = 0, BUT store "P-999" in a special column.
+
+[Fact Table]
+Order_ID | Product_SK | Integration_Product_ID | Amount
+-------------------------------------------------------
+12345    | 0          | P-999                  | $50
+
+[Later Update Process]
+Product "P-999" is added to Dimension (gets SK = 2).
+Update Fact Table where Integration_Product_ID = 'P-999' SET Product_SK = 2.
+                        </div>
+
+                        <strong class="text-sm block mb-2">Logical Implementation (Pseudo-SQL):</strong>
+                        <div class="code-block text-xs mb-4">
+<span class="comment">-- Step 1: Insert fact with COALESCE to assign Zero WID (0) if missing</span>
+<span class="keyword">INSERT INTO</span> main_fact (order_id, product_sk, integration_product_id, amount)
+<span class="keyword">SELECT</span> 
+    stg.order_id, 
+    <span class="func">COALESCE</span>(pd.surrogate_key, 0) <span class="keyword">AS</span> product_sk, <span class="comment">-- Assigns 0 if lookup fails</span>
+    stg.product_id <span class="keyword">AS</span> integration_product_id,    <span class="comment">-- Stores the natural key for later updates</span>
+    stg.amount
+<span class="keyword">FROM</span> staging_orders stg
+<span class="keyword">LEFT JOIN</span> product_dim pd <span class="keyword">ON</span> stg.product_id = pd.product_id;
+
+<span class="comment">-- Step 2: Future update script (runs after dimensions are updated)</span>
+<span class="keyword">UPDATE</span> main_fact mf
+<span class="keyword">SET</span> mf.product_sk = pd.surrogate_key
+<span class="keyword">FROM</span> product_dim pd
+<span class="keyword">WHERE</span> mf.product_sk = 0 
+  <span class="keyword">AND</span> mf.integration_product_id = pd.product_id; <span class="comment">-- Match on the saved natural key</span>
+                        </div>
+
+                        <div class="p-4 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg">
+                            <strong class="text-indigo-700 dark:text-indigo-400">Summary of Best Practices:</strong>
+                            <ul class="list-disc ml-6 text-sm space-y-2 mt-2">
+                                <li><strong>Solution 2 (Zero WID)</strong> is the most widely adopted approach because it allows the facts to immediately participate in reports (albeit under an "Unknown" category) without holding up the data pipeline.</li>
+                                <li><strong>Integration Key:</strong> When using Solution 2, always keep an extra column in the fact table (Integration Key/Natural Key) so you know exactly which records need their surrogate keys updated once the dimension data finally arrives.</li>
+                                <li><strong>Solution 1 (Temporary Table)</strong> is a viable fallback if updating the massive main fact table later (as required in Solution 2) is computationally prohibitive or goes against system architecture rules.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="font-bold text-md mt-6 text-slate-800 dark:text-slate-200">Other Advanced Handling Scenarios</h4>
+                <div class="pl-4 border-l-2 border-slate-300 dark:border-slate-700 mt-2">
+                    <h5 class="font-bold text-sm mt-4">Late Arriving Dimension</h5>
+                    <p class="text-sm mb-2">The dimension data arrives after the fact. You update the dimension and may need to backfill/re-process old facts if SCD logic applies.</p>
+                    
+                    <h5 class="font-bold text-sm mt-4">Cubes (OLAP Cubes)</h5>
+                    <p class="text-sm mb-2">Pre-aggregated, multi-dimensional structures for fast analytics. (Modern equivalent: Materialized Views, Semantic Models).</p>
+                </div>
+            </section>
+
+            <section id="spark" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Apache Spark Architecture</h2>
+                
+                <h3 class="text-xl font-semibold mb-4">Driver vs Executor</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="p-4 bg-white dark:bg-slate-800 rounded shadow">
+                        <strong class="text-indigo-500">The Driver (Brain)</strong>
+                        <ul class="list-disc ml-4 text-xs mt-2">
+                            <li>Converts code to DAG.</li>
+                            <li>Schedules tasks.</li>
+                            <li>Stores Metadata.</li>
+                            <li>Fails = App Fails.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 bg-white dark:bg-slate-800 rounded shadow">
+                        <strong class="text-orange-500">The Executors (Muscle)</strong>
+                        <ul class="list-disc ml-4 text-xs mt-2">
+                            <li>Run the tasks.</li>
+                            <li>Store data in Cache/RAM.</li>
+                            <li>Return results to Driver.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                 <h3 class="text-xl font-semibold mb-4">SparkSession</h3>
+                <p class="text-sm mb-2">Unified entry point (since Spark 2.0). Replaces SQLContext, HiveContext, and SparkContext.</p>
+                <div class="code-block">
+spark = SparkSession.builder \
+    .appName("MyApp") \
+    .master("local[*]") \
+    .getOrCreate()
+</div>
+
+                <h3 class="text-xl font-semibold mb-4">Execution Modes</h3>
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Mode</th>
+                            <th>Driver Runs</th>
+                            <th>Use Case</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Local</strong></td>
+                            <td>Developer Machine</td>
+                            <td>Testing, Debugging</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Client</strong></td>
+                            <td>Client/Edge Node</td>
+                            <td>Interactive (Notebooks/Shell)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cluster</strong></td>
+                            <td>Cluster Manager (YARN)</td>
+                            <td>Production, Large Batch Jobs</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 class="text-xl font-semibold mb-4">RDDs (Resilient Distributed Datasets)</h3>
+                <p class="text-sm mb-4">The immutable, fault-tolerant building blocks of Spark.</p>
+                <ul class="list-disc ml-6 mb-6 text-sm">
+                    <li><strong>Lazy Evaluation:</strong> Nothing happens until an Action is called.</li>
+                    <li><strong>Lineage:</strong> Spark remembers how the RDD was built. If a node fails, it re-computes missing data using the lineage graph (DAG).</li>
+                </ul>
+
+                <h3 class="text-xl font-semibold mb-4">Transformations vs Actions</h3>
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Behavior</th>
+                            <th>Examples</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Transformation</strong></td>
+                            <td>Lazy (builds DAG plan)</td>
+                            <td><span class="func">map</span>, <span class="func">filter</span>, <span class="func">groupByKey</span>, <span class="func">join</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Action</strong></td>
+                            <td>Triggers execution</td>
+                            <td><span class="func">collect</span>, <span class="func">count</span>, <span class="func">saveAsTextFile</span>, <span class="func">show</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3 class="text-xl font-semibold mb-4">map vs flatMap</h3>
+                <div class="code-block">
+rdd = ["Hello World", "Apache Spark"]
+
+-- MAP (1 input -> 1 output)
+rdd.map(x => x.split(" ")) 
+-- Result: [["Hello", "World"], ["Apache", "Spark"]]
+
+-- FLATMAP (1 input -> Many outputs)
+rdd.flatMap(x => x.split(" "))
+-- Result: ["Hello", "World", "Apache", "Spark"] (Flattened)
+</div>
+            </section>
+
+             <section id="optimization" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Spark Optimization & Tuning</h2>
+
+                <h3 class="text-xl font-semibold mb-4">Shared Variables</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <h4 class="font-bold text-blue-500">Broadcast Variables</h4>
+                        <p class="text-xs mb-2">Read-only variable cached on every machine. Used for Lookup Tables.</p>
+                        <p class="text-xs"><em>"Send large dictionary once, not with every task."</em></p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-green-500">Accumulators</h4>
+                        <p class="text-xs mb-2">Write-only variables for counters/sums.</p>
+                        <p class="text-xs"><em>"Count errors or processed records across cluster."</em></p>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">Common Performance Issues</h3>
+                
+                <h4 class="font-bold text-sm text-red-400 mt-2">1. Data Skew</h4>
+                <p class="text-xs mb-2">One partition has too much data. <strong>Fix:</strong> Salting (adding random key) or Adaptive Query Execution (AQE).</p>
+
+                <h4 class="font-bold text-sm text-red-400 mt-2">2. Small File Problem</h4>
+                <p class="text-xs mb-2">Too many tiny files overload the NameNode. <strong>Fix:</strong> `.coalesce()`, `.repartition()`, or Delta Lake `OPTIMIZE`.</p>
+
+                <h4 class="font-bold text-sm text-red-400 mt-2">3. Wide vs Narrow Dependencies</h4>
+                <ul class="list-disc ml-6 text-xs">
+                    <li><strong>Narrow (Fast):</strong> `map`, `filter`. No Shuffle.</li>
+                    <li><strong>Wide (Slow):</strong> `groupByKey`, `join`. Requires Shuffle (Network I/O).</li>
+                </ul>
+                <div class="p-2 mt-2 bg-slate-800 rounded border border-slate-700">
+                    <p class="text-xs text-yellow-300">Tip: Prefer `reduceByKey` over `groupByKey` because it aggregates locally before shuffling!</p>
+                </div>
+            </section>
+
+            <section id="cheat-sheet" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Interview Cheat Sheet</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 border rounded shadow-sm bg-white dark:bg-slate-800">
+                        <h4 class="font-bold border-b pb-2 mb-2 text-indigo-500">One-Liners</h4>
+                        <ul class="text-xs space-y-2 font-mono">
+                            <li><strong>OLTP:</strong> Application DB (3NF, Fast Writes).</li>
+                            <li><strong>OLAP:</strong> Analytics DB (Denormalized, Fast Reads).</li>
+                            <li><strong>Grain:</strong> Level of detail (Always choose Lowest).</li>
+                            <li><strong>Surrogate Key:</strong> Integer ID created in DW, stable.</li>
+                            <li><strong>SCD Type 2:</strong> Maintains full history (New Rows).</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 border rounded shadow-sm bg-white dark:bg-slate-800">
+                        <h4 class="font-bold border-b pb-2 mb-2 text-pink-500">Spark Quickfire</h4>
+                        <ul class="text-xs space-y-2 font-mono">
+                            <li><strong>Action:</strong> Triggers the job (count, collect).</li>
+                            <li><strong>Transform:</strong> Lazy plan (map, filter).</li>
+                            <li><strong>Shuffle:</strong> Moving data between nodes (Expensive!).</li>
+                            <li><strong>Broadcast:</strong> Cache small table on executors.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 border rounded shadow-sm bg-white dark:bg-slate-800">
+                        <h4 class="font-bold border-b pb-2 mb-2 text-green-500">Schema Types</h4>
+                        <ul class="text-xs space-y-2 font-mono">
+                            <li><strong>Star:</strong> Fact center, 1 join away. Fast.</li>
+                            <li><strong>Snowflake:</strong> Dims normalized. Less space, Slow.</li>
+                            <li><strong>Galaxy:</strong> Multiple Fact tables sharing Dims.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 border rounded shadow-sm bg-white dark:bg-slate-800">
+                        <h4 class="font-bold border-b pb-2 mb-2 text-yellow-500">Common Interview Qs</h4>
+                        <ul class="text-xs space-y-2 font-mono">
+                            <li>"Diff b/w Truncate & Delete?" (DDL vs DML)</li>
+                            <li>"How to handle Early Facts?" (Placeholder Dim)</li>
+                            <li>"Why Dim before Fact?" (FK Integrity)</li>
+                            <li>"reduceByKey vs groupByKey?" (Map-side combine)</li>
+                            <li>"Why can't we do direct reporting on transactional (OLTP) systems?" (Performance impact)</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="mynotes" class="content-section">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold">My Notes</h2>
+                        <p class="text-sm text-slate-500">Your notes are saved in your browser.</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button id="download-txt" class="px-4 py-2 bg-slate-700 text-white rounded-lg text-sm hover:bg-slate-600">Download .txt</button>
+                        <button id="clear-all" class="px-4 py-2 bg-red-900/50 text-red-200 rounded-lg text-sm hover:bg-red-800">Clear All</button>
+                    </div>
+                </div>
+                
+                <textarea id="notes-input" class="notes-area mb-6" placeholder="Write down your own thoughts, code snippets, or reminders here..."></textarea>
+                
+                <div class="flex space-x-2 mb-8">
+                    <button id="save-notes" class="px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500">Save Notes</button>
+                    <button id="copy-clipboard" class="px-6 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-300 dark:hover:bg-slate-700">Copy to Clipboard</button>
+                </div>
+
+                <div class="p-6 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg">
+                    <h3 class="text-xl font-bold mb-4">Preview</h3>
+                    <div id="notes-preview" class="whitespace-pre-wrap font-mono text-sm opacity-80"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+<script src="datawarehouse.js"></script>
+</body>
+</html>

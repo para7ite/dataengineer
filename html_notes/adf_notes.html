@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure Data Factory - Master Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .code-block { 
+            background-color: #1e293b; 
+            color: #e2e8f0; 
+            border-radius: 0.5rem; 
+            padding: 1rem; 
+            position: relative; 
+            overflow-x: auto; 
+            margin-bottom: 1.5rem; 
+            font-family: 'Fira Code', monospace; 
+            font-size: 0.875rem; 
+            border-left: 4px solid #0ea5e9; /* Azure Blue */
+            white-space: pre; 
+            line-height: 1.6;
+        }
+        .nav-link.active { background-color: #f0f9ff; color: #0369a1; border-left: 4px solid #0ea5e9; font-weight: 600; }
+        .dark .nav-link.active { background-color: #1e293b; color: #38bdf8; border-left-color: #38bdf8; }
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .notes-area { width: 100%; min-height: 200px; background-color: #0f172a; color: #94a3b8; font-family: 'Fira Code', monospace; padding: 1.5rem; border-radius: 0.5rem; border: 1px solid #1e293b; resize: vertical; }
+        
+        /* Syntax highlighting simulation */
+        .comment { color: #94a3b8; font-style: italic; }
+        .keyword { color: #c084fc; }
+        .string { color: #a5f3fc; }
+        .func { color: #60a5fa; }
+        .variable { color: #fca5a5; }
+        .step-badge { background-color: #0ea5e9; color: white; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: bold; margin-right: 0.5rem; }
+        
+        /* Table Styling */
+        .comparison-table th { text-align: left; padding: 12px; border-bottom: 2px solid #334155; }
+        .comparison-table td { padding: 12px; border-bottom: 1px solid #334155; }
+
+        /* Image Tabs */
+        .img-tab { cursor: pointer; padding: 8px 16px; border-bottom: 2px solid transparent; color: #64748b; }
+        .img-tab.active-img { border-bottom-color: #3b82f6; color: #3b82f6; font-weight: bold; }
+        .img-content { display: none; }
+        .img-content.active-img { display: block; }
+        
+        /* Interview Q&A Styles */
+        .qa-card { border-left: 4px solid #64748b; transition: all 0.2s; }
+        .qa-card:hover { border-left-color: #3b82f6; background-color: rgba(59, 130, 246, 0.05); }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+    <div class="flex h-screen overflow-hidden">
+        <aside class="w-72 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col flex-shrink-0">
+            <div class="p-6 border-b dark:border-slate-800 flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-blue-600 dark:text-blue-400">Azure Data Factory</h1>
+                    <p class="text-xs text-slate-500">Master Notes</p>
+                </div>
+                <button id="theme-toggle" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">🌓</button>
+            </div>
+            <nav id="sidebar-nav" class="p-4 flex flex-col space-y-2 overflow-y-auto flex-grow">
+                <a href="#" class="nav-link active p-3 rounded-lg transition-all" data-target="mental-model">1. Mental Model & Concepts</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="storage">2. Blob vs ADLS Gen2</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="components">3. LS & Datasets</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="copy-lab">4. Lab: Copy Activity</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="metadata-lab">5. Lab: Iteration & Dynamic</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="pipeline-flow">6. Lab: Actual Pipeline Flow</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="logic-lab">7. Lab: Logic & Params</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="git-lab">8. Git Integration</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dataflow-lab">9. Mapping Data Flows</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all font-semibold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/10" data-target="interview-qa">10. Interview Q&A (Updated)</a>
+                
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="source-img">📷 Source Images</a>
+                <div class="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800">
+                    <a href="#" class="nav-link p-3 rounded-lg transition-all text-blue-500 font-bold" data-target="mynotes">📝 My Notes</a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-10 overflow-y-auto">
+            
+            <section id="mental-model" class="content-section active">
+                <h2 class="text-4xl font-extrabold mb-6">Mental Model & Concepts</h2>
+                
+                <div class="p-6 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 mb-8">
+                    <h3 class="text-2xl font-bold mb-4 text-blue-500">What is Azure Data Factory?</h3>
+                    <div class="flex items-center justify-center p-8 bg-slate-100 dark:bg-slate-900 rounded-lg border border-dashed border-slate-400 mb-6">
+                        <div class="text-center font-mono text-sm md:text-base">
+                            <span class="text-purple-500 font-bold">Source</span>
+                            <span class="mx-2">→</span>
+                            <span class="inline-block p-2 border border-blue-500 rounded text-blue-500">
+                                🔧 Connector<br>
+                                <span class="text-xs">Pipeline / Data Flows</span>
+                            </span>
+                            <span class="mx-2">→</span>
+                            <span class="text-green-500 font-bold">Destination (Sink)</span>
+                        </div>
+                    </div>
+                    
+                    <h4 class="font-bold text-lg mb-2">The "Easy to Remember" Model</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="step-badge">1</span>
+                            <div>
+                                <strong>Pipeline = Orchestration</strong><br>
+                                <span class="text-slate-500 text-sm">Move data from A to B. (No Spark)</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="step-badge">2</span>
+                            <div>
+                                <strong class="text-red-400">Data Flow</strong><strong> = Transformation</strong><br>
+                                <span class="text-slate-500 text-sm">Transformation logic running on managed Spark clusters.</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="step-badge">3</span>
+                            <div>
+                                <strong>Databricks = Full Control Spark</strong><br>
+                                <span class="text-slate-500 text-sm">You manage the clusters, giving you granular control.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <h3 class="text-xl font-semibold mt-8 mb-2">Key Hierarchy</h3>
+                <div class="code-block">
+<span class="comment">-- The structural hierarchy of ADF components</span>
+1. <span class="keyword">Linked Service</span>  <span class="comment">-- (Connection String / Auth)</span>
+2. <span class="keyword">Dataset</span>         <span class="comment">-- (View of the data / Schema / Path)</span>
+3. <span class="keyword">Activity</span>        <span class="comment">-- (The action: Copy, Filter, ForEach)</span>
+4. <span class="keyword">Pipeline</span>        <span class="comment">-- (Logical grouping of activities)</span>
+</div>
+            </section>
+
+            <section id="storage" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Blob Storage vs ADLS Gen2</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="p-5 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800">
+                        <h3 class="font-bold mb-3 text-lg">Storage Configuration</h3>
+                        <p class="text-sm text-slate-500 mb-4">From the Azure Portal creation screen:</p>
+                        <ul class="text-sm space-y-2 list-disc ml-4">
+                            <li><strong>Region:</strong> Physical location (e.g., Central India).</li>
+                            <li><strong>Performance:</strong> Standard (HDD) vs Premium (SSD).</li>
+                            <li><strong>Redundancy:</strong> LRS, GRS, ZRS.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="p-5 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800">
+                        <h3 class="font-bold mb-3 text-lg">ZRS vs GRS Comparison</h3>
+                        <table class="w-full text-sm comparison-table">
+                            <thead>
+                                <tr class="text-slate-400">
+                                    <th>Feature</th>
+                                    <th>ZRS (Zone)</th>
+                                    <th>GRS (Geo)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Protects from DC Failure</td>
+                                    <td class="text-green-400">✅</td>
+                                    <td class="text-red-400">❌</td>
+                                </tr>
+                                <tr>
+                                    <td>Protects from Region Failure</td>
+                                    <td class="text-red-400">❌</td>
+                                    <td class="text-green-400">✅</td>
+                                </tr>
+                                <tr>
+                                    <td>Same Region</td>
+                                    <td class="text-green-400">✅</td>
+                                    <td class="text-red-400">❌</td>
+                                </tr>
+                                <tr>
+                                    <td>Cross Region</td>
+                                    <td class="text-red-400">❌</td>
+                                    <td class="text-green-400">✅</td>
+                                </tr>
+                                <tr>
+                                    <td>Read from Secondary</td>
+                                    <td class="text-red-400">❌</td>
+                                    <td class="text-red-400">❌*</td>
+                                </tr>
+                                <tr>
+                                    <td>Cost</td>
+                                    <td class="text-yellow-400">$$</td>
+                                    <td class="text-yellow-400">$$$</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="text-xs text-slate-500 mt-2">*Unless RA-GRS is enabled.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-blue-500 mb-2">Understanding Redundancy (ZRS)</h3>
+                <div class="p-6 bg-slate-100 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <p class="mb-4 font-medium">Scenario: You store a file in "Central India" Region with 3 Zones.</p>
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div class="p-3 bg-white dark:bg-slate-700 rounded shadow-sm">
+                            <div class="font-bold text-blue-400">Zone 1</div>
+                            <div class="text-xs mt-1">Copy A</div>
+                        </div>
+                        <div class="p-3 bg-white dark:bg-slate-700 rounded shadow-sm">
+                            <div class="font-bold text-blue-400">Zone 2</div>
+                            <div class="text-xs mt-1">Copy B</div>
+                        </div>
+                        <div class="p-3 bg-white dark:bg-slate-700 rounded shadow-sm">
+                            <div class="font-bold text-blue-400">Zone 3</div>
+                            <div class="text-xs mt-1">Copy C</div>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm text-slate-400">ZRS replicates your data synchronously across three Azure availability zones in the primary region.</p>
+                </div>
+            </section>
+
+            <section id="components" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Linked Services & Datasets</h2>
+                
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-indigo-400 mb-4">1. Linked Service</h3>
+                    <p class="mb-2">Think of this as the <strong>Connection String</strong>.</p>
+                    <div class="code-block">
+<span class="comment">// Defines "How do I connect?"</span>
+{
+    <span class="string">"type"</span>: <span class="string">"AzureBlobStorage"</span>,
+    <span class="string">"connectionString"</span>: <span class="string">"DefaultEndpointsProtocol=https;AccountName=..."</span>,
+    <span class="string">"authentication"</span>: <span class="string">"Account Key / Managed Identity"</span>
+}
+</div>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-green-400 mb-4">2. Datasets</h3>
+                    <p class="mb-2">Think of this as the <strong>Data Representation</strong> (File path, format, schema).</p>
+                    <div class="code-block">
+<span class="comment">// Defines "What data do I want?"</span>
+{
+    <span class="string">"linkedServiceName"</span>: <span class="string">"AzureBlobStorage1"</span>,
+    <span class="string">"folderPath"</span>: <span class="string">"raw/sales/"</span>,
+    <span class="string">"fileName"</span>: <span class="string">"sales_2024.csv"</span>
+}
+</div>
+                    <div class="p-4 bg-yellow-500/10 border-l-4 border-yellow-500 text-yellow-200 text-sm">
+                        <strong>Handwritten Note:</strong>
+                        "Folder not exist will create" — If you specify a path in a Sink dataset that doesn't exist, ADF automatically creates the folder structure.
+                    </div>
+                </div>
+            </section>
+
+            <section id="copy-lab" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Lab: Copy Activity</h2>
+                <div class="p-3 bg-blue-900/30 border border-blue-800 rounded mb-6 text-blue-200 text-sm font-mono">
+                    Note: "Multiple files copy to copy activity"
+                </div>
+
+                <div class="space-y-8">
+                    <div>
+                        <span class="step-badge">STEP 1</span> <span class="font-bold text-lg">Configure Source (HTTP)</span>
+                        <div class="mt-3 pl-4 border-l-2 border-slate-700">
+                            <p class="text-sm mb-2">We use the <strong>HTTP</strong> connector for public GitHub files.</p>
+                            <div class="code-block">
+<span class="variable">Base URL</span>: <span class="string">"https://raw.githubusercontent.com"</span>
+<span class="comment"># Establishing connection only</span>
+
+<span class="variable">Relative URL</span>: <span class="string">"kashishbagji/Azure-Data-Factory/main/Raw%20Data/Fact_Sales_7.csv"</span>
+<span class="comment"># Path to specific file</span>
+</div>
+                            <p class="text-xs text-orange-400">⚠️ Information will be sent to the URL specified. Ensure you trust the URL.</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="step-badge">STEP 2</span> <span class="font-bold text-lg">Configure Sink (ADLS Gen2)</span>
+                        <div class="mt-3 pl-4 border-l-2 border-slate-700">
+                            <p class="text-sm mb-2">We copy the data to our Storage Account.</p>
+                            <ul class="list-disc ml-5 text-sm space-y-2">
+                                <li><strong>Authentication Method:</strong> Account Key (Access Key)</li>
+                                <li><strong>Location:</strong> <code>container_name / folder_path</code></li>
+                            </ul>
+                            
+                            <div class="mt-4 p-4 bg-purple-100 dark:bg-purple-900/30 border-l-4 border-purple-500 text-purple-800 dark:text-purple-200 text-sm">
+                                <strong>Hierarchy Behavior:</strong><br>
+                                If no specific folder path is provided for the GitHub source, ADF will default to <strong>"Preserve Hierarchy"</strong>. 
+                                <br><em>(It will create folders in the Sink matching the GitHub repository structure).</em>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="metadata-lab" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Lab: Iteration & Dynamic Pipelines</h2>
+                <div class="p-3 bg-orange-900/30 border border-orange-800 rounded mb-6 text-orange-200 text-sm font-mono">
+                    Goal: Iterate over files in a container, check criteria (startswith), and process them using variables/parameters.
+                </div>
+
+                <div class="space-y-10">
+                    <div>
+                        <div class="flex items-center mb-2">
+                            <span class="step-badge">STEP 1</span> 
+                            <span class="font-bold text-lg text-blue-400">Get Metadata Activity</span>
+                        </div>
+                        <p class="text-sm text-slate-400 mb-3 ml-4">We use this activity to "look inside" a folder and retrieve a list of files.</p>
+                        
+                        <div class="ml-4 p-4 bg-slate-800 rounded border border-slate-700">
+                            <h4 class="font-bold text-sm mb-2">Critical Setting: Field List</h4>
+                            <p class="text-xs text-slate-500 mb-2">You must explicitly tell ADF what metadata to fetch.</p>
+                            <div class="flex gap-2 mb-3">
+                                <span class="px-2 py-1 bg-blue-900 text-blue-200 text-xs rounded border border-blue-700">Argument: Child Items</span>
+                                <span class="px-2 py-1 bg-slate-700 text-slate-300 text-xs rounded">Exists</span>
+                                <span class="px-2 py-1 bg-slate-700 text-slate-300 text-xs rounded">Item Name</span>
+                            </div>
+                            <div class="code-block mb-0">
+<span class="comment">-- Activity Output JSON Structure</span>
+{
+    <span class="string">"childItems"</span>: [
+        { <span class="string">"name"</span>: <span class="string">"Fact_Sales.csv"</span>, <span class="string">"type"</span>: <span class="string">"File"</span> },
+        { <span class="string">"name"</span>: <span class="string">"Dim_Customer.csv"</span>, <span class="string">"type"</span>: <span class="string">"File"</span> }
+    ]
+}
+</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center mb-2">
+                            <span class="step-badge">STEP 2</span> 
+                            <span class="font-bold text-lg text-yellow-400">ForEach Activity (The Loop)</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm mb-2">Connect the <strong>Get Metadata</strong> output to the <strong>ForEach</strong> input.</p>
+                            <div class="code-block">
+<span class="comment">-- Formula to get the list of files</span>
+<span class="keyword">@activity</span>(<span class="string">'Get Metadata1'</span>).output.childItems
+</div>
+                            <div class="p-3 bg-slate-800 border-l-4 border-yellow-500 text-sm text-slate-300">
+                                <strong>Handwritten Note:</strong> "FOR EACH ACTIVITY" loops through the array provided by the metadata output.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center mb-2">
+                            <span class="step-badge">STEP 3</span> 
+                            <span class="font-bold text-lg text-purple-400">Expressions & Logic</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm mb-2">Inside the loop (or in a Filter activity), we check if the file matches a naming pattern.</p>
+                            <div class="code-block">
+<span class="comment">-- Pipeline Expression Builder</span>
+<span class="keyword">@startswith</span>(<span class="func">item</span>().name, <span class="string">'Fact'</span>)
+
+<span class="comment">-- Logic: Returns TRUE if the filename starts with "Fact"</span>
+</div>
+                            <div class="p-3 bg-slate-800 border-l-4 border-purple-500 text-sm text-slate-300 mt-2">
+                                <strong>Note:</strong> Used for checking files by different containers.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center mb-2">
+                            <span class="step-badge">STEP 4</span> 
+                            <span class="font-bold text-lg text-green-400">Parameterized Datasets</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm mb-4">To make the Copy Activity work inside a loop, the dataset must change dynamically for every file.</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-4 border border-slate-700 rounded bg-slate-800">
+                                    <h5 class="font-bold text-xs text-blue-300 uppercase mb-2">1. Create Parameter</h5>
+                                    <p class="text-xs text-slate-400 mb-2">In the Dataset > Parameters tab:</p>
+                                    <ul class="text-sm font-mono text-slate-200">
+                                        <li>Name: <span class="text-green-300">table_name</span></li>
+                                        <li>Type: String</li>
+                                    </ul>
+                                </div>
+
+                                <div class="p-4 border border-slate-700 rounded bg-slate-800">
+                                    <h5 class="font-bold text-xs text-blue-300 uppercase mb-2">2. Use in Connection</h5>
+                                    <p class="text-xs text-slate-400 mb-2">In the Connection tab, replace the filename with the parameter:</p>
+                                    <div class="text-xs bg-slate-900 p-2 rounded text-green-300 font-mono">
+                                        @dataset().table_name
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 p-4 bg-green-900/20 border border-green-800 rounded">
+                                <h5 class="font-bold text-sm text-green-400 mb-2">Final Wiring (In Pipeline)</h5>
+                                <p class="text-sm text-slate-300">
+                                    When you select this dataset inside the ForEach activity, ADF will ask: 
+                                    <br><em>"What is the value for <strong>table_name</strong>?"</em>
+                                </p>
+                                <p class="mt-2 font-mono text-sm text-white bg-slate-900 p-2 inline-block rounded">
+                                    Value: @item().name
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="pipeline-flow" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Lab: Actual Pipeline Flow</h2>
+                <div class="p-3 bg-indigo-900/30 border border-indigo-800 rounded mb-6 text-indigo-200 text-sm font-mono">
+                    Visual Walkthrough: Metadata → ForEach → Copy Activity
+                </div>
+
+                <div class="space-y-10">
+                    
+                    <div>
+                        <div class="flex items-center mb-3">
+                            <span class="step-badge">STEP 1</span> 
+                            <span class="font-bold text-lg text-blue-400">Actual Pipeline Activity Setup</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-slate-800 p-4 rounded-lg border border-slate-700">
+                                <h4 class="text-sm font-bold mb-2">1. Get Metadata</h4>
+                                <p class="text-xs text-slate-400 mb-3">Fetching the list of files/tables from the source.</p>
+                                <ul class="text-xs space-y-2 font-mono text-slate-300">
+                                    <li><span class="text-blue-400">Dataset:</span> DelimitedText1</li>
+                                    <li><span class="text-blue-400">Field List:</span> Child Items</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-800 p-4 rounded-lg border border-slate-700">
+                                <h4 class="text-sm font-bold mb-2">2. ForEach Loop</h4>
+                                <p class="text-xs text-slate-400 mb-3">Iterating over the array returned by Metadata.</p>
+                                <div class="code-block text-xs mb-0">
+<span class="comment">-- Items (Expression)</span>
+<span class="keyword">@activity</span>(<span class="string">'Get Metadata1'</span>).output.childItems
+</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center py-6">
+                        <div class="text-center font-mono text-sm relative">
+                            <div class="bg-white dark:bg-slate-700 p-3 rounded shadow inline-block border-l-4 border-blue-500">
+                                Get Metadata
+                            </div>
+                            <div class="h-8 w-0.5 bg-blue-500 mx-auto"></div>
+                            <div class="text-blue-400 text-xs my-1">Output Array</div>
+                            <div class="h-8 w-0.5 bg-blue-500 mx-auto"></div>
+                            <div class="h-0.5 w-full bg-blue-500 absolute top-1/2 -z-10 hidden"></div> <div class="bg-white dark:bg-slate-700 p-3 rounded shadow inline-block border-l-4 border-yellow-500">
+                                ForEach Activity
+                            </div>
+                            <div class="mt-4 text-xs text-slate-500">
+                                <span class="text-blue-400">↗</span> <span class="italic">Pipeline Arrow Logic</span> <span class="text-blue-400">↙</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center mb-3">
+                            <span class="step-badge">STEP 2</span> 
+                            <span class="font-bold text-lg text-green-400">Inside the Loop (Copy Data)</span>
+                        </div>
+                        <p class="text-sm text-slate-400 mb-4 ml-4">Inside the ForEach activity, we place a <strong>Copy data</strong> activity. This runs once for every file found.</p>
+
+                        <div class="ml-4 p-5 bg-slate-800/50 rounded-xl border border-dashed border-slate-600">
+                            <h4 class="text-sm font-bold text-white mb-4">Dynamic Configuration</h4>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div>
+                                    <h5 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2">Source Dataset</h5>
+                                    <div class="code-block text-xs">
+<span class="comment">-- File Path Expression</span>
+<span class="keyword">@item</span>().name
+</div>
+                                    <p class="text-xs text-slate-500">Reads the current filename from the loop.</p>
+                                </div>
+
+                                <div>
+                                    <h5 class="text-xs font-bold text-green-400 uppercase tracking-wider mb-2">Sink Dataset</h5>
+                                    <div class="code-block text-xs">
+<span class="comment">-- Destination Name</span>
+<span class="keyword">@item</span>().name
+</div>
+                                    <p class="text-xs text-slate-500">Writes the file using the same name.</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 p-3 bg-yellow-900/20 border border-yellow-700/50 rounded flex gap-3 items-start">
+                                <span class="text-xl">✍️</span>
+                                <div class="text-xs text-yellow-200">
+                                    <strong>Handwritten Note:</strong> "Actual Pipeline Activity" connects the output of metadata directly to the input of the loop. Ensure the <strong>Sink</strong> dataset handles the schema correctly (e.g., .json or .csv).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section id="logic-lab" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Lab: Logic & Params</h2>
+                <div class="p-3 bg-teal-900/30 border border-teal-800 rounded mb-6 text-teal-200 text-sm font-mono">
+                    Goal: Make pipelines reusable with Parameters, Lookups, and Conditionals.
+                </div>
+
+                <div class="space-y-10">
+                    
+                    <div>
+                        <div class="flex items-center mb-3">
+                            <span class="step-badge">STEP 1</span> 
+                            <span class="font-bold text-lg text-blue-400">Pipeline Parameters</span>
+                        </div>
+                        <p class="text-sm text-slate-400 mb-3 ml-4">Parameters pass external values into the pipeline at runtime (e.g., Environment, MaxDate).</p>
+                        
+                        <div class="ml-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-slate-800 p-4 rounded-lg border border-slate-700">
+                                <h4 class="text-sm font-bold text-blue-300 mb-2">Scoping</h4>
+                                <table class="w-full text-xs comparison-table">
+                                    <thead>
+                                        <tr><th class="text-slate-500">Type</th><th class="text-slate-500">Scope</th></tr>
+                                    </thead>
+                                    <tbody class="text-slate-300">
+                                        <tr>
+                                            <td><strong>Pipeline Param</strong></td>
+                                            <td>Available to all activities in this pipeline.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Dataset Param</strong></td>
+                                            <td>Local to the dataset (e.g., filename).</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="bg-slate-800 p-4 rounded-lg border border-slate-700">
+                                <h4 class="text-sm font-bold text-blue-300 mb-2">Syntax</h4>
+                                <div class="code-block text-xs mb-0">
+<span class="comment">-- Reading a pipeline parameter</span>
+<span class="keyword">@pipeline</span>().parameters.Environment
+
+<span class="comment">-- Passing to a Dataset parameter</span>
+<span class="variable">tableName</span> = <span class="keyword">@pipeline</span>().parameters.table
+</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center mb-3">
+                            <span class="step-badge">STEP 2</span> 
+                            <span class="font-bold text-lg text-purple-400">Lookup Activity</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm text-slate-400 mb-3">Used to fetch specific values (e.g., "LastLoadDate") or configuration lists from a database/file.</p>
+                            <div class="p-4 bg-slate-800 rounded-lg border border-slate-700">
+                                <div class="flex justify-between items-start">
+                                    <div class="code-block text-xs w-full mr-4">
+<span class="comment">-- Lookup Output JSON</span>
+{
+    <span class="string">"firstRow"</span>: {
+        <span class="string">"MaxDate"</span>: <span class="string">"2024-01-01"</span>,
+        <span class="string">"Status"</span>: <span class="string">"Active"</span>
+    }
+}
+</div>
+                                </div>
+                                <div class="p-2 bg-purple-900/40 text-purple-200 text-xs border-l-2 border-purple-500">
+                                    <strong>VS Get Metadata:</strong> "Lookup" reads the <em>content</em> of the file/table. "Get Metadata" only reads file attributes (size, name, exists).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center mb-3">
+                            <span class="step-badge">STEP 3</span> 
+                            <span class="font-bold text-lg text-orange-400">If Condition (Branching)</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm text-slate-400 mb-3">Executes different activities based on a boolean expression.</p>
+                            
+                            <div class="bg-slate-800/50 p-6 rounded-xl border border-dashed border-slate-600 relative">
+                                <div class="flex flex-col items-center">
+                                    <div class="p-2 bg-slate-700 rounded text-xs font-mono mb-4 border border-slate-500">
+                                        Expression: <span class="text-green-300">@equals(pipeline().parameters.env, 'Prod')</span>
+                                    </div>
+                                    
+                                    <div class="flex w-full justify-center gap-10">
+                                        <div class="text-center w-1/3">
+                                            <div class="text-green-500 font-bold text-sm mb-1">True ✅</div>
+                                            <div class="p-3 bg-slate-800 border border-green-500/50 rounded shadow-sm">
+                                                <span class="text-xs text-slate-300">Activity: Copy to Prod</span>
+                                            </div>
+                                        </div>
+                                        <div class="text-center w-1/3">
+                                            <div class="text-red-500 font-bold text-sm mb-1">False ❌</div>
+                                            <div class="p-3 bg-slate-800 border border-red-500/50 rounded shadow-sm">
+                                                <span class="text-xs text-slate-300">Activity: Skip / Log</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center mb-3">
+                            <span class="step-badge">STEP 4</span> 
+                            <span class="font-bold text-lg text-pink-400">Set Variable</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm text-slate-400 mb-2">Use "Set Variable" to store temporary values calculated during pipeline execution.</p>
+                            <div class="code-block text-xs">
+<span class="comment">-- Setting a variable dynamically</span>
+<span class="variable">fileName</span> = <span class="keyword">@concat</span>(<span class="string">'Sales_'</span>, <span class="func">utcnow</span>(), <span class="string">'.csv'</span>)
+</div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section id="git-lab" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Git Integration</h2>
+                <div class="p-3 bg-slate-700/50 border border-slate-500 rounded mb-6 text-slate-200 text-sm font-mono">
+                    Infrastructure: Connecting ADF to Source Control (GitHub).
+                </div>
+
+                <div class="space-y-8">
+                    <div>
+                        <span class="step-badge">SETUP</span> <span class="font-bold text-lg">Configure Repository</span>
+                        <div class="mt-4 p-5 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <p class="text-sm text-slate-500 mb-4">The configuration screen in ADF allows you to link your workspace to a Git repository.</p>
+                            
+                            <table class="w-full text-sm comparison-table mb-4">
+                                <thead class="text-slate-400">
+                                    <tr>
+                                        <th>Field</th>
+                                        <th>Example Value</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-slate-300">
+                                    <tr>
+                                        <td class="font-bold">Repository Type</td>
+                                        <td class="text-blue-400">GitHub</td>
+                                        <td>Or Azure DevOps Git.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-bold">Account / Owner</td>
+                                        <td class="text-green-400">kashishbagji</td>
+                                        <td>Your GitHub username.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-bold">Repository Name</td>
+                                        <td class="text-purple-400">ADFPRO</td>
+                                        <td>The specific repo.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-bold">Collaboration Branch</td>
+                                        <td class="text-yellow-400">main</td>
+                                        <td>Where developers work/commit code.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-bold">Publish Branch</td>
+                                        <td class="text-red-400">adf_publish</td>
+                                        <td>Auto-generated ARM templates live here.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="flex gap-4 text-xs font-mono">
+                                <span class="p-2 bg-slate-900 rounded text-slate-400">Shortcut: New Branch <span class="text-white">[Alt+N]</span></span>
+                                <span class="p-2 bg-slate-900 rounded text-slate-400">Shortcut: Pull Request <span class="text-white">[Alt+P]</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-yellow-500/10 border-l-4 border-yellow-500 text-yellow-200 text-sm">
+                        <strong>Workflow:</strong> 
+                        You save changes in the <code>main</code> branch. When ready, you "Publish," which generates ARM templates and pushes them to the <code>adf_publish</code> branch.
+                    </div>
+                </div>
+            </section>
+
+            <section id="dataflow-lab" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Mapping Data Flows</h2>
+                
+                <div class="p-6 bg-slate-100 dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 mb-8">
+                    <h3 class="text-xl font-bold mb-4 text-blue-500">Visual Transformation (Code-Free Spark)</h3>
+                    <p class="text-sm text-slate-400 mb-4">
+                        The Azure Data Factory (ADF) Data Flow allows developers to build data transformation logic visually without writing code.
+                        <br><br>
+                        It runs on managed <strong>Spark clusters</strong>. Think of it as "SSIS in the Cloud" but powered by big data infrastructure.
+                    </p>
+
+                    <div class="flex items-center justify-center py-6 overflow-x-auto">
+                        <div class="flex items-center space-x-2 font-mono text-xs md:text-sm whitespace-nowrap">
+                            
+                            <div class="flex flex-col items-center">
+                                <div class="bg-white dark:bg-slate-900 p-3 rounded border border-blue-500 text-center w-24">
+                                    <span class="text-purple-400">Source</span>
+                                </div>
+                                <span class="text-[10px] text-slate-500 mt-1">Projection</span>
+                            </div>
+
+                            <span class="text-slate-500">→</span>
+
+                            <div class="flex flex-col items-center">
+                                <div class="bg-white dark:bg-slate-900 p-3 rounded border border-yellow-500 text-center w-24">
+                                    <span class="text-yellow-400">UpperState</span>
+                                </div>
+                                <span class="text-[10px] text-slate-500 mt-1">Derived Col</span>
+                            </div>
+
+                            <span class="text-slate-500">→</span>
+
+                            <div class="flex flex-col items-center">
+                                <div class="bg-white dark:bg-slate-900 p-3 rounded border border-yellow-500 text-center w-24">
+                                    <span class="text-yellow-400">selectCols</span>
+                                </div>
+                                <span class="text-[10px] text-slate-500 mt-1">Select</span>
+                            </div>
+
+                            <span class="text-slate-500">→</span>
+
+                             <div class="flex flex-col items-center">
+                                <div class="bg-white dark:bg-slate-900 p-3 rounded border border-yellow-500 text-center w-24">
+                                    <span class="text-yellow-400">alterRow</span>
+                                </div>
+                                <span class="text-[10px] text-slate-500 mt-1">Alter Row</span>
+                            </div>
+
+                            <span class="text-slate-500">→</span>
+
+                            <div class="flex flex-col items-center">
+                                <div class="bg-white dark:bg-slate-900 p-3 rounded border border-green-500 text-center w-24">
+                                    <span class="text-green-400">Sink</span>
+                                </div>
+                                <span class="text-[10px] text-slate-500 mt-1">Dest</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-8">
+                    <div>
+                        <div class="flex items-center mb-2">
+                            <span class="step-badge">STEP 1</span> 
+                            <span class="font-bold text-lg text-blue-400">Source & Projection</span>
+                        </div>
+                        <div class="ml-4 pl-4 border-l-2 border-slate-700">
+                            <p class="text-sm text-slate-400 mb-2">When you first add a source, you might see "Columns: 0 total".</p>
+                            <div class="p-3 bg-red-900/20 border border-red-800 rounded text-red-200 text-sm mb-2">
+                                <strong>Important:</strong> "Need to import the projection in order to see the columns."
+                            </div>
+                            <p class="text-xs text-slate-500">Click the <strong>"Import projection"</strong> button in the Projection tab to load the schema.</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center mb-2">
+                            <span class="step-badge">STEP 2</span> 
+                            <span class="font-bold text-lg text-yellow-400">Transformations</span>
+                        </div>
+                        <div class="ml-4 pl-4 border-l-2 border-slate-700">
+                            <ul class="text-sm space-y-4">
+                                <li>
+                                    <strong class="text-slate-200">Derived Column (UpperState):</strong> 
+                                    <span class="text-slate-400">Used to create or update columns. (e.g., Uppercase <code>location</code>, <code>city</code>).</span>
+                                </li>
+                                <li>
+                                    <strong class="text-slate-200">Select (selectCols):</strong> 
+                                    <span class="text-slate-400">Renaming columns or removing duplicates. Mappings occur here.</span>
+                                </li>
+                                <li>
+                                    <strong class="text-slate-200">Alter Row:</strong> 
+                                    <span class="text-slate-400">Add expressions to alter rows (Insert, Update, Delete, Upsert logic).</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 bg-purple-900/20 border border-purple-800 rounded">
+                        <h5 class="font-bold text-sm text-purple-400 mb-2">Advanced Concepts</h5>
+                        <ul class="list-disc ml-5 text-xs text-slate-300 space-y-1">
+                            <li><strong>Schema Drift:</strong> Ability to handle metadata changes dynamically without failing the pipeline.</li>
+                            <li><strong>Optimization:</strong> Partitioning settings are available here for optimized data processing.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="interview-qa" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Interview Prep & Scenarios</h2>
+                <div class="p-3 bg-purple-900/30 border border-purple-800 rounded mb-8 text-purple-200 text-sm font-mono">
+                    Common interview questions, scenarios, and detailed solutions (Detailed Breakdown).
+                </div>
+
+                <div class="space-y-8">
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">1. Integration Runtimes (IR) Types & Usage</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">17:44</span>
+                        </div>
+                        <p class="text-sm text-slate-300 mb-4"><strong>Definition:</strong> The compute infrastructure used by ADF to provide data integration capabilities (movement, dispatch, data flow execution) across network environments.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="p-3 bg-slate-900 rounded border border-slate-700">
+                                <h4 class="text-sm font-bold text-blue-400">1. Azure IR</h4>
+                                <ul class="text-xs text-slate-400 mt-1 list-disc ml-4 space-y-1">
+                                    <li><strong>Purpose:</strong> Fully managed, serverless compute provided by default.</li>
+                                    <li><strong>When to use:</strong> Data movement between cloud stores. Dispatching activities to cloud services (HDInsight, Batch). Executing Data Flows. Source/Sink must be accessible over public internet.</li>
+                                </ul>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded border border-slate-700">
+                                <h4 class="text-sm font-bold text-purple-400">2. Self-Hosted IR</h4>
+                                <ul class="text-xs text-slate-400 mt-1 list-disc ml-4 space-y-1">
+                                    <li><strong>Purpose:</strong> Installed on an on-prem machine/VM in a private network. Acts as a bridge.</li>
+                                    <li><strong>When to use:</strong> Connecting to sources behind a firewall, on-premises (SQL Server), or inside a VNet. Encrypts data in transit.</li>
+                                </ul>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded border border-slate-700">
+                                <h4 class="text-sm font-bold text-green-400">3. Azure-SSIS IR</h4>
+                                <ul class="text-xs text-slate-400 mt-1 list-disc ml-4 space-y-1">
+                                    <li><strong>Purpose:</strong> Managed cluster of VMs dedicated to running SSIS packages.</li>
+                                    <li><strong>When to use:</strong> "Lift and Shift" existing SSIS packages to Azure without rewriting code.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">2. Designing a Fault-Tolerant Pipeline (Billions of Records)</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">38:31</span>
+                        </div>
+                        <ul class="text-sm text-slate-300 space-y-4 list-decimal ml-4">
+                            <li>
+                                <strong>Retry Policy:</strong> Implement retry policies on activities for transient failures (e.g., network issues). Configurable per activity.
+                            </li>
+                            <li>
+                                <strong>Leverage Parallelism:</strong> Use Mapping Data Flows to utilize Spark parallelism. Partition large datasets into smaller chunks to enhance speed.
+                            </li>
+                            <li>
+                                <strong>Failure Alerts (Azure Monitor):</strong>
+                                <div class="mt-2 p-2 bg-slate-900 border border-slate-700 rounded text-xs">
+                                    <p class="font-bold text-slate-400 mb-1">Configuration Steps:</p>
+                                    <ul class="list-disc ml-4 space-y-1 text-slate-400">
+                                        <li>Go to Azure Monitor > Alerts > Create alert rule.</li>
+                                        <li>Condition: <strong>"Failed activity runs metrics"</strong>.</li>
+                                        <li>Threshold: Count <strong>> 0</strong> (or >= 1) over the last 1 minute.</li>
+                                        <li>Action Group: Configure email/SMS notifications to stakeholders.</li>
+                                    </ul>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">3. Debugging & Optimizing Slow Pipelines</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">45:15</span>
+                        </div>
+                        <p class="text-sm text-slate-400 italic mb-3 border-l-2 border-yellow-500 pl-3"><strong>Best Answer Philosophy:</strong> Always start by saying you will <u>MONITOR</u> the pipeline first to identify the specific bottleneck before jumping to solutions.</p>
+                        <table class="w-full text-xs comparison-table">
+                            <thead><tr><th>Root Cause</th><th>Solution</th></tr></thead>
+                            <tbody class="text-slate-300">
+                                <tr>
+                                    <td><strong>Data Flow Slow</strong></td>
+                                    <td>Data Pruning. Filter/Select necessary columns early. Check for data skew.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Copy Activity Slow</strong></td>
+                                    <td>Check Source/Sink limits (I/O). If On-prem, check Self-Hosted IR resource usage (CPU/Mem).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Network/Throttling</strong></td>
+                                    <td>Check latency between IR and data store. Upgrade VM if Self-Hosted IR is maxed out.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">4. Incremental Data Load (Transactional DBs)</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">46:48</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-900 p-3 rounded border border-slate-700">
+                                <h4 class="text-sm font-bold text-yellow-400 mb-1">Approach A: Watermark Table</h4>
+                                <p class="text-xs text-slate-400">Standard approach for most databases.</p>
+                                <ol class="text-xs text-slate-400 list-decimal ml-4 mt-2 space-y-1">
+                                    <li>Retrieve old watermark (max date/ID).</li>
+                                    <li>Query source where <code>date > watermark</code>.</li>
+                                    <li>Copy new data.</li>
+                                    <li>Update watermark table with new max date.</li>
+                                </ol>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded border border-slate-700">
+                                <h4 class="text-sm font-bold text-green-400 mb-1">Approach B: CDC (Change Data Capture)</h4>
+                                <p class="text-xs text-slate-400">Native ADF feature.</p>
+                                <ul class="text-xs text-slate-400 list-disc ml-4 mt-2 space-y-1">
+                                    <li>Directly tracks Inserts, Updates, Deletes.</li>
+                                    <li>No manual watermark logic needed.</li>
+                                    <li>Preferred if source supports it.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">5. Real-Time Streaming Pipeline (ADF Only)</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">51:37</span>
+                        </div>
+                        <p class="text-sm text-slate-300 mb-2"><strong>Scenario:</strong> Pipeline must run immediately when a file arrives.</p>
+                        <p class="text-sm text-slate-300 mb-3"><strong>Solution:</strong> Do NOT use Schedule Triggers. Use <strong>Event-Based Triggers</strong>.</p>
+                        <div class="p-3 bg-slate-900 border border-slate-700 rounded">
+                            <h4 class="text-xs font-bold text-blue-300 uppercase mb-2">Configuration (Event Grid)</h4>
+                            <ul class="text-xs text-slate-400 list-disc ml-4 space-y-1">
+                                <li><strong>Trigger Type:</strong> Event Grid (Storage Events).</li>
+                                <li><strong>Event:</strong> <code>Blob Created</code> or <code>File Arrived</code>.</li>
+                                <li><strong>Scope:</strong> Specific Container / Folder path.</li>
+                                <li><strong>Workflow:</strong> File upload -> Event Grid -> ADF Trigger -> Pipeline Execution.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">6. Process Multiple Files Dynamically (REST APIs)</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">24:49</span>
+                        </div>
+                        <p class="text-sm text-slate-400 mb-4"><strong>Scenario:</strong> Load multiple files from REST APIs using dynamic logic.</p>
+                        
+                        <div class="space-y-3">
+                            <div>
+                                <span class="step-badge">1</span> <span class="text-sm font-bold">Parameterize Source Dataset</span>
+                                <p class="text-xs text-slate-500 ml-6">Add parameter <code>fileName</code> to dataset. Use <code>@dataset().fileName</code> in the path.</p>
+                            </div>
+                            <div>
+                                <span class="step-badge">2</span> <span class="text-sm font-bold">Lookup Activity</span>
+                                <p class="text-xs text-slate-500 ml-6">Fetch the list of files/URLs from the metadata API.</p>
+                            </div>
+                            <div>
+                                <span class="step-badge">3</span> <span class="text-sm font-bold">ForEach Loop</span>
+                                <p class="text-xs text-slate-500 ml-6">Iterate <code>@activity('Lookup').output.value</code>.</p>
+                            </div>
+                            <div>
+                                <span class="step-badge">4</span> <span class="text-sm font-bold">Copy Inside Loop</span>
+                                <p class="text-xs text-slate-500 ml-6">Pass <code>@item().name</code> to Source parameter.</p>
+                                <div class="code-block text-xs ml-6 mt-1 mb-0">
+Sink Filename: @{item().name}.csv
+<span class="comment">-- Use @{} for string interpolation in Sink</span>
+</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">7. Store Filenames in Variable & Get Count</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">1:10:04</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="text-sm font-bold mb-2">Get Count</h4>
+                                <p class="text-xs text-slate-400 mb-2">"Get Metadata" cannot count directly.</p>
+                                <p class="text-xs text-slate-400">1. Get Metadata -> Child Items.</p>
+                                <p class="text-xs text-slate-400">2. Use Expression on output array:</p>
+                                <div class="code-block text-xs mb-0">@length(activity('GetMD').output.childItems)</div>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold mb-2">Store Names in Variable</h4>
+                                <ul class="text-xs text-slate-400 list-disc ml-4 space-y-1">
+                                    <li>Init <strong>Array</strong> variable (e.g., <code>fileList</code>).</li>
+                                    <li><strong>ForEach</strong> over Child Items.</li>
+                                    <li>Inside loop: <strong>Append Variable</strong> activity.</li>
+                                    <li>Value: <code>@item().name</code></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">8. Databricks Integration & Transient Failures</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">1:30:50</span>
+                        </div>
+                        <p class="text-sm text-slate-300 mb-2">Use <strong>Databricks Notebook Activity</strong> with a Linked Service (Access Token).</p>
+                        <div class="p-3 bg-red-900/20 border border-red-800 rounded">
+                            <h4 class="text-xs font-bold text-red-300 uppercase mb-2">Handling Failure Strategy</h4>
+                            <ol class="text-xs text-slate-300 list-decimal ml-4 space-y-2">
+                                <li>
+                                    <strong>Retry Policy:</strong> Configure "Retry" count (e.g., 3) and interval on the activity itself to handle temporary glitches automatically.
+                                </li>
+                                <li>
+                                    <strong>On-Failure Path:</strong> Connect the red arrow (Failure) to a "Web Activity" or "Send Email" to notify stakeholders if retries fail.
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">9. Delete Files Older Than 10 Days</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">1:34:55</span>
+                        </div>
+                        <p class="text-sm text-slate-400 mb-2">Requires nested logic since Folder Metadata doesn't give individual file dates.</p>
+                        <div class="code-block text-xs">
+1. <span class="func">Get Metadata</span> (Folder) -&gt; Field: Child Items
+2. <span class="keyword">ForEach</span> (Loop over files)
+   3. <span class="func">Get Metadata</span> (Inside Loop, for specific @item().name)
+      -&gt; Field: Last Modified
+   4. <span class="keyword">If Condition</span>
+      -&gt; Expression: 
+      <span class="keyword">@less</span>(activity('GetMD_File').output.lastModified, <span class="func">adddays</span>(<span class="func">utcnow</span>(), -10))
+      
+      5. <span class="keyword">True</span> -&gt; <span class="func">Delete Activity</span> (@item().name)
+</div>
+                    </div>
+
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">10. Copy Only Files NOT in Destination</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">1:41:23</span>
+                        </div>
+                        <div class="space-y-2 text-sm text-slate-300">
+                            <p><strong>Steps:</strong> Get Source List -> Get Sink List -> Loop Source -> Check Existence.</p>
+                        </div>
+                        <div class="code-block text-xs mt-3">
+<span class="comment">-- Inside ForEach (Source): Check if Sink list contains current item</span>
+<span class="keyword">@not</span>(
+    <span class="func">contains</span>(
+        activity('GetMetadata_Sink').output.childItems, 
+        <span class="func">item</span>().name
+    )
+)
+
+<span class="comment">-- Refined for objects: childItems[*].name</span>
+</div>
+                        <p class="text-xs text-slate-500 mt-2">If True (Not Contains) -> Run Copy Activity.</p>
+                    </div>
+
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">11. Enforce Sequential Order in ForEach</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">2:25:46</span>
+                        </div>
+                        <p class="text-sm text-slate-300 mb-4">By default, ForEach runs in parallel (no order guarantee).</p>
+                        <div class="flex items-center gap-4">
+                            <div class="p-4 bg-slate-900 border border-slate-700 rounded">
+                                <span class="text-green-400 font-bold text-sm">Solution:</span>
+                                <span class="text-slate-300 text-sm">Check the <strong>"Sequential"</strong> box in ForEach settings.</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-3">Note: To ensure "Header" processes before "Data", you must also sort the input array correctly before passing it to the loop.</p>
+                    </div>
+
+                    <div class="qa-card bg-white dark:bg-slate-800 rounded-lg p-6 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg text-blue-500">12. Call Single/Dynamic Secret from Key Vault</h3>
+                            <span class="text-xs text-slate-500 font-normal bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded">2:04:20</span>
+                        </div>
+                        <p class="text-sm text-slate-300 mb-2">Use a <strong>Web Activity</strong> with Managed Identity auth.</p>
+                        <div class="code-block text-xs">
+<span class="comment">-- Dynamic URL Construction</span>
+<span class="variable">URL</span>: <span class="keyword">@concat</span>(
+    <span class="string">'https://'</span>, 
+    variables('keyVaultName'), 
+    <span class="string">'.vault.azure.net/secrets/'</span>, 
+    parameters('secretName'), 
+    <span class="string">'?api-version=2016-10-01'</span>
+)
+</div>
+                        <p class="text-xs text-yellow-500 font-bold">⚠️ Security: Enable "Secure Output" on the Web Activity to prevent logging.</p>
+                    </div>
+
+                </div>
+            </section>
+
+            <section id="source-img" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Original Reference Images</h2>
+                
+                <div class="flex border-b border-slate-700 mb-4 overflow-x-auto">
+                    <button class="img-tab active-img whitespace-nowrap" data-img="img1">1. Fundamentals</button>
+                    <button class="img-tab whitespace-nowrap" data-img="img2">2. Iteration & Dynamic</button>
+                    <button class="img-tab whitespace-nowrap" data-img="img3">3. Actual Pipeline Flow</button>
+                    <button class="img-tab whitespace-nowrap" data-img="img4">4. Logic & Params</button>
+                    <button class="img-tab whitespace-nowrap" data-img="img5">5. Git & Data Flows</button>
+                </div>
+
+                <div id="img1" class="img-content active-img">
+                    <p class="mb-2 text-sm text-slate-400">Mental Model, Storage, and Basic Copy Activity.</p>
+                    <div class="w-full overflow-auto border border-slate-700 rounded-lg">
+                        <img src="adf_1.png" alt="Original ADF Notes" class="w-full max-w-4xl mx-auto">
+                    </div>
+                </div>
+
+                <div id="img2" class="img-content">
+                    <p class="mb-2 text-sm text-slate-400">Advanced Logic: Get Metadata, ForEach Loops, Parameters, and Variables.</p>
+                    <div class="w-full overflow-auto border border-slate-700 rounded-lg">
+                        <img src="adf_2.png" alt="Advanced ADF Notes" class="w-full max-w-4xl mx-auto">
+                    </div>
+                </div>
+
+                <div id="img3" class="img-content">
+                    <p class="mb-2 text-sm text-slate-400">Pipeline Activity Walkthrough: Metadata to Loop Connection.</p>
+                    <div class="w-full overflow-auto border border-slate-700 rounded-lg">
+                        <img src="adf_3.png" alt="Pipeline Activity Flow" class="w-full max-w-4xl mx-auto">
+                    </div>
+                </div>
+
+                <div id="img4" class="img-content">
+                    <p class="mb-2 text-sm text-slate-400">Logic Control: Lookup, If Conditions, and Pipeline Parameters.</p>
+                    <div class="w-full overflow-auto border border-slate-700 rounded-lg">
+                        <img src="adf_4.png" alt="Logic and Parameters" class="w-full max-w-4xl mx-auto">
+                    </div>
+                </div>
+
+                <div id="img5" class="img-content">
+                    <p class="mb-2 text-sm text-slate-400">Git Integration and Data Flows (Source, Projection, Transformation).</p>
+                    <div class="w-full overflow-auto border border-slate-700 rounded-lg">
+                        <img src="adf_5.png" alt="Git and Data Flows" class="w-full max-w-4xl mx-auto">
+                    </div>
+                </div>
+
+                <p class="mt-4 text-xs text-slate-500 text-center">Ensure all image files ('adf_1.png' to 'adf_5.png') are in the same folder as this HTML file.</p>
+            </section>
+
+            <section id="mynotes" class="content-section">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold">My Notes</h2>
+                        <p class="text-sm text-slate-500">Your notes are saved in your browser (Local Storage).</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button id="download-txt" class="px-4 py-2 bg-slate-700 text-white rounded-lg text-sm hover:bg-slate-600">Download .txt</button>
+                        <button id="clear-all" class="px-4 py-2 bg-red-900/50 text-red-200 rounded-lg text-sm hover:bg-red-800">Clear All</button>
+                    </div>
+                </div>
+                
+                <textarea id="notes-input" class="notes-area mb-6" placeholder="Write down your own thoughts, code snippets, or reminders here..."></textarea>
+                
+                <div class="flex space-x-2 mb-8">
+                    <button id="save-notes" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-500">Save Notes</button>
+                    <button id="copy-clipboard" class="px-6 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-300 dark:hover:bg-slate-700">Copy to Clipboard</button>
+                </div>
+
+                <div class="p-6 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg">
+                    <h3 class="text-xl font-bold mb-4">Preview</h3>
+                    <div id="notes-preview" class="whitespace-pre-wrap font-mono text-sm opacity-80"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Main Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = e.currentTarget.dataset.target;
+                document.querySelectorAll('.content-section').forEach(s => s.classList.toggle('active', s.id === target));
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l === link));
+            });
+        });
+
+        // Image Tab Navigation
+        document.querySelectorAll('.img-tab').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = e.currentTarget.dataset.img;
+                
+                // Toggle Tab Classes
+                document.querySelectorAll('.img-tab').forEach(t => t.classList.remove('active-img'));
+                e.currentTarget.classList.add('active-img');
+
+                // Toggle Content Visibility
+                document.querySelectorAll('.img-content').forEach(c => c.classList.remove('active-img'));
+                document.getElementById(target).classList.add('active-img');
+            });
+        });
+
+        // Theme Toggle
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // --- My Notes Logic ---
+        const notesInput = document.getElementById('notes-input');
+        const notesPreview = document.getElementById('notes-preview');
+        const saveBtn = document.getElementById('save-notes');
+
+        window.onload = () => {
+            // Default to dark mode
+            document.documentElement.classList.add('dark');
+            
+            const saved = localStorage.getItem('adf_master_notes');
+            if (saved) {
+                notesInput.value = saved;
+                notesPreview.innerText = saved;
+            }
+        };
+
+        saveBtn.addEventListener('click', () => {
+            const val = notesInput.value;
+            localStorage.setItem('adf_master_notes', val);
+            notesPreview.innerText = val;
+            alert('Notes saved successfully!');
+        });
+
+        document.getElementById('copy-clipboard').addEventListener('click', () => {
+            navigator.clipboard.writeText(notesInput.value);
+            alert('Copied to clipboard!');
+        });
+
+        document.getElementById('download-txt').addEventListener('click', () => {
+            const blob = new Blob([notesInput.value], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'MyADFNotes.txt';
+            a.click();
+        });
+
+        document.getElementById('clear-all').addEventListener('click', () => {
+            if(confirm('Are you sure you want to clear all notes?')) {
+                notesInput.value = '';
+                notesPreview.innerText = '';
+                localStorage.removeItem('adf_master_notes');
+            }
+        });
+    </script>
+</body>
+</html>

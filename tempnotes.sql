@@ -1,0 +1,11 @@
+--Get all orders placed in the last 7 days.
+--datediff string
+--max(sum()) will not work
+--What is a Cross Join?
+--A cross join (also called Cartesian join) is a type of SQL/PySpark join that returns every combination of rows from two DataFrames/tables.
+--I was in project in which we are migrating data from clients crm to our crm soo first we receive data in mostly csv files or sql sources then we clean csv files first we clean csv files for example NULL is passed as string date issue then we load both csv and sql sources to our staging table then we push data according to dependencies like first for example business units using their old systems primary key as key it is not depending on any table then we pull lookup table from our crm with new primary key and primary key and then join with users and so on 
+--we used sql to transform from staging to transformed table and some of the entities is taking time so we introduced surrogate key index and multicast for parallel loading
+--turn on debug
+--adf 1)allow schema drift
+--  2)infer drifted column type
+--  3)validate schema

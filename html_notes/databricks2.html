@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databricks Master Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="databricks.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+    <div class="flex h-screen overflow-hidden">
+        <aside class="w-80 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col flex-shrink-0">
+            <div class="p-6 border-b flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">Databricks</h1>
+                    <p class="text-xs text-slate-500">Platform Architecture</p>
+                </div>
+                <button id="theme-toggle" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">🌓</button>
+            </div>
+            <nav id="sidebar-nav" class="p-4 flex flex-col space-y-2 overflow-y-auto flex-grow">
+                <a href="#" class="nav-link active p-3 rounded-lg transition-all" data-target="challenges">1. Challenges & Lakehouse</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="architecture">2. Platform Architecture</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="unity">3. Unity Catalog & Volumes</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="admin">4. Admin & Console</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dev">5. Development & Best Practices</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dbutils">6. DBUTILS & Widgets</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="workflows">7. Workflows & Jobs</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="compute">8. Compute & Clusters</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="copyinto">9. Ingestion (COPY INTO)</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="autoloader">10. Ingestion (Auto Loader)</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="medallion">11. Medallion Architecture</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dlt">12. Delta Live Tables (DLT)</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dlt-advanced">13. DLT Advanced Patterns</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dlt-cdc">14. SCD & CDC in DLT</a>
+                <div class="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800">
+                    <a href="#" class="nav-link p-3 rounded-lg transition-all text-blue-500 font-bold" data-target="mynotes">📝 My Notes</a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-10 overflow-y-auto">
+            
+            <section id="challenges" class="content-section active">
+                <h2 class="text-4xl font-extrabold mb-6">Challenges & The Lakehouse</h2>
+                <p class="text-lg mb-6">Databricks is a <strong>Data Intelligence Platform</strong> built on the Data Lakehouse architecture.</p>
+
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4">The 3 Core Problems</h3>
+                    <div class="card-grid">
+                        <div class="feature-card">
+                            <strong class="text-red-500 block mb-2">1. Too Many Tool Stacks</strong>
+                            <p class="text-sm opacity-80 mb-2">Traditional platforms use separate tools for Warehouse, ETL, Data Lake, ML, Governance, Orchestration, and BI.</p>
+                            <ul class="list-disc ml-4 text-xs text-slate-500">
+                                <li>Separate security & metadata</li>
+                                <li>High operational overhead</li>
+                                <li>Hard to integrate</li>
+                            </ul>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="text-red-500 block mb-2">2. Vendor Lock-in (Proprietary)</strong>
+                            <p class="text-sm opacity-80 mb-2">Data stored in proprietary formats. Compute engine is coupled with storage.</p>
+                            <p class="text-xs text-slate-500"><strong>Result:</strong> You don't "own" your raw data because the encoding is owned by the vendor. Moving clouds is difficult.</p>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="text-red-500 block mb-2">3. Data Silos & Duplication</strong>
+                            <p class="text-sm opacity-80 mb-2">Data is copied multiple times: Once to the Lake for ML, once to the Warehouse for BI.</p>
+                            <ul class="list-disc ml-4 text-xs text-slate-500">
+                                <li>Duplicate storage costs</li>
+                                <li>Sync issues (Different versions of truth)</li>
+                                <li>Expensive ETL pipelines</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 bg-slate-100 dark:bg-slate-800 rounded-lg border-l-4 border-green-500">
+                    <h3 class="text-xl font-bold mb-2">The Solution: Lakehouse Architecture</h3>
+                    <p class="mb-4"><strong>Data Lakehouse = Data Lake + Data Warehouse</strong></p>
+                    <ul class="list-disc ml-6 space-y-2">
+                        <li><strong>One Storage Layer:</strong> Supports BI, SQL analytics, ETL, and AI/ML simultaneously.</li>
+                        <li><strong>Open Source:</strong> Uses Delta Lake (Parquet-based) on standard cloud storage (S3/ADLS/GCS).</li>
+                        <li><strong>Decoupled:</strong> Storage is separate from Compute.</li>
+                        <li><strong>Clarification:</strong> Delta Lake is a <em>storage framework</em>, not an engine. It saves metadata as JSON.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="architecture" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Platform Architecture</h2>
+                <p class="mb-4">The Databricks architecture layers the intelligence engine and governance on top of your cloud storage.</p>
+                
+                <div class="code-block ascii-art">
+                          ┌───────────────────────┐
+                          │       DATABRICKS      │
+                          └───────────────────────┘
+
+        ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
+        │ Data Engineer│   │ Data Analyst │   │ Data Scientist│
+        └──────────────┘   └──────────────┘   └──────────────┘
+               ▲                  ▲                   ▲
+               │                  │                   │
+               └─────────────┴─────────────┬────┘
+                                           │
+        ┌──────────────────────────────────────────────────┐
+        │            DATA INTELLIGENCE ENGINE              │
+        │        (Powered by Generative AI / Photon)       │
+        │                                                  │
+        │  • SQL / Spark Execution                         │
+        │  • ML & AI Workloads                             │
+        │  • Query Optimization                            │
+        │  • Intelligent Performance                       │
+        └──────────────────────────────────────────────────┘
+                                   │
+        ┌──────────────────────────────────────────────────┐
+        │                  UNITY CATALOG                   │
+        │                  (Governance)                    │
+        │                                                  │
+        │  • Access Control                                │
+        │  • Data Security & Lineage                       │
+        │  • Metadata Management                           │
+        └──────────────────────────────────────────────────┘
+                                   │
+        ┌──────────────────────────────────────────────────┐
+        │                    DELTA LAKE                    │
+        │              (Core DL - Storage Framework)       │
+        │                                                  │
+        │  • ACID Transactions                             │
+        │  • Schema Enforcement & Evolution                │
+        │  • Time Travel & Versioning                      │
+        └──────────────────────────────────────────────────┘
+                                   │
+        ┌──────────────────────────────────────────────────┐
+        │                 CLOUD DATA LAKE                  │
+        │                                                  │
+        │    Azure Data Lake   |   AWS S3   |   GCS        │
+        │           ✔          |     ✔      |    ✔         │
+        └──────────────────────────────────────────────────┘
+</div>
+            </section>
+
+            <section id="unity" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Unity Catalog & Volumes</h2>
+                
+                <h3 class="text-xl font-semibold mb-4">Architecture: With vs. Without</h3>
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                        <h4 class="font-bold mb-2 text-slate-500">Without Unity Catalog</h4>
+                        <div class="code-block text-xs border-none bg-slate-200 dark:bg-slate-900 text-slate-600 dark:text-slate-400">
+[Workspace A]       [Workspace B]
+  | User Mgmt         | User Mgmt
+  | Metastore         | Metastore
+  | Compute           | Compute</div>
+                        <p class="text-xs mt-2">Each workspace has its own users and metastore (silos).</p>
+                    </div>
+                    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800">
+                        <h4 class="font-bold text-blue-600 dark:text-blue-400 mb-2">With Unity Catalog</h4>
+                        <div class="code-block text-xs border-none bg-blue-100 dark:bg-black text-blue-800 dark:text-blue-200">
+      [ UNITY CATALOG ]
+(Users + Metastore + ACLs)
+           │
+  ┌────────┴────────┐
+[WrkSpc A]     [WrkSpc B]
+(Compute)      (Compute)</div>
+                        <p class="text-xs mt-2">Users and Metadata move OUT of the workspace. Centralized governance.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">The Object Hierarchy</h3>
+                <div class="code-block ascii-art">
+                +-------------+
+                |  Metastore  |
+                +-------------+
+                       │
+       ┌──────────────┼─────────────────────────────────────────┐
+       │              │                                         │
++----------------+ +-----------+  +---------+  +----------+  +------------+
+| Storage Creds  | |  Catalog  |  |  Share  |  | Provider |  | Connection |
+| & Locations    | +-----------+  +---------+  +----------+  +------------+
++----------------+       │
+                   +-----------+
+                   |  Schema   |
+                   +-----------+
+                         │
+      ┌──────────────┬──────────────┬──────────────┬──────────────┐
+  +-------+      +------+       +--------+     +-------+     +----------+
+  | Table |      | View |       | Volume |     | Model |     | Function |
+  +-------+      +------+       +--------+     +-------+     +----------+
+</div>
+
+                <div class="mb-8 p-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded border border-red-200 dark:border-red-800 text-sm">
+                    <strong>⚠️ Critical Note on Storage Credentials:</strong><br>
+                    Credentials work at the <strong>container</strong> level. <br>
+                    Example: If you create a credential for <code>abfss://container1@storage.../path/to/data</code>, it will <strong>not</strong> work. <br>
+                    It must be defined for the container: <code>abfss://container1@storage...</code>.
+                </div>
+
+                <div class="mt-12 mb-12 border-t border-slate-200 dark:border-slate-700 pt-8">
+                    <div class="flex items-center mb-6">
+                        <span class="step-badge bg-indigo-600">New Feature</span>
+                        <h3 class="text-2xl font-bold text-indigo-700 dark:text-indigo-400">Volumes (File Management)</h3>
+                    </div>
+                    
+                    <p class="mb-6">
+                        Volumes are Unity Catalog objects representing a <strong>logical volume of storage</strong> in a cloud object storage location. They provide capabilities for accessing, storing, governing, and organizing files (unstructured/semi-structured like PDFs, Images, CSVs).
+                    </p>
+
+                    <h4 class="text-lg font-bold mb-4">Managed vs. External Volumes</h4>
+                    <table class="w-full text-sm text-left text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 mb-6">
+                        <thead class="text-xs text-slate-700 uppercase bg-slate-100 dark:bg-slate-700 dark:text-slate-400">
+                            <tr>
+                                <th class="px-6 py-3">Type</th>
+                                <th class="px-6 py-3">Description</th>
+                                <th class="px-6 py-3">DROP Behavior</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                                <td class="px-6 py-4 font-bold">Managed Volume</td>
+                                <td class="px-6 py-4">Storage is governed by Databricks (usually in the Metastore root). No location specified during creation.</td>
+                                <td class="px-6 py-4 text-red-500 font-bold">Deletes Metadata AND Data files.</td>
+                            </tr>
+                            <tr class="bg-white dark:bg-slate-800">
+                                <td class="px-6 py-4 font-bold">External Volume</td>
+                                <td class="px-6 py-4">Governs files in an external location (e.g., ADLS) that you manage. Requires an External Location object.</td>
+                                <td class="px-6 py-4 text-green-500 font-bold">Deletes Metadata ONLY. Files persist.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h4 class="text-lg font-bold mb-2">Interacting with Volumes</h4>
+                    <p class="text-sm mb-4 opacity-70">Unified path format for Shell, Python, and SQL: <code>/Volumes/&lt;catalog&gt;/&lt;schema&gt;/&lt;volume&gt;/&lt;path&gt;</code></p>
+                    
+                    <div class="code-block">
+<span class="comment">-- 1. Create Managed Volume</span>
+<span class="keyword">CREATE VOLUME</span> dev.bronze.managed_vol COMMENT <span class="string">'Managed by DB'</span>;
+
+<span class="comment">-- 2. Create External Volume (Requires External Location first)</span>
+<span class="keyword">CREATE EXTERNAL VOLUME</span> dev.bronze.ext_vol
+<span class="keyword">LOCATION</span> <span class="string">'abfss://data@myadls.dfs.core.windows.net/path/to/vol'</span>;
+
+<span class="comment">-- 3. Shell Interaction (Download file to volume)</span>
+<span class="keyword">%sh</span>
+wget https://.../emp.csv -O /Volumes/dev/bronze/ext_vol/emp.csv
+
+<span class="comment">-- 4. Python Interaction (dbutils)</span>
+<span class="keyword">%python</span>
+dbutils.fs.cp(<span class="string">"file:/local/emp.csv"</span>, <span class="string">"/Volumes/dev/bronze/ext_vol/emp.csv"</span>)
+
+<span class="comment">-- 5. SQL Select</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> csv.<span class="string">`/Volumes/dev/bronze/ext_vol/emp.csv`</span>;
+</div>
+                </div>
+                <h3 class="text-xl font-semibold mt-8 mb-4">Table Management & Features</h3>
+                <table class="w-full text-sm text-left text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 mb-8">
+                    <thead class="text-xs text-slate-700 uppercase bg-slate-100 dark:bg-slate-700 dark:text-slate-400">
+                        <tr>
+                            <th class="px-6 py-3">Feature</th>
+                            <th class="px-6 py-3">Managed Table</th>
+                            <th class="px-6 py-3">External Table</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                            <td class="px-6 py-4 font-medium">Definition</td>
+                            <td class="px-6 py-4">Databricks owns/manages data location. Data stored under metastore's internal location.</td>
+                            <td class="px-6 py-4">You own data. Stored in your custom path (e.g., ADLS).</td>
+                        </tr>
+                        <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                            <td class="px-6 py-4 font-medium">DROP TABLE</td>
+                            <td class="px-6 py-4 text-red-500">Deletes Metadata & DATA (after retention period).</td>
+                            <td class="px-6 py-4 text-green-500">Deletes Metadata ONLY. Data persists.</td>
+                        </tr>
+                         <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                            <td class="px-6 py-4 font-medium">Recovery (UNDROP)</td>
+                            <td class="px-6 py-4">Possible within 7 days of retention. Data kept for 7-30 days.</td>
+                            <td class="px-6 py-4">Not applicable (data never deleted).</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="mt-8 p-6 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+                    <h3 class="text-xl font-bold mb-4 text-green-600 dark:text-green-400">📂 External Location Setup</h3>
+                     <p class="text-sm mb-4">Required for creating External Tables and External Volumes.</p>
+                    <ol class="list-decimal ml-6 space-y-2 text-sm">
+                        <li><strong>Azure Portal:</strong> Create a new folder (e.g., <code>ext_volume</code>) in your Storage Account container.</li>
+                        <li><strong>Databricks Catalog Explorer:</strong> Go to <strong>External Data > External Locations</strong>.</li>
+                        <li><strong>Create:</strong> Click "Create Location".
+                            <ul class="list-disc ml-4 text-xs mt-1 opacity-70">
+                                <li>Path: <code>abfss://container@storage.dfs.../ext_volume</code></li>
+                                <li>Credential: Select your Storage Credential.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Test:</strong> Verify permissions (Read/Write) before creating the Volume.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <section id="admin" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Administration & Console</h2>
+
+                <h3 class="text-xl font-semibold mb-4">The Account Console</h3>
+                <p class="mb-4">The central hub for managing the platform across the organization. Key features include:</p>
+                <ul class="list-disc ml-6 space-y-2 mb-6">
+                    <li><strong>Metastore Creation:</strong> The top-level container for Unity Catalog.</li>
+                    <li><strong>User Management:</strong> Manage users and assign roles (Account Admin, Marketplace Admin).</li>
+                    <li><strong>Service Principals:</strong> "Robot accounts" for running production jobs (avoids using personal credentials).</li>
+                    <li><strong>Group Management:</strong> Segregate users to provide different privileges (Best practice for large orgs).</li>
+                    <li><strong>Network (NCC):</strong> Securely connect to Azure/AWS services (e.g., Private Link).</li>
+                    <li><strong>Preview Features:</strong> Enable/disable early access features.</li>
+                </ul>
+
+                <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-sm mb-8">
+                    <strong>Cloud Resource Note:</strong><br>
+                    When you create a Databricks node/workspace, it creates resources in a <strong>Managed Resource Group</strong> in your cloud provider (e.g., Azure). Everything in that group is managed by Databricks and should not be manually modified.
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">Notebook Essentials</h3>
+                <div class="code-block">
+<span class="comment">-- Magics: Used to change language or provide text</span>
+
+<span class="keyword">%md</span>
+<span class="string">Markdown cell: Used for titles, text, and non-executable comments.</span>
+
+<span class="keyword">%sql</span>
+<span class="comment">-- Switches cell to SQL mode</span>
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> table_name;
+
+<span class="keyword">%python</span>
+<span class="comment"># Switches cell to Python mode</span>
+<span class="func">print</span>(<span class="string">"Hello Databricks"</span>)
+</div>
+            </section>
+
+             <section id="dev" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Development & Best Practices</h2>
+
+                <h3 class="text-xl font-semibold mb-4">Delta Tables Deep Dive</h3>
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="p-4 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                        <h4 class="font-bold mb-2">Discovery Commands</h4>
+                         <ul class="list-disc ml-4 text-xs text-slate-500 space-y-2">
+                             <li><strong>Show Catalogs:</strong> List all catalogs. Filter with <code>LIKE</code>.</li>
+                             <li><strong>Show Schemas:</strong> List schemas in a catalog.</li>
+                             <li><strong>Show Tables:</strong> List tables in a schema.</li>
+                             <li><strong>Check Existence:</strong> Use <code>spark.catalog.tableExists()</code>.</li>
+                             <li><strong>Describe Extended:</strong> View table type (managed/external) and location.</li>
+                        </ul>
+                    </div>
+                     <div class="p-4 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                        <h4 class="font-bold mb-2">Cloning Strategies</h4>
+                         <ul class="list-disc ml-4 text-xs text-slate-500 space-y-2">
+                             <li><strong>Deep Clone:</strong> Copies metadata AND data. Independent replica. Safer than CTAS.</li>
+                             <li><strong>Shallow Clone:</strong> Copies metadata ONLY. Points to original data files. Storage efficient.</li>
+                             <li><strong>CTAS (Create Table As Select):</strong> Duplicates data/metadata but risks losing some properties (e.g., nullability).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">Views vs. Tables</h3>
+                <table class="w-full text-sm text-left text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 mb-8">
+                    <thead class="text-xs text-slate-700 uppercase bg-slate-100 dark:bg-slate-700 dark:text-slate-400">
+                        <tr>
+                            <th class="px-6 py-3">Type</th>
+                            <th class="px-6 py-3">Characteristics</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                            <td class="px-6 py-4 font-bold">Temporary View</td>
+                            <td class="px-6 py-4">Session-scoped. Dropped when session ends. No physical data copy.</td>
+                        </tr>
+                        <tr class="bg-white dark:bg-slate-800">
+                            <td class="px-6 py-4 font-bold">Permanent View</td>
+                            <td class="px-6 py-4">Persists across sessions. No physical data copy. Update with <code>CREATE OR REPLACE</code>.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="mb-10 border-t border-slate-200 dark:border-slate-700 pt-8">
+                    <h3 class="text-2xl font-bold mb-4 text-indigo-600 dark:text-indigo-400">Mastering MERGE & UPSERT</h3>
+                    
+                    <div class="mb-6 grid md:grid-cols-3 gap-4">
+                        <div class="col-span-2">
+                            <p class="mb-4 text-sm">Also known as <strong>Upsert</strong> (Update or Insert) or <strong>SCD Type 1</strong>. It synchronizes a target table with a source based on a matching key.</p>
+                            <ul class="list-disc ml-6 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                                <li><strong>Matched:</strong> Key exists in both → Update record.</li>
+                                <li><strong>Not Matched (in Source):</strong> New key in source → Insert record.</li>
+                                <li><strong>Not Matched (in Target):</strong> Key in target but not source → Can be ignored, deleted, or "Soft Deleted".</li>
+                            </ul>
+                        </div>
+                        <div class="bg-indigo-50 dark:bg-indigo-900/20 p-4 rounded text-xs border border-indigo-100 dark:border-indigo-800">
+                            <strong class="block mb-2 text-indigo-700 dark:text-indigo-300">Schema Evolution Tip:</strong>
+                            <p>If you add a new column (e.g., <code>is_active</code>) to your table definition, Delta automatically handles schema evolution, filling existing records with NULL.</p>
+                        </div>
+                    </div>
+
+                    <div class="code-block">
+<span class="comment">-- MERGE / UPSERT SYNTAX WITH SOFT DELETE</span>
+<span class="keyword">MERGE INTO</span> target_table <span class="keyword">AS</span> t
+<span class="keyword">USING</span> source_table <span class="keyword">AS</span> s
+<span class="keyword">ON</span> t.id = s.id
+
+<span class="comment">-- 1. Update existing records (e.g., Salary change)</span>
+<span class="keyword">WHEN MATCHED THEN</span>
+  <span class="keyword">UPDATE SET</span> 
+    t.salary = s.salary, 
+    t.is_active = <span class="string">'Y'</span>
+
+<span class="comment">-- 2. Insert new records (New employees)</span>
+<span class="keyword">WHEN NOT MATCHED THEN</span>
+  <span class="keyword">INSERT</span> (id, salary, is_active) 
+  <span class="keyword">VALUES</span> (s.id, s.salary, <span class="string">'Y'</span>)
+
+<span class="comment">-- 3. Soft Delete (Record exists in Target, but vanished from Source)</span>
+<span class="keyword">WHEN NOT MATCHED BY SOURCE THEN</span>
+  <span class="keyword">UPDATE SET</span> t.is_active = <span class="string">'N'</span>;
+</div>
+                </div>
+                <h3 class="text-xl font-semibold mb-4">Common Commands</h3>
+                <div class="code-block">
+<span class="comment">-- Prevent errors if object exists</span>
+<span class="keyword">CREATE TABLE IF NOT EXISTS</span> table_name ...;
+
+<span class="comment">-- Recover a dropped managed table (within 7 days)</span>
+<span class="keyword">UNDROP TABLE</span> table_name;
+
+<span class="comment">-- View dropped tables eligible for recovery</span>
+<span class="keyword">SHOW TABLES DROPPED IN</span> schema_name;
+
+<span class="comment">-- Check table details including location</span>
+<span class="keyword">DESCRIBE EXTENDED</span> table_name;
+</div>
+
+                <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-700">
+                    <h3 class="text-3xl font-bold mb-6 text-purple-600 dark:text-purple-400">Advanced Optimization</h3>
+                    
+                    <div class="mb-12">
+                        <div class="flex items-center mb-4">
+                            <span class="step-badge bg-purple-600">Feature</span>
+                            <h4 class="text-2xl font-bold">Deletion Vectors</h4>
+                        </div>
+                        
+                        <div class="mb-6 p-5 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <h5 class="font-bold mb-3 text-lg">Theoretical Concept</h5>
+                            <p class="text-sm mb-3">
+                                In a normal data scenario (Copy-on-Write), when a modification occurs in a Parquet file, the <strong>entire Parquet file is rewritten</strong>. This becomes an optimization issue, especially if you only delete a single record from a file containing millions of records.
+                            </p>
+                            <p class="text-sm">
+                                <strong>The Solution:</strong> When Deletion Vectors are enabled, a flag or vector is added to the row marked for deletion. The data is <strong>not immediately rewritten</strong> (Merge-on-Read). Instead, the row is flagged. Later, during maintenance (<code>OPTIMIZE</code>), the file is rewritten and flagged rows are physically removed.
+                            </p>
+                        </div>
+
+                        <div class="code-block">
+<span class="comment">-- 1. Check Table Properties (Default is often true in new runtimes)</span>
+<span class="keyword">DESCRIBE EXTENDED</span> table_name; 
+<span class="comment">-- Look for 'delta.enableDeletionVectors' = true</span>
+
+<span class="comment">-- 2. Enable/Disable (Requires Delta 2.3+ / DB Runtime 12.2+)</span>
+<span class="keyword">ALTER TABLE</span> table_name 
+<span class="keyword">SET TBLPROPERTIES</span> (<span class="string">'delta.enableDeletionVectors'</span> = true);
+
+<span class="comment">-- 3. Verify Behavior via History</span>
+<span class="keyword">DELETE FROM</span> table_name <span class="keyword">WHERE</span> id = <span class="string">'5465'</span>;
+<span class="keyword">DESCRIBE HISTORY</span> table_name;
+
+<span class="comment">-- IF DISABLED: You see 'numRemovedFiles' & 'numAddedFiles' (Full Rewrite)</span>
+<span class="comment">-- IF ENABLED:  You see 'numDeletionVectorsAdded' (Metadata Flag only)</span>
+
+<span class="comment">-- 4. Purge deleted records physically</span>
+<span class="keyword">OPTIMIZE</span> table_name;</div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center mb-4">
+                            <span class="step-badge bg-blue-500">Feature</span>
+                            <h4 class="text-2xl font-bold">Liquid Clustering</h4>
+                        </div>
+                        
+                        <div class="mb-6 grid md:grid-cols-2 gap-6">
+                            <div class="p-5 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                                <strong class="block mb-2 text-blue-600 dark:text-blue-400">The Problem (Z-Order/Partitioning)</strong>
+                                <p class="text-sm text-slate-500">
+                                    Previous optimization techniques often required rewriting data when optimizing a table. Fixed partitioning could lead to "small file problems" or data skew if not managed perfectly.
+                                </p>
+                            </div>
+                            <div class="p-5 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                                <strong class="block mb-2 text-blue-600 dark:text-blue-400">The Solution (Liquid)</strong>
+                                <p class="text-sm text-slate-500">
+                                    Liquid Clustering automatically adjusts incremental data layout without full rewrites. Delta handles repartitioning and file sizing dynamically based on clustered columns.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <strong class="block text-sm mb-2">Best Scenarios for Liquid Clustering:</strong>
+                            <ul class="list-disc ml-6 text-sm text-slate-500 space-y-1">
+                                <li>High cardinality columns (many unique values) that are frequently filtered.</li>
+                                <li>Significant data skew or rapidly growing data.</li>
+                                <li>Tables with changing access patterns.</li>
+                            </ul>
+                        </div>
+
+                        <div class="code-block">
+<span class="comment">-- 1. Create New Table with Clustering (Requires Delta 3.1+)</span>
+<span class="keyword">CREATE TABLE</span> sales_clustered
+<span class="keyword">CLUSTER BY</span> (invoice_number)
+<span class="keyword">AS SELECT</span> * <span class="keyword">FROM</span> read_files(<span class="string">'.../data.csv'</span>, format => <span class="string">'csv'</span>, header => true);
+
+<span class="comment">-- Note: Clustering columns must be in the first 32 columns.</span>
+
+<span class="comment">-- 2. Enable on Existing Table</span>
+<span class="keyword">ALTER TABLE</span> sales_table <span class="keyword">CLUSTER BY</span> (invoice_number);
+
+<span class="comment">-- 3. Trigger Clustering Layout</span>
+<span class="keyword">OPTIMIZE</span> sales_table;
+
+<span class="comment">-- 4. Disable Clustering</span>
+<span class="keyword">ALTER TABLE</span> sales_table <span class="keyword">CLUSTER BY NONE</span>;</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="dbutils" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Databricks Utilities (DBUTILS)</h2>
+                <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 mb-8">
+                    <p class="mb-2"><strong>DBUTILS</strong> are built-in commands for working with notebooks, files, and object storage.</p>
+                    <ul class="list-disc ml-6 text-sm text-slate-500 space-y-1">
+                        <li><strong>Languages:</strong> Available in Python, R, and Scala. (Not directly executable in SQL).</li>
+                        <li><strong>Help:</strong> Use <code class="bg-slate-200 dark:bg-slate-700 px-1 rounded">dbutils.help()</code> to see all utilities.</li>
+                    </ul>
+                </div>
+
+                <div class="card-grid mb-10">
+                    <div class="feature-card">
+                        <h4 class="font-bold text-lg mb-2 text-indigo-600 dark:text-indigo-400">1. File System (dbutils.fs)</h4>
+                        <p class="text-xs text-slate-500 mb-4">Manipulate files in DBFS, Local, or Cloud (S3/ADLS).</p>
+                        <ul class="list-disc ml-4 text-xs space-y-1">
+                            <li><code>fs.ls()</code>: List files.</li>
+                            <li><code>fs.cp()</code>: Copy files.</li>
+                            <li><code>fs.head()</code>: View content.</li>
+                            <li><code>fs.mkdirs()</code>: Create directory.</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="font-bold text-lg mb-2 text-indigo-600 dark:text-indigo-400">2. Widgets (dbutils.widgets)</h4>
+                        <p class="text-xs text-slate-500 mb-4">Create parameters for notebooks (Text, Combobox, Dropdown).</p>
+                        <ul class="list-disc ml-4 text-xs space-y-1">
+                            <li><code>widgets.text()</code></li>
+                            <li><code>widgets.get()</code></li>
+                            <li><code>widgets.dropdown()</code></li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="font-bold text-lg mb-2 text-indigo-600 dark:text-indigo-400">3. Secrets (dbutils.secrets)</h4>
+                        <p class="text-xs text-slate-500 mb-4">Securely access API keys and credentials.</p>
+                        <ul class="list-disc ml-4 text-xs space-y-1">
+                            <li><code>secrets.get()</code></li>
+                            <li><code>secrets.list()</code></li>
+                            <li>Backed by Key Vault or Databricks scope.</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="font-bold text-lg mb-2 text-indigo-600 dark:text-indigo-400">4. Notebook (dbutils.notebook)</h4>
+                        <p class="text-xs text-slate-500 mb-4">Chain notebooks together.</p>
+                        <ul class="list-disc ml-4 text-xs space-y-1">
+                            <li><code>notebook.run()</code>: Execute another notebook.</li>
+                            <li><code>notebook.exit()</code>: Return status/value.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">A. File System Commands</h3>
+                <div class="code-block">
+<span class="comment"># 1. List files (Default DBFS vs Local vs Cloud)</span>
+<span class="func">display</span>(dbutils.fs.ls(<span class="string">"/"</span>))            <span class="comment"># DBFS Root</span>
+<span class="func">display</span>(dbutils.fs.ls(<span class="string">"file:/"</span>))       <span class="comment"># Local Driver</span>
+<span class="func">display</span>(dbutils.fs.ls(<span class="string">"s3a://..."</span>))    <span class="comment"># S3 Bucket</span>
+
+<span class="comment"># 2. View File Content (Head)</span>
+dbutils.fs.head(<span class="string">"/Volumes/dev/bronze/vol1/EMP.csv"</span>)
+
+<span class="comment"># 3. Create Directory</span>
+dbutils.fs.mkdirs(<span class="string">"/Volumes/dev/bronze/vol1/input/CSV"</span>)
+
+<span class="comment"># 4. Copy Files (CP)</span>
+<span class="comment"># Syntax: cp(source, destination)</span>
+dbutils.fs.cp(<span class="string">"/Volumes/data/emp.csv"</span>, <span class="string">"file:/tmp/emp.csv"</span>) <span class="comment"># DBFS to Local</span>
+
+<span class="comment"># 5. Verify Local Copy (Magic Command)</span>
+<span class="keyword">%sh</span> ls -ldr /tmp
+</div>
+
+                <h3 class="text-xl font-semibold mb-4">B. Working with Widgets</h3>
+                <p class="mb-4 text-sm">Widgets allow you to parameterize notebooks. When a widget value changes, cells fetching that value re-execute.</p>
+                
+                <div class="code-block">
+<span class="comment"># 1. Create a Widget (name, default, label)</span>
+dbutils.widgets.text(<span class="string">"input_cust_ID"</span>, <span class="string">"10000"</span>, <span class="string">"Customer ID"</span>)
+
+<span class="comment"># 2. Get Value in Python</span>
+val = dbutils.widgets.get(<span class="string">"input_cust_ID"</span>)
+</div>
+
+                <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg mb-8">
+                    <strong class="text-sm text-yellow-800 dark:text-yellow-200">⚠️ Important: SQL Syntax Changes</strong>
+                    <div class="grid grid-cols-2 gap-4 mt-2">
+                        <div>
+                            <span class="text-xs font-bold block mb-1">DBR < 15.1</span>
+                            <code class="text-xs bg-white dark:bg-black px-2 py-1 rounded border border-yellow-300 dark:border-yellow-700">SELECT * FROM table WHERE id = ${widget_name}</code>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold block mb-1">DBR >= 15.1 (New)</span>
+                            <code class="text-xs bg-white dark:bg-black px-2 py-1 rounded border border-yellow-300 dark:border-yellow-700">SELECT * FROM table WHERE id = :widget_name</code>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">C. Notebook Workflows</h3>
+                <div class="code-block">
+<span class="comment"># Run another notebook and pass parameters (timeout in seconds)</span>
+dbutils.notebook.run(<span class="string">"./child_notebook"</span>, 60, {<span class="string">"input_id"</span>: <span class="string">"100"</span>})
+
+<span class="comment"># Exit current notebook with a value</span>
+dbutils.notebook.exit(<span class="string">"Success"</span>)
+</div>
+            </section>
+
+            <section id="workflows" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Workflows, Orchestration & Scheduling</h2>
+                <p class="mb-6">Workflows (Jobs) are the unified orchestration engine for Databricks. They allow you to schedule pipelines, run logic conditionally, and manage dependencies between tasks.</p>
+
+                <h3 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mb-6">1. Notebook Orchestration (The Code Approach)</h3>
+                <div class="code-block ascii-art">
+   +--------------------+               +-----------------------+
+   |  Parent Notebook   |               |    Child Notebook     |
+   |   (Orchestrator)   |-------------->|  (Worker / Parameter) |
+   |                    |   Pass Args   |                       |
+   | dbutils.notebook.run               | dbutils.widgets.get() |
+   +--------------------+               +-----------------------+
+            ^                                       |
+            |           Returns Exit Value          |
+            +---------------------------------------+
+                            (dbutils.notebook.exit)
+</div>
+
+                <div class="code-block">
+<span class="comment"># --- CHILD NOTEBOOK CODE ---</span>
+<span class="comment"># 1. Setup Widget (Parameter Name, Default Value, Label)</span>
+dbutils.widgets.text(<span class="string">"DPT_department"</span>, <span class="string">""</span>, <span class="string">"Department Name"</span>)
+
+<span class="comment"># 2. Get the value passed from Parent</span>
+_dpd = dbutils.widgets.get(<span class="string">"DPT_department"</span>)
+
+<span class="comment"># 3. Return Exit Status to Parent</span>
+dbutils.notebook.exit(<span class="string">"Success"</span>)
+
+
+<span class="comment"># --- PARENT NOTEBOOK CODE ---</span>
+result = dbutils.notebook.run(<span class="string">"child_notebook"</span>, 600, {<span class="string">"DPT_department"</span>: <span class="string">"sales"</span>})
+</div>
+
+                <div class="mt-12 mb-12 border-t border-slate-200 dark:border-slate-700 pt-8">
+                    <div class="flex items-center mb-6">
+                        <span class="step-badge bg-green-600">UI Feature</span>
+                        <h3 class="text-2xl font-bold text-green-700 dark:text-green-400">2. Databricks Workflows UI</h3>
+                    </div>
+
+                    <p class="mb-6">The Jobs UI allows complex orchestration beyond simple notebook chaining. You can visualize dependencies, use dedicated clusters, and handle advanced logic.</p>
+
+                    <div class="card-grid mb-8">
+                        <div class="feature-card">
+                            <strong class="block mb-2 text-indigo-500">Task Types</strong>
+                            <p class="text-xs text-slate-500">Notebook, SQL, JAR, Spark Submit, DLT Pipeline, If/Else, For Each.</p>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="block mb-2 text-indigo-500">Job Clusters</strong>
+                            <p class="text-xs text-slate-500">Creates a dedicated cluster for the job run. Terminates on completion (Success/Failure). <span class="text-green-600 font-bold">Cost Efficient.</span></p>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="block mb-2 text-indigo-500">Operational</strong>
+                            <p class="text-xs text-slate-500">Email Notifications, Retries on Failure, Duration Timeouts, Max Concurrent Runs.</p>
+                        </div>
+                    </div>
+
+                    <h4 class="text-lg font-bold mb-4">Passing Data Between Tasks (Task Values)</h4>
+                    <p class="text-sm mb-4">
+                        Unlike `notebook.exit` (which only returns a string to the immediate parent), <strong>Task Values</strong> allow you to set a variable in one task and read it in <em>any</em> downstream task using the UI key.
+                    </p>
+
+                    <div class="code-block">
+<span class="comment"># --- TASK 1: SET VALUE (e.g., Get Day of Week) ---</span>
+<span class="keyword">import</span> datetime
+today = datetime.datetime.today().strftime(<span class="string">'%a'</span>) <span class="comment"># e.g., 'Mon'</span>
+
+<span class="comment"># Syntax: dbutils.jobs.taskValues.set(key, value)</span>
+dbutils.jobs.taskValues.set(key=<span class="string">"day_of_week"</span>, value=today)
+
+
+<span class="comment"># --- TASK 2: GET VALUE (Downstream) ---</span>
+<span class="comment"># Syntax: taskValues.get(taskKey="Name_Of_Upstream_Task", key="variable_name")</span>
+val = dbutils.jobs.taskValues.get(taskKey=<span class="string">"Task_1_Name"</span>, key=<span class="string">"day_of_week"</span>)
+
+<span class="func">print</span>(f<span class="string">"The day is {val}"</span>)
+</div>
+
+                    <h4 class="text-lg font-bold mb-4 mt-8">Conditional Logic (If/Else)</h4>
+                    <p class="text-sm mb-4">
+                        You can add an <strong>"If/else condition"</strong> task in the UI. It checks a condition and branches execution.
+                    </p>
+                    <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 mb-6 text-sm">
+                        <strong>Condition Syntax:</strong><br>
+                        <code>{{tasks['task_name'].values.key_name}} == "Sun"</code>
+                        <br><br>
+                        <ul class="list-disc ml-6 text-xs text-slate-500">
+                            <li><strong>True Branch:</strong> Executes if condition is met.</li>
+                            <li><strong>False Branch:</strong> Executes otherwise.</li>
+                        </ul>
+                    </div>
+
+                    <h4 class="text-lg font-bold mb-4 mt-8">Loops (For Each)</h4>
+                    <p class="text-sm mb-4">
+                        The <strong>"For each"</strong> task allows you to iterate over a list of values (e.g., Department names) and run a sub-task for each item.
+                    </p>
+                    <div class="code-block text-xs">
+<span class="comment"># 1. In Job UI: Add "For Each" Task</span>
+Input Array: ["sales", "office", "hr"]
+
+<span class="comment"># 2. In the Sub-Task Parameters:</span>
+Parameter Key: "department"
+Parameter Value: {{task.input}}  <span class="comment">&lt;-- Dynamic variable for current item</span>
+</div>
+
+                    <h4 class="text-lg font-bold mb-4 mt-8">Operational Superpowers</h4>
+                    <table class="w-full text-sm text-left text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 mb-6">
+                        <thead class="text-xs text-slate-700 uppercase bg-slate-100 dark:bg-slate-700 dark:text-slate-400">
+                            <tr>
+                                <th class="px-6 py-3">Feature</th>
+                                <th class="px-6 py-3">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                                <td class="px-6 py-4 font-bold">Repair Run</td>
+                                <td class="px-6 py-4">If a job fails, click "Repair Run". Select only the failed tasks to re-run (saves time/cost).</td>
+                            </tr>
+                            <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                                <td class="px-6 py-4 font-bold">Parameter Override</td>
+                                <td class="px-6 py-4">Click "Run with different parameters" to manually trigger a job with custom inputs (e.g., force a specific date).</td>
+                            </tr>
+                            <tr class="bg-white dark:bg-slate-800">
+                                <td class="px-6 py-4 font-bold">Queueing</td>
+                                <td class="px-6 py-4">Enable to queue runs if max concurrency is reached. If disabled, extra runs fail immediately.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="compute" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Compute & Clusters</h2>
+                <p class="mb-6">Compute (or Cluster) is the data processing capability in a workspace. It typically consists of a <strong>Driver</strong> (orchestrator) and <strong>Workers</strong> (executors).</p>
+                
+                <h3 class="text-2xl font-bold mb-4 text-indigo-600 dark:text-indigo-400">1. Types of Compute</h3>
+                <div class="card-grid mb-10">
+                    <div class="feature-card">
+                        <strong class="text-blue-600 block mb-2">All-Purpose Compute</strong>
+                        <p class="text-xs text-slate-500 mb-2">Interactive workloads.</p>
+                        <ul class="list-disc ml-4 text-xs text-slate-500 space-y-1">
+                            <li>Used for Notebooks, Ad-hoc SQL, & Development.</li>
+                            <li>Created manually via UI or API.</li>
+                            <li>Can be shared by multiple users.</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <strong class="text-green-600 block mb-2">Job Compute</strong>
+                        <p class="text-xs text-slate-500 mb-2">Automated workloads.</p>
+                        <ul class="list-disc ml-4 text-xs text-slate-500 space-y-1">
+                            <li>Created automatically when a Workflow starts.</li>
+                            <li>Terminates immediately after the job finishes.</li>
+                            <li><strong>Cost Efficient:</strong> Cheaper than All-Purpose.</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <div class="flex items-center mb-2">
+                            <strong class="text-purple-600 block">Serverless</strong>
+                            <span class="step-badge ml-2 bg-purple-600">New</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-2">Fully Managed.</p>
+                        <ul class="list-disc ml-4 text-xs text-slate-500 space-y-1">
+                            <li>No configuration required.</li>
+                            <li>Instant startup time.</li>
+                            <li>Databricks manages the backend infrastructure.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold mb-4 text-indigo-600 dark:text-indigo-400">2. Configuration Deep Dive</h3>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 mb-4">
+                            <h4 class="font-bold mb-2">Cluster Policies</h4>
+                            <p class="text-xs text-slate-500 mb-2">Restrict how computes are configured to control costs.</p>
+                            <ul class="list-disc ml-4 text-xs space-y-1">
+                                <li><strong>Unrestricted:</strong> Full freedom (Admin only).</li>
+                                <li><strong>Personal Compute:</strong> Single-node, single-user.</li>
+                                <li><strong>Power User:</strong> Autoscaling enabled, multi-node.</li>
+                                <li><strong>Legacy Shared:</strong> No isolation (Not for Unity Catalog).</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                             <h4 class="font-bold mb-2">Runtime & Photon</h4>
+                             <ul class="list-disc ml-4 text-xs space-y-1">
+                                <li><strong>DBR (Databricks Runtime):</strong> Package of Spark, Scala, Python & Libraries.</li>
+                                <li><strong>LTS:</strong> Always use Long Term Support versions (e.g., 15.4 LTS) for stability.</li>
+                                <li><strong>Photon:</strong> C++ Vectorized Engine. Faster execution for SQL/ETL but costs more (extra DBUs).</li>
+                             </ul>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 mb-4">
+                            <h4 class="font-bold mb-2">Nodes & Autoscaling</h4>
+                            <ul class="list-disc ml-4 text-xs space-y-1">
+                                <li><strong>Single Node:</strong> Driver only. Good for small data or pure Python.</li>
+                                <li><strong>Multi-Node:</strong> Driver + N Workers. Standard for Spark.</li>
+                                <li><strong>Autoscaling:</strong> Define Min/Max workers. Cluster scales up only when needed to save costs.</li>
+                                <li><strong>Terminate After:</strong> Auto-shutdown after X minutes of inactivity.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                             <h4 class="font-bold mb-2">Advanced Options</h4>
+                             <ul class="list-disc ml-4 text-xs space-y-1">
+                                <li><strong>Tags:</strong> Key/Value pairs (e.g., Owner: TeamA) for cost attribution.</li>
+                                <li><strong>Spark Config:</strong> Custom Spark properties.</li>
+                                <li><strong>Environment Vars:</strong> Custom variables.</li>
+                                <li><strong>Init Scripts:</strong> Bash scripts run on startup.</li>
+                             </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold mb-4">Access Modes (Unity Catalog Critical)</h3>
+                <table class="w-full text-sm text-left text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 mb-8">
+                    <thead class="text-xs text-slate-700 uppercase bg-slate-100 dark:bg-slate-700 dark:text-slate-400">
+                        <tr>
+                            <th class="px-6 py-3">Mode</th>
+                            <th class="px-6 py-3">Description</th>
+                            <th class="px-6 py-3">Unity Catalog</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                            <td class="px-6 py-4 font-bold">Single User</td>
+                            <td class="px-6 py-4">Assigned to one specific user. Credentials pass through to storage (ADLS).</td>
+                            <td class="px-6 py-4 text-green-500 font-bold">Supported</td>
+                        </tr>
+                        <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                            <td class="px-6 py-4 font-bold">Shared</td>
+                            <td class="px-6 py-4">Multiple users. Isolation enabled. Best for team clusters.</td>
+                            <td class="px-6 py-4 text-green-500 font-bold">Supported</td>
+                        </tr>
+                        <tr class="bg-white dark:bg-slate-800">
+                            <td class="px-6 py-4 font-bold">No Isolation Shared</td>
+                            <td class="px-6 py-4">Legacy mode. Multiple users with no security isolation. Only for Hive Metastore.</td>
+                            <td class="px-6 py-4 text-red-500 font-bold">NOT Supported</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 class="text-xl font-bold mb-4">3. Monitoring & Security</h3>
+                <div class="code-block">
+<span class="comment">-- Permission Types</span>
+1. Can Manage (Edit/Delete cluster)
+2. Can Restart (Start/Stop only)
+3. Can Attach To (Run notebooks only - Safest for Developers)
+
+<span class="comment">-- Monitoring Tabs</span>
+1. Event Log: View Autoscaling events (Upscaling/Downscaling)
+2. Spark UI: Debug specific jobs, stages, and tasks (DAG visualization)
+3. Driver Log: Stdout/Stderr logs (Use for print statements debugging)
+4. Metrics: Hardware usage (CPU/Memory/Network) - Ganglia
+</div>
+
+                <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-700">
+                    <h3 class="text-2xl font-bold mb-6 text-purple-600 dark:text-purple-400">4. Advanced Compute Management</h3>
+                    
+                    <div class="mb-10">
+                        <h4 class="text-xl font-bold mb-4">Custom Cluster Policies (Governance)</h4>
+                        <p class="mb-4 text-sm">Policies allow admins to enforce rules on cluster creation to control costs, standardize environments, and simplify the user interface.</p>
+                        
+                        <div class="mb-4 p-4 bg-slate-100 dark:bg-slate-800 rounded border-l-4 border-indigo-500 text-sm">
+                            <strong>Best Practice:</strong> Don't create from scratch. Clone an existing policy (e.g., "Personal Compute") and override specific JSON fields.
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="code-block text-xs">
+<span class="comment">// 1. Enforce Auto-Termination (Fixed)</span>
+<span class="string">"autotermination_minutes"</span>: {
+  <span class="string">"type"</span>: <span class="string">"fixed"</span>,
+  <span class="string">"value"</span>: 10,
+  <span class="string">"defaultValue"</span>: 10
+},
+
+<span class="comment">// 2. Disable Scaling (Fixed Workers)</span>
+<span class="string">"num_workers"</span>: {
+  <span class="string">"type"</span>: <span class="string">"fixed"</span>,
+  <span class="string">"value"</span>: 1,
+  <span class="string">"hidden"</span>: false
+},
+<span class="string">"autoscale.min_workers"</span>: { <span class="string">"type"</span>: <span class="string">"forbidden"</span> },
+<span class="string">"autoscale.max_workers"</span>: { <span class="string">"type"</span>: <span class="string">"forbidden"</span> }
+</div>
+                            <div class="code-block text-xs">
+<span class="comment">// 3. Restrict Instance Types (Allowlist)</span>
+<span class="string">"node_type_id"</span>: {
+  <span class="string">"type"</span>: <span class="string">"allowlist"</span>,
+  <span class="string">"values"</span>: [
+    <span class="string">"Standard_DS3_v2"</span>,
+    <span class="string">"Standard_DS4_v2"</span>
+  ],
+  <span class="string">"defaultValue"</span>: <span class="string">"Standard_DS4_v2"</span>
+},
+
+<span class="comment">// 4. Lock Spark Version</span>
+<span class="string">"spark_version"</span>: {
+  <span class="string">"type"</span>: <span class="string">"fixed"</span>,
+  <span class="string">"value"</span>: <span class="string">"14.3.x-scala2.12"</span>
+}
+</div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2"><strong>Compliance:</strong> If you update a policy (e.g., change Spark version), non-compliant clusters will show a warning. Use the "Fix All" button to auto-update them.</p>
+                    </div>
+
+                    <div class="mb-10">
+                        <h4 class="text-xl font-bold mb-4">Instance Pools (Performance)</h4>
+                        <p class="mb-4 text-sm">Instance pools differ from policies. They represent a set of <strong>idle, pre-provisioned instances</strong> (VMs) ready to be used by clusters to reduce start-up time.</p>
+                        
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div class="feature-card">
+                                <strong class="text-indigo-600 block mb-2">Key Parameters</strong>
+                                <ul class="list-disc ml-4 text-xs text-slate-500 space-y-2">
+                                    <li><strong>Min Idle (Warm vs Cold):</strong>
+                                        <ul class="list-disc ml-4 mt-1">
+                                            <li>Value = 0 (Cold): No cost, but no speed benefit initially.</li>
+                                            <li>Value > 0 (Warm): Keeps VMs running. Fast start, but you pay for idle time.</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Max Capacity:</strong> Quota limit to prevent runaway costs.</li>
+                                    <li><strong>Idle Auto Termination:</strong> How long an extra node stays "Warm" after a job finishes before shutting down.</li>
+                                </ul>
+                            </div>
+                             <div class="feature-card">
+                                <strong class="text-indigo-600 block mb-2">Optimization</strong>
+                                <p class="text-xs text-slate-500 mb-2"><strong>Preloaded Runtime:</strong> You can select a specific Databricks Runtime version to be pre-loaded on the pool instances. This eliminates the image download time during startup.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4 class="text-xl font-bold mb-4">Summary Table: Policy vs. Pool</h4>
+                    <table class="w-full text-sm text-left text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                        <thead class="text-xs text-slate-700 uppercase bg-slate-100 dark:bg-slate-700 dark:text-slate-400">
+                            <tr>
+                                <th class="px-6 py-3">Feature</th>
+                                <th class="px-6 py-3">Custom Policy</th>
+                                <th class="px-6 py-3">Instance Pool</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                                <td class="px-6 py-4 font-bold">Primary Goal</td>
+                                <td class="px-6 py-4">Governance & Cost Control</td>
+                                <td class="px-6 py-4">Performance (Startup Time)</td>
+                            </tr>
+                            <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                                <td class="px-6 py-4 font-bold">Mechanism</td>
+                                <td class="px-6 py-4">JSON rules (Fixed, Forbidden, Allowlist)</td>
+                                <td class="px-6 py-4">Pre-provisioned VMs (Warm instances)</td>
+                            </tr>
+                            <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                                <td class="px-6 py-4 font-bold">User Impact</td>
+                                <td class="px-6 py-4">Restricts what users can select</td>
+                                <td class="px-6 py-4">Invisible to user (speeds up their jobs)</td>
+                            </tr>
+                            <tr class="bg-white dark:bg-slate-800">
+                                <td class="px-6 py-4 font-bold">Cost</td>
+                                <td class="px-6 py-4 text-green-600">Reduces cost by preventing misuse</td>
+                                <td class="px-6 py-4 text-amber-600">Increases cost (if Min Idle > 0) for speed</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </section>
+
+            <section id="copyinto" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Ingestion: COPY INTO</h2>
+                <p class="text-lg mb-6">A powerful SQL command to load data from file locations into Delta Lake tables. It is ideal for batch loading thousands of files.</p>
+
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4">Core Benefits</h3>
+                    <div class="card-grid">
+                        <div class="feature-card">
+                            <strong class="text-green-500 block mb-2">1. Idempotent (Exactly Once)</strong>
+                            <p class="text-sm opacity-80 mb-2">Running the command multiple times with the same files will <strong>not</strong> duplicate data.</p>
+                            <p class="text-xs text-slate-500">It tracks which files have already been loaded.</p>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="text-blue-500 block mb-2">2. Multiple Formats</strong>
+                            <p class="text-sm opacity-80 mb-2">Supports CSV, JSON, Avro, ORC, Text, and Binary formats.</p>
+                            <p class="text-xs text-slate-500">Filters via glob patterns (e.g., `*.csv`).</p>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="text-purple-500 block mb-2">3. Schema Evolution</strong>
+                            <p class="text-sm opacity-80 mb-2">Can infer schema from files and merge it into the target.</p>
+                            <p class="text-xs text-slate-500">Great for "Placeholder Tables" (tables created without columns).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">Step-by-Step Implementation</h3>
+                
+                <h4 class="text-lg font-bold mb-2">1. Environment Setup (Volume & Files)</h4>
+                <div class="code-block">
+<span class="comment">-- Create a managed volume for landing data</span>
+<span class="keyword">CREATE VOLUME</span> devbron.landing;
+
+<span class="comment">-- Create input directory (Python)</span>
+<span class="keyword">%python</span>
+dbutils.fs.mkdirs(<span class="string">"/Volumes/devbron/landing/input"</span>)
+
+<span class="comment">-- Copy sample data into the volume</span>
+<span class="keyword">%python</span>
+dbutils.fs.cp(<span class="string">"dbfs:/databricks-datasets/.../invoice_01.csv"</span>, 
+              <span class="string">"/Volumes/devbron/landing/input/invoice_01.csv"</span>)
+</div>
+
+                <h4 class="text-lg font-bold mb-2">2. Basic COPY INTO (Schema Inference)</h4>
+                <div class="code-block">
+<span class="comment">-- Create a Placeholder Table (No columns defined initially)</span>
+<span class="keyword">CREATE TABLE</span> devbron.invoice_cp;
+
+<span class="comment">-- Load Data</span>
+<span class="keyword">COPY INTO</span> devbron.invoice_cp
+<span class="keyword">FROM</span> <span class="string">"/Volumes/devbron/landing/input"</span>
+<span class="keyword">FILEFORMAT</span> = CSV
+<span class="keyword">PATTERN</span> = <span class="string">"*.csv"</span>
+<span class="keyword">FORMAT OPTIONS</span> (<span class="string">'mergeSchema'</span> = <span class="string">'true'</span>, <span class="string">'header'</span> = <span class="string">'true'</span>)
+<span class="keyword">COPY OPTIONS</span> (<span class="string">'mergeSchema'</span> = <span class="string">'true'</span>);
+
+<span class="comment">-- Verify: SELECT * shows columns were auto-created.</span>
+</div>
+
+                <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded-lg border-l-4 border-amber-500 mb-8">
+                    <h3 class="text-xl font-bold mb-2">How Idempotency Works (Metadata)</h3>
+                    <p class="text-sm mb-2">If you run the <code>COPY INTO</code> command above a second time, the result will show <strong>0 inserted rows</strong>.</p>
+                    <p class="text-sm">
+                        <strong>The Mechanism:</strong> <code>COPY INTO</code> maintains metadata in the target table's Delta Log (`_delta_log`). Specifically, it creates a <code>copy_into_log</code> file that tracks every filename ingested. This ensures "Exactly Once" processing.
+                    </p>
+                </div>
+
+                <h4 class="text-lg font-bold mb-2">3. Advanced: Transformations & Incremental Loading</h4>
+                <p class="mb-4">You can transform data (Cast types, add columns) using a <code>SELECT</code> statement inside the command.</p>
+
+                <div class="code-block">
+<span class="comment">-- 1. Create target table with specific schema</span>
+<span class="keyword">CREATE TABLE</span> devbron.invoice_alt (
+    InvoiceNo STRING,
+    StockCode STRING,
+    Quantity DOUBLE,
+    InsertDate TIMESTAMP
+);
+
+<span class="comment">-- 2. COPY INTO with Transformation (Casting & Adding Timestamp)</span>
+<span class="keyword">COPY INTO</span> devbron.invoice_alt
+<span class="keyword">FROM</span> (
+    <span class="keyword">SELECT</span> 
+        InvoiceNo, 
+        StockCode, 
+        <span class="keyword">CAST</span>(Quantity <span class="keyword">AS DOUBLE</span>) <span class="keyword">AS</span> Quantity,
+        <span class="func">CURRENT_TIMESTAMP</span>() <span class="keyword">AS</span> InsertDate
+    <span class="keyword">FROM</span> <span class="string">"/Volumes/devbron/landing/input"</span>
+)
+<span class="keyword">FILEFORMAT</span> = CSV
+<span class="keyword">PATTERN</span> = <span class="string">"*.csv"</span>
+<span class="keyword">FORMAT OPTIONS</span> (<span class="string">'mergeSchema'</span> = <span class="string">'true'</span>, <span class="string">'header'</span> = <span class="string">'true'</span>);
+
+<span class="comment">-- 3. Incremental Behavior</span>
+<span class="comment">-- If you add 'invoice_03.csv' to the folder and rerun this command,</span>
+<span class="comment">-- ONLY records from invoice_03.csv will be processed.</span>
+</div>
+
+                <div class="p-4 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-200 text-sm rounded border border-blue-200 dark:border-blue-800">
+                    <strong>Recommendation:</strong> COPY INTO is excellent for standard loads (up to thousands of files). For massive scale (millions of files) or complex nested directories, Databricks recommends <strong>Auto Loader</strong>.
+                </div>
+            </section>
+
+            <section id="autoloader" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Ingestion: Auto Loader</h2>
+                <p class="text-lg mb-6">Auto Loader incrementally and efficiently processes new data files as they arrive in cloud storage. It uses the <code>cloudFiles</code> source format.</p>
+
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4">Core Concepts</h3>
+                    <div class="card-grid">
+                        <div class="feature-card">
+                            <strong class="text-indigo-500 block mb-2">1. Scalability</strong>
+                            <p class="text-sm opacity-80 mb-2">Designed to handle millions of file injections per hour.</p>
+                            <p class="text-xs text-slate-500">More efficient than standard Spark <code>readStream</code> for large directories.</p>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="text-green-500 block mb-2">2. Exactly-Once</strong>
+                            <p class="text-sm opacity-80 mb-2">Uses checkpoints (RocksDB) to track files.</p>
+                            <p class="text-xs text-slate-500">Ensures no data duplication even if the stream restarts.</p>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="text-blue-500 block mb-2">3. Schema Evolution</strong>
+                            <p class="text-sm opacity-80 mb-2">Robust handling of changing schemas (adding columns) without breaking pipelines.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-8 p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                    <h4 class="font-bold mb-2">Environment Setup (Simulation)</h4>
+                    <p class="text-xs text-slate-500 mb-2">Code to simulate nested folder structures (Year/Month/Day) and incoming files.</p>
+                    <div class="code-block text-xs">
+<span class="keyword">import</span> os
+
+<span class="comment"># 1. Create Nested Folders</span>
+volume_path = <span class="string">"/Volumes/main/default/landing/autoloader_input"</span>
+<span class="keyword">for</span> year <span class="keyword">in</span> <span class="func">range</span>(2023, 2024):
+    <span class="keyword">for</span> month <span class="keyword">in</span> <span class="func">range</span>(1, 13):
+        <span class="keyword">for</span> day <span class="keyword">in</span> <span class="func">range</span>(1, 32):
+            os.makedirs(os.path.join(volume_path, f<span class="string">"{year}/{month:02d}/{day:02d}"</span>), exist_ok=True)
+
+<span class="comment"># 2. Copy Sample Files</span>
+dbutils.fs.cp(<span class="string">"dbfs:/databricks-datasets/.../event-data.json"</span>, f<span class="string">"{volume_path}/2023/01/01/data.csv"</span>)
+</div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                        <h4 class="font-bold mb-2">Mode 1: Directory Listing (Default)</h4>
+                        <ul class="list-disc ml-4 text-xs text-slate-500 space-y-2">
+                            <li>Uses standard API calls to list directory contents.</li>
+                            <li>Simple setup (no extra permissions needed).</li>
+                            <li>Good for small to medium file volumes.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                        <h4 class="font-bold mb-2">Mode 2: File Notification</h4>
+                        <ul class="list-disc ml-4 text-xs text-slate-500 space-y-2">
+                            <li>Uses Cloud Events (SQS/SNS/Event Grid) to detect new files.</li>
+                            <li><strong>Scalable:</strong> Best for massive directories where listing is slow.</li>
+                            <li><strong>Requirement:</strong> Needs elevated cloud permissions.</li>
+                            <li>Enable: <code>.option("cloudFiles.useNotifications", "true")</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-4">Code Implementation (Python)</h3>
+                <div class="code-block">
+<span class="keyword">from</span> pyspark.sql.functions <span class="keyword">import</span> col
+
+<span class="comment"># 1. Define Paths</span>
+volume_path = <span class="string">"/Volumes/main/default/landing/input"</span>
+checkpoint_path = <span class="string">"/Volumes/main/default/checkpoints/al_job"</span>
+schema_path = <span class="string">"/Volumes/main/default/checkpoints/al_schema"</span>
+
+<span class="comment"># 2. Read Stream (Auto Loader)</span>
+df = (spark.readStream
+  .format(<span class="string">"cloudFiles"</span>)                                 <span class="comment"># Required for Auto Loader</span>
+  .option(<span class="string">"cloudFiles.format"</span>, <span class="string">"csv"</span>)                   <span class="comment"># The file format (csv, json, parquet)</span>
+  .option(<span class="string">"pathGlobFilter"</span>, <span class="string">"*.csv"</span>)                    <span class="comment"># Filter extension</span>
+  .option(<span class="string">"cloudFiles.schemaLocation"</span>, schema_path)     <span class="comment"># Store schema here</span>
+  .option(<span class="string">"cloudFiles.schemaHints"</span>, <span class="string">"id INT, price DOUBLE"</span>) <span class="comment"># Enforce specific types</span>
+  .load(volume_path)
+)
+
+<span class="comment"># 3. Add Metadata (Filename)</span>
+df_processed = df.withColumn(<span class="string">"source_file"</span>, col(<span class="string">"_metadata.file_name"</span>))
+
+<span class="comment"># 4. Write Stream to Delta Table</span>
+(df_processed.writeStream
+  .option(<span class="string">"checkpointLocation"</span>, checkpoint_path)
+  .option(<span class="string">"mergeSchema"</span>, <span class="string">"true"</span>)                        <span class="comment"># Allow schema evolution in Delta</span>
+  .trigger(availableNow=True)                           <span class="comment"># Batch mode (Run once then stop)</span>
+  .toTable(<span class="string">"target_table"</span>)
+)
+</div>
+
+                <div class="mt-8 mb-8 border-t border-slate-200 dark:border-slate-700 pt-8">
+                    <h3 class="text-2xl font-bold mb-4 text-purple-600 dark:text-purple-400">Schema Evolution Modes</h3>
+                    <p class="mb-6 text-sm">Controlled by <code>.option("cloudFiles.schemaEvolutionMode", "mode_name")</code>. Auto Loader provides 4 ways to handle unexpected new columns.</p>
+
+                    <table class="w-full text-sm text-left text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 mb-6">
+                        <thead class="text-xs text-slate-700 uppercase bg-slate-100 dark:bg-slate-700 dark:text-slate-400">
+                            <tr>
+                                <th class="px-6 py-3">Mode</th>
+                                <th class="px-6 py-3">Behavior</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                                <td class="px-6 py-4 font-bold">addNewColumns (Default)</td>
+                                <td class="px-6 py-4">Stream fails initially → Updates Schema → Retry succeeds. New columns are added to the table.</td>
+                            </tr>
+                            <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                                <td class="px-6 py-4 font-bold">rescue</td>
+                                <td class="px-6 py-4">Stream <span class="text-green-600 font-bold">never fails</span>. New columns are added to a special JSON column <code>_rescued_data</code>. Schema remains unchanged.</td>
+                            </tr>
+                            <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                                <td class="px-6 py-4 font-bold">none</td>
+                                <td class="px-6 py-4">Ignores new columns completely. Data for new columns is lost (unless you manually add them to hints).</td>
+                            </tr>
+                            <tr class="bg-white dark:bg-slate-800">
+                                <td class="px-6 py-4 font-bold">failOnNewColumns</td>
+                                <td class="px-6 py-4 text-red-500">Stream fails and requires manual intervention to restart. Strict schema enforcement.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded border border-indigo-200 dark:border-indigo-800 text-sm mb-6">
+                        <strong class="block mb-2 text-indigo-700 dark:text-indigo-300">💡 The Rescue Column</strong>
+                        <p>In <code>rescue</code> mode, you can query lost data easily:</p>
+                        <code class="block mt-2 bg-white dark:bg-black p-2 rounded border border-indigo-100 dark:border-indigo-900">SELECT * FROM table WHERE _rescued_data IS NOT NULL;</code>
+                    </div>
+
+                    <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded border border-yellow-200 dark:border-yellow-800 text-sm">
+                        <strong class="block mb-2 text-yellow-800 dark:text-yellow-200">Important Considerations</strong>
+                        <ul class="list-disc ml-4 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                             <li><strong>Backfill:</strong> Auto Loader can be used to process historical data already present in the directory.</li>
+                             <li><strong>Delta Live Tables (DLT):</strong> Auto Loader is the primary mechanism for ingestion in DLT pipelines.</li>
+                             <li><strong>Docs:</strong> Always check official documentation for format-specific options (JSON, CSV, etc.).</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="medallion" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Medallion Architecture</h2>
+                <p class="text-lg mb-6">A multi-hop architecture for data processing in a Data Lakehouse. Data flows from left to right, becoming more validated and enriched at each step.</p>
+                
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="feature-card border-t-4 border-t-orange-600">
+                        <h3 class="text-xl font-bold text-orange-700 dark:text-orange-500 mb-2">🥉 Bronze Layer</h3>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Raw Ingestion</p>
+                        <ul class="list-disc ml-4 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                            <li><strong>Source:</strong> Raw data from streaming, batch, CSV, JSON, etc.</li>
+                            <li><strong>State:</strong> Stored "As Is". Maintains history.</li>
+                            <li><strong>Goal:</strong> Optimize raw reads (Delta) & Audit trails.</li>
+                        </ul>
+                    </div>
+    
+                    <div class="feature-card border-t-4 border-t-slate-400">
+                        <h3 class="text-xl font-bold text-slate-600 dark:text-slate-300 mb-2">🥈 Silver Layer</h3>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Refined & Enriched</p>
+                        <ul class="list-disc ml-4 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                            <li><strong>Source:</strong> Reads from Bronze.</li>
+                            <li><strong>Actions:</strong> Filter, Deduplicate, Clean, Join.</li>
+                            <li><strong>Goal:</strong> Create enriched tables and "Single Source of Truth".</li>
+                        </ul>
+                    </div>
+    
+                    <div class="feature-card border-t-4 border-t-yellow-500">
+                        <h3 class="text-xl font-bold text-yellow-600 dark:text-yellow-400 mb-2">🥇 Gold Layer</h3>
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Business Aggregates</p>
+                        <ul class="list-disc ml-4 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                            <li><strong>Source:</strong> Aggregated from Silver.</li>
+                            <li><strong>Use Cases:</strong> BI Reports, AI/ML, Data Sharing.</li>
+                            <li><strong>Goal:</strong> Highly refined, business-ready data.</li>
+                        </ul>
+                    </div>
+                </div>
+    
+                <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                    <h4 class="font-bold mb-2">Core Principles</h4>
+                    <ul class="list-disc ml-6 text-sm text-slate-500 space-y-1">
+                        <li><strong>Progressive Quality:</strong> Data quality improves from Bronze → Silver → Gold.</li>
+                        <li><strong>Governance:</strong> Security, lineage, and quality controls are applied across <em>all</em> layers.</li>
+                        <li><strong>Delta Lake:</strong> All layers use Delta tables for performance and ACID guarantees.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="dlt" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Delta Live Tables (DLT)</h2>
+                <p class="mb-6 text-lg">A declarative framework built by Databricks to simplify ETL processing. You focus on <strong>"What"</strong> the data should look like, and DLT handles the <strong>"How"</strong> (orchestration, infrastructure, and error handling).</p>
+
+                <div class="mb-8">
+                    <div class="card-grid">
+                        <div class="feature-card">
+                            <strong class="text-indigo-600 block mb-2">Declarative</strong>
+                            <p class="text-xs text-slate-500">Define transformations via SQL or Python. No need to write complex orchestration logic.</p>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="text-indigo-600 block mb-2">Automated</strong>
+                            <p class="text-xs text-slate-500">Handles cluster management, autoscaling, error handling, and dependency resolution automatically.</p>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="text-red-500 block mb-2">Requirement</strong>
+                            <p class="text-xs text-slate-500">Requires the <strong>Premium</strong> plan or above. DLT jobs run on a special Job Compute.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 mb-8">
+                    <h3 class="text-xl font-bold mb-4">Setup: Deep Clone for Testing</h3>
+                    <p class="text-sm mb-4">Before creating a pipeline, it is common to clone sample data into a raw layer to test ingestion.</p>
+                    <div class="code-block">
+<span class="comment">-- 1. Create a Schema for ETL</span>
+<span class="keyword">CREATE SCHEMA</span> dev.etl;
+
+<span class="comment">-- 2. Deep Clone sample data (Copies Metadata AND Data)</span>
+<span class="keyword">CREATE TABLE</span> dev.bronze.orders_raw <span class="keyword">DEEP CLONE</span> samples.tpch.orders;
+<span class="keyword">CREATE TABLE</span> dev.bronze.customer_raw <span class="keyword">DEEP CLONE</span> samples.tpch.customer;
+</div>
+                </div>
+
+                <h3 class="text-xl font-bold mb-4 mt-8">The 3 Dataset Types</h3>
+                <p class="mb-6 text-sm">DLT pipelines utilize three distinct types of datasets depending on the use case.</p>
+                <table class="w-full text-sm text-left text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 mb-8">
+                    <thead class="text-xs text-slate-700 uppercase bg-slate-100 dark:bg-slate-700 dark:text-slate-400">
+                        <tr>
+                            <th class="px-6 py-3">Type</th>
+                            <th class="px-6 py-3">Source Type</th>
+                            <th class="px-6 py-3">Behavior</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                            <td class="px-6 py-4 font-bold text-indigo-600">Streaming Table</td>
+                            <td class="px-6 py-4">Streaming Source (Append-only)</td>
+                            <td class="px-6 py-4">Processes data incrementally. Data is appended. Permanent storage.</td>
+                        </tr>
+                        <tr class="bg-white border-b dark:bg-slate-800 dark:border-slate-700">
+                            <td class="px-6 py-4 font-bold text-green-600">Materialized View</td>
+                            <td class="px-6 py-4">Batch Source</td>
+                            <td class="px-6 py-4">Recomputes results based on input. Used for aggregations and joins. Permanent storage.</td>
+                        </tr>
+                        <tr class="bg-white dark:bg-slate-800">
+                            <td class="px-6 py-4 font-bold text-slate-500">View</td>
+                            <td class="px-6 py-4">Intermediate Logic</td>
+                            <td class="px-6 py-4"><strong>Temporary.</strong> Not stored in the target schema. Used to break down complex logic.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 class="text-xl font-bold mb-4">Developing a Pipeline (Python)</h3>
+                <p class="text-sm mb-4">Pipelines use the <code>dlt</code> library. The <code>LIVE</code> keyword is used to reference other tables created within the <em>same</em> pipeline run.</p>
+
+                <div class="code-block">
+<span class="keyword">import</span> dlt
+<span class="keyword">from</span> pyspark.sql.functions <span class="keyword">import</span> current_timestamp, col, count
+
+<span class="comment"># 1. STREAMING TABLE (Bronze Layer)</span>
+<span class="comment"># Use @dlt.table and .readStream for incremental processing</span>
+<span class="keyword">@dlt.table</span>(
+    table_properties={<span class="string">"quality"</span>: <span class="string">"bronze"</span>},
+    comment=<span class="string">"Raw orders data"</span>
+)
+<span class="keyword">def</span> orders_bronze():
+    <span class="keyword">return</span> spark.readStream.table(<span class="string">"dev.bronze.orders_raw"</span>)
+
+
+<span class="comment"># 2. VIEW (Intermediate Logic - Not Stored)</span>
+<span class="comment"># Use @dlt.view. Note: We use "LIVE.table_name" to read previous DLT steps.</span>
+<span class="keyword">@dlt.view</span>(
+    comment=<span class="string">"Join orders and customers"</span>
+)
+<span class="keyword">def</span> join_view():
+    df_c = dlt.read(<span class="string">"LIVE.customer_bronze"</span>)  <span class="comment"># Materialized View defined elsewhere</span>
+    df_o = dlt.read(<span class="string">"LIVE.orders_bronze"</span>)    <span class="comment"># Streaming Table defined above</span>
+    
+    <span class="keyword">return</span> df_o.join(df_c, df_c.c_custkey == df_o.o_custkey, how=<span class="string">"leftouter"</span>)
+
+
+<span class="comment"># 3. MATERIALIZED VIEW (Gold/Aggregates)</span>
+<span class="comment"># Use @dlt.table and standard DataFrame operations (Batch)</span>
+<span class="keyword">@dlt.table</span>(
+    name=<span class="string">"orders_aggregated_gold"</span>,  <span class="comment"># Explicit name override</span>
+    table_properties={<span class="string">"quality"</span>: <span class="string">"gold"</span>}
+)
+<span class="keyword">def</span> orders_gold():
+    df = dlt.read(<span class="string">"LIVE.join_view"</span>)
+    
+    <span class="keyword">return</span> (df.groupBy(col(<span class="string">"o_mktsegment"</span>))
+              .agg(count(col(<span class="string">"o_orderkey"</span>)).alias(<span class="string">"sum_of_orders"</span>))
+              .withColumn(<span class="string">"insert_date"</span>, current_timestamp()))
+</div>
+
+                <div class="mt-8 pt-8 border-t border-slate-200 dark:border-slate-700">
+                    <h3 class="text-2xl font-bold mb-6 text-indigo-600 dark:text-indigo-400">Deep Dive: Internals & Lineage</h3>
+
+                    <h4 class="text-lg font-bold mb-4">1. Pipeline Management & Internals</h4>
+                    <p class="text-sm mb-4">DLT is a <strong>declarative framework</strong>. You define the desired state, and DLT manages the infrastructure automatically.</p>
+                    <ul class="list-disc ml-6 text-sm text-slate-500 space-y-2 mb-6">
+                        <li><strong>Pipeline ID:</strong> Uniquely identifies the pipeline. If you delete the pipeline, all associated datasets are deleted. This ID is found in the properties of each dataset.</li>
+                        <li><strong>Internal Catalog:</strong> When a pipeline runs, a new catalog named <code>Databricks_internal</code> is created. It contains hidden schemas (e.g., <code>dlt_materialization_schema</code>) and tables where the actual data resides.</li>
+                        <li><strong>Updates:</strong> Triggering a pipeline creates an "Update". Logs, metrics, and compute details are found under "Update Details".</li>
+                    </ul>
+
+                    <h4 class="text-lg font-bold mb-4">2. Incremental Load Logic</h4>
+                    <p class="text-sm mb-4">Streaming Tables are designed to efficiently process incremental data by reading only new or changed records.</p>
+                    <div class="code-block">
+<span class="comment">-- Example: Inserting 10k records to test incremental load</span>
+<span class="keyword">INSERT INTO</span> orders_raw
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> samples.nyctaxi.trips
+<span class="keyword">LIMIT</span> 10000;
+</div>
+
+                    <h4 class="text-lg font-bold mb-4 mt-8">3. Debugging & Schema Evolution</h4>
+                    <p class="text-sm mb-4">In <strong>Development Mode</strong>, you can connect a notebook directly to the pipeline to validate code. DLT simplifies schema changes (no manual <code>ALTER TABLE</code> needed).</p>
+                    
+                    <div class="code-block">
+<span class="keyword">import</span> dlt
+<span class="keyword">from</span> pyspark.sql.functions <span class="keyword">import</span> col, sum, count
+
+<span class="comment"># Materialized View with Aggregation and New Columns</span>
+<span class="keyword">@dlt.table</span>(
+    name=<span class="string">"aggregated_gold"</span>,
+    comment=<span class="string">"This table aggregates customer and order data."</span>
+)
+<span class="keyword">def</span> aggregated_gold():
+    <span class="keyword">return</span> (
+        dlt.read(<span class="string">"order_silver"</span>)
+        .groupBy(<span class="string">"market_segment"</span>)
+        .agg(
+            <span class="comment"># Renaming a column</span>
+            count(col(<span class="string">"order_key"</span>)).alias(<span class="string">"count_orders"</span>),
+            <span class="comment"># Adding a new aggregated column</span>
+            sum(col(<span class="string">"total_price"</span>)).alias(<span class="string">"sum_of_total_price"</span>)
+        )
+    )
+</div>
+
+                    <h4 class="text-lg font-bold mb-4 mt-8">4. Renaming Tables</h4>
+                    <p class="text-sm mb-4">You can rename DLT tables by changing the <code>name</code> parameter. DLT handles the underlying drop and create operations automatically.</p>
+                    <div class="code-block">
+<span class="keyword">import</span> dlt
+
+<span class="comment"># Renaming Example: Changed from "joint_silver" to "order_silver"</span>
+<span class="keyword">@dlt.table</span>(
+    name=<span class="string">"order_silver"</span>, 
+    comment=<span class="string">"This table joins customer and order data."</span>
+)
+<span class="keyword">def</span> order_silver_table():
+    <span class="comment"># Placeholder for actual join logic</span>
+    <span class="keyword">pass</span> 
+</div>
+
+                    <h4 class="text-lg font-bold mb-4 mt-8">5. Streaming Internals (Checkpointing)</h4>
+                    <ul class="list-disc ml-6 text-sm text-slate-500 space-y-2 mb-6">
+                        <li><strong>Checkpointing:</strong> Maintains incremental behavior. DLT creates a <code>dlt_metadata</code> folder in the storage location containing the checkpoint directory.</li>
+                        <li><strong>Tracking:</strong> This allows the table to track changes and append only new records.</li>
+                        <li><strong>Table ID:</strong> Each streaming table has a unique Table ID pointing to its exact storage location.</li>
+                    </ul>
+
+                    <h4 class="text-lg font-bold mb-4">6. Unity Catalog Lineage</h4>
+                    <p class="text-sm mb-4">Lineage helps track metadata, dependencies, and debugging.</p>
+                    <ul class="list-disc ml-6 text-sm text-slate-500 space-y-2">
+                        <li><strong>Graph Visualization:</strong> View flow from <code>customer_raw</code> → ... → <code>orders_aggregated_gold</code>.</li>
+                        <li><strong>Column-level Lineage:</strong> Trace columns (e.g., <code>count_orders</code> derived from <code>order_key</code>).</li>
+                        <li><strong>Notebook Usage:</strong> See which notebooks are using a particular dataset.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="dlt-advanced" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">DLT Advanced Patterns</h2>
+                
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold mb-4">Introduction</h3>
+                    <p class="mb-4">This section focuses on integrating Autoloader into a Delta Live Tables (DLT) pipeline to ingest files, and generating dynamic materialized views using parameters within the DLT pipeline.</p>
+                </div>
+
+                <div class="mb-12">
+                    <div class="flex items-center mb-4">
+                        <span class="step-badge bg-blue-600">Pattern</span>
+                        <h3 class="text-2xl font-bold text-blue-700 dark:text-blue-400">1. Autoloader in DLT</h3>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-6 mb-6">
+                        <div class="feature-card">
+                            <strong class="block mb-2 text-indigo-600">Concept: Managed Volume</strong>
+                            <p class="text-xs text-slate-500">A Unity Catalog object that provides a logical storage location for files. Here, a volume named <code>Landing</code> is created to store incoming files.</p>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="block mb-2 text-indigo-600">Concept: Schema Location</strong>
+                            <p class="text-xs text-slate-500">Autoloader requires a location to store and manage inferred schema. This ensures consistent schema evolution.</p>
+                        </div>
+                        <div class="feature-card">
+                            <strong class="block mb-2 text-indigo-600">Concept: Streaming Table</strong>
+                            <p class="text-xs text-slate-500">Tables created via Autoloader are streaming tables. DLT automatically manages checkpoint locations.</p>
+                        </div>
+                    </div>
+
+                    <h4 class="font-bold mb-2 text-sm">Step 1: Setup (Notebook)</h4>
+                    <div class="code-block">
+<span class="comment">-- Creating a managed volume</span>
+<span class="keyword">CREATE VOLUME IF NOT EXISTS</span> dev.etl.landing <span class="keyword">COMMENT</span> <span class="string">'This is a managed volume for landing raw files.'</span>;
+
+<span class="comment">-- Creating folders within the managed volume</span>
+<span class="keyword">%python</span>
+dbutils.fs.mkdirs(<span class="string">'/Volumes/dev/etl/landing/files'</span>) <span class="comment"># Folder to land raw files</span>
+dbutils.fs.mkdirs(<span class="string">'/Volumes/dev/etl/landing/autoloader_schemas'</span>) <span class="comment"># Folder for autoloader schema hints</span>
+</div>
+
+                    <h4 class="font-bold mb-2 text-sm mt-6">Step 2: DLT Pipeline Code</h4>
+                    <div class="code-block">
+<span class="keyword">@dlt.streaming_table</span>(
+    comment=<span class="string">"Bronze table for orders data ingested via Autoloader."</span>
+)
+<span class="keyword">@dlt.expect_or_drop</span>(<span class="string">"order_id_not_null"</span>, <span class="string">"order_id IS NOT NULL"</span>)
+<span class="keyword">def</span> orders_autoloader_bronze():
+    <span class="keyword">return</span> (
+        spark.readStream.format(<span class="string">"cloudFiles"</span>)
+        <span class="comment"># Schema hints for incoming CSV files</span>
+        .option(<span class="string">"cloudFiles.schemaHints"</span>, <span class="string">"order_id INT, order_timestamp TIMESTAMP, customer_id INT, quantity INT, total_amount DOUBLE, status STRING, payment_method STRING, product_id INT"</span>) 
+        <span class="comment"># Location for Autoloader to store schema information</span>
+        .option(<span class="string">"cloudFiles.schemaLocation"</span>, <span class="string">"/Volumes/dev/etl/landing/autoloader_schemas/orders_autoloader_bronze"</span>) 
+        .option(<span class="string">"cloudFiles.format"</span>, <span class="string">"csv"</span>) <span class="comment"># Specifying the file format as CSV</span>
+        .option(<span class="string">"pathGlobFilter"</span>, <span class="string">"*.csv"</span>) <span class="comment"># Only process CSV files</span>
+        .option(<span class="string">"cloudFiles.schemaEvolutionMode"</span>, <span class="string">"none"</span>) <span class="comment"># Discard schema changes for stability</span>
+        .load(<span class="string">"/Volumes/dev/etl/landing/files"</span>) <span class="comment"># Path to the folder where files will be landed</span>
+    )
+</div>
+                </div>
+            
+                <div class="mb-12 border-t border-slate-200 dark:border-slate-700 pt-8">
+                     <h3 class="text-2xl font-bold mb-4 text-purple-600 dark:text-purple-400">2. Stream Union (Append Flow)</h3>
+                     
+                     <div class="grid md:grid-cols-2 gap-6 mb-6">
+                        <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                            <strong class="block mb-2 text-indigo-600">Concept: Union of Streaming Tables</strong>
+                            <p class="text-xs text-slate-500">Simply using a standard UNION operation between two streaming tables can lead to reprocessing all data every time.</p>
+                        </div>
+                        <div class="p-4 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                            <strong class="block mb-2 text-indigo-600">Concept: dlt.append_flow</strong>
+                            <p class="text-xs text-slate-500">Used to incrementally append data from multiple streaming sources into a single target. Avoids reprocessing history. Useful when uniting different sources (Delta Table + Autoloader).</p>
+                        </div>
+                    </div>
+            
+                     <div class="code-block">
+<span class="comment"># 1. Create a blank streaming table (Target)</span>
+<span class="keyword">@dlt.streaming_table</span>(
+    comment=<span class="string">"Union of orders data from Delta table and Autoloader."</span>
+)
+<span class="keyword">def</span> orders_union_bronze():
+    <span class="keyword">pass</span> <span class="comment"># An empty streaming table to append data into</span>
+
+<span class="comment"># 2. Append Source A (Existing Live Table)</span>
+<span class="keyword">@dlt.append_flow</span>(target=<span class="string">"orders_union_bronze"</span>) <span class="comment"># Appends data to the 'orders_union_bronze' table</span>
+<span class="keyword">def</span> orders_delta_append():
+    <span class="comment"># Reads data from the 'orders_bronze' live table within the same DLT pipeline</span>
+    df = spark.readStream.table(<span class="string">"live.orders_bronze"</span>)
+    <span class="keyword">return</span> df
+
+<span class="comment"># 3. Append Source B (Autoloader Live Table)</span>
+<span class="keyword">@dlt.append_flow</span>(target=<span class="string">"orders_union_bronze"</span>) <span class="comment"># Appends data to the 'orders_union_bronze' table</span>
+<span class="keyword">def</span> orders_autoloader_union():
+    <span class="comment"># Reads data from the 'orders_autoloader_bronze' live table within the same DLT pipeline</span>
+    df = spark.readStream.table(<span class="string">"live.orders_autoloader_bronze"</span>)
+    <span class="keyword">return</span> df
+</div>
+
+                    <h4 class="font-bold mb-2 text-sm mt-6">Usage in Silver Layer</h4>
+                    <div class="code-block">
+<span class="keyword">@dlt.table</span>(
+    comment=<span class="string">"Silver table for joined orders and customer data."</span>
+)
+<span class="keyword">def</span> orders_silver():
+    <span class="keyword">return</span> (
+        dlt.read_stream(<span class="string">"orders_union_bronze"</span>) <span class="comment"># Reads from the incrementally updated union table</span>
+        .join(dlt.read(<span class="string">"customer_bronze"</span>), [<span class="string">"customer_id"</span>], <span class="string">"left"</span>) <span class="comment"># Joins with customer data</span>
+    )
+</div>
+                </div>
+            
+                <div class="mb-12 border-t border-slate-200 dark:border-slate-700 pt-8">
+                     <div class="flex items-center mb-4">
+                        <span class="step-badge bg-green-600">Metaprogramming</span>
+                        <h3 class="text-2xl font-bold text-green-700 dark:text-green-400">3. Dynamic Table Generation</h3>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <strong class="block mb-2">Concept: Pipeline Configurations</strong>
+                        <p class="text-sm mb-4">Parameters can be passed into a DLT pipeline as configurations. These are accessible as Spark configurations, allowing for dynamic behavior.</p>
+                        <ul class="list-disc ml-6 text-sm text-slate-500">
+                            <li><strong>Step 1:</strong> Go to DLT Pipeline Settings.</li>
+                            <li><strong>Step 2:</strong> Under "Configurations", add Key: <code>custom.order_status</code>, Value: <code>O,F</code>.</li>
+                        </ul>
+                    </div>
+            
+                     <div class="code-block">
+<span class="comment"># Read the custom.order_status configuration parameter</span>
+order_status_param = spark.conf.get(<span class="string">"custom.order_status"</span>, <span class="string">"NA"</span>) <span class="comment"># Reads the parameter, defaults to "NA" if not set</span>
+
+<span class="comment"># Iterate through each status to dynamically create gold tables</span>
+<span class="keyword">for</span> status <span class="keyword">in</span> order_status_param.split(<span class="string">","</span>): <span class="comment"># Splits the comma-separated string into individual statuses</span>
+    <span class="keyword">@dlt.table</span>(
+        name=f<span class="string">"orders_ag_{status}_gold"</span>, <span class="comment"># Dynamically names the table based on the status (e.g., orders_ag_O_gold)</span>
+        comment=f<span class="string">"Aggregated gold table for orders with status: {status}"</span>
+    )
+    <span class="keyword">def</span> create_dynamic_gold_table(status_val=status):
+        <span class="keyword">return</span> (
+            dlt.read(<span class="string">"orders_silver"</span>) <span class="comment"># Reads from the silver table</span>
+            .filter(f<span class="string">"o_order_status = '{status_val}'"</span>) <span class="comment"># Filters data based on the current order status</span>
+            .groupBy(<span class="string">"order_status"</span>)
+            .agg(
+                F.count(<span class="string">"order_id"</span>).alias(<span class="string">"total_orders"</span>),
+                F.sum(<span class="string">"total_amount"</span>).alias(<span class="string">"total_sales"</span>)
+            )
+        )
+</div>
+                </div>
+            </section>
+
+            <section id="dlt-cdc" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">14. SCD & CDC in DLT</h2>
+                
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold mb-4 text-indigo-700 dark:text-indigo-400">Chapter 1: Introduction to SCD and CDC</h3>
+                    <div class="p-4 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                        <h4 class="font-bold mb-3 underline">Concepts</h4>
+                        <ul class="list-disc ml-6 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                            <li><strong>Change Data Capture (CDC):</strong> The process of identifying and capturing changes made to data in a database (inserts, updates, deletes) and delivering those changes in real-time to a downstream process.</li>
+                            <li><strong>Slowly Changing Dimensions (SCD):</strong> A data warehousing concept for managing data that changes over time.</li>
+                            <li><strong>SCD Type 1:</strong> Overwrites old data with new data. No history is maintained. (Used for correcting errors or when history is irrelevant).</li>
+                            <li><strong>SCD Type 2:</strong> Maintains full history by creating new rows for updates. Uses columns like <code>start_date</code> and <code>end_date</code> to track the validity period of each record.</li>
+                            <li><strong>Backloading/Backfilling:</strong> The process of loading historical data into a system. DLT is highlighted for its ability to seamlessly handle out-of-order historical data in SCD Type 2 tables.</li>
+                            <li><strong>Apply Changes API:</strong> The DLT function (<code>dlt.apply_changes</code>) that automates CDC logic, eliminating the need for complex manual MERGE statements.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold mb-4 text-indigo-700 dark:text-indigo-400">Chapter 2: Source Table Preparation</h3>
+                    <div class="mb-4">
+                        <h4 class="font-bold mb-2 text-sm">Concepts</h4>
+                        <ul class="list-disc ml-6 space-y-1 text-sm text-slate-500">
+                            <li><strong>Schema Evolution:</strong> Modifying the source table to include metadata columns required for CDC.</li>
+                            <li><strong>Source Action Column:</strong> A column (e.g., <code>src_action</code>) acts as a flag for the operation type: 'I' (Insert), 'U' (Update), 'D' (Delete), 'T' (Truncate).</li>
+                            <li><strong>Source Timestamp:</strong> A column (e.g., <code>src_insert_dt</code>) establishes the timeline of events. This is crucial for determining which update is the "latest" and for correctly sequencing backfilled data.</li>
+                        </ul>
+                    </div>
+                    
+                    <strong class="block mb-2 text-sm">Code: Updating Source Table Schema</strong>
+                    <div class="code-block">
+<span class="comment">-- Add columns to Source customer_raw table</span>
+<span class="keyword">ALTER TABLE</span> dev.bronze.customer_raw 
+<span class="keyword">ADD COLUMNS</span> (
+    src_action STRING, <span class="comment">-- Possible Values I, D, T</span>
+    src_insert_dt TIMESTAMP
+);
+
+<span class="comment">-- Update the new columns with default values for existing data</span>
+<span class="comment">-- Setting a past date (interval '3 days') establishes a baseline history</span>
+<span class="keyword">UPDATE</span> dev.bronze.customer_raw
+<span class="keyword">SET</span> src_action = <span class="string">'I'</span>,
+    src_insert_dt = <span class="func">current_timestamp</span>() - interval <span class="string">'3 days'</span>;
+</div>
+                    <div class="mt-2 p-3 bg-slate-100 dark:bg-slate-800 rounded text-xs text-slate-600 dark:text-slate-400">
+                        <strong>Explanation:</strong>
+                        <ul class="list-disc ml-4 mt-1">
+                            <li><code>ALTER TABLE</code>: Modifies the physical table to hold CDC tags.</li>
+                            <li><code>UPDATE</code>: Initializes existing legacy data as "Inserts" from 3 days ago, ensuring any new data (with today's timestamp) will correctly supersede it.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold mb-4 text-indigo-700 dark:text-indigo-400">Chapter 3: Defining the Streaming Source View</h3>
+                    <div class="mb-4">
+                        <h4 class="font-bold mb-2 text-sm">Concepts</h4>
+                        <ul class="list-disc ml-6 space-y-1 text-sm text-slate-500">
+                            <li><strong>Streaming Requirement:</strong> The <code>apply_changes</code> API requires a streaming source (or streaming table) to function. Standard batch reads are insufficient because CDC processes changes continuously.</li>
+                            <li><strong>Logical View:</strong> A view is created to act as the intermediary between the raw table and the SCD logic.</li>
+                        </ul>
+                    </div>
+
+                    <strong class="block mb-2 text-sm">Code: Creating the Streaming View</strong>
+                    <div class="code-block">
+<span class="keyword">import</span> dlt
+
+<span class="keyword">@dlt.view</span>(
+  comment = <span class="string">"customer bronze view"</span>)
+<span class="keyword">def</span> customer_bronze_vw():
+  <span class="comment"># We create a view reading the table as a stream</span>
+  df = spark.readStream.table(<span class="string">"dev.bronze.customer_raw"</span>)
+  <span class="keyword">return</span> df
+</div>
+                    <div class="mt-2 p-3 bg-slate-100 dark:bg-slate-800 rounded text-xs text-slate-600 dark:text-slate-400">
+                        <strong>Explanation:</strong>
+                        <ul class="list-disc ml-4 mt-1">
+                            <li><code>@dlt.view</code>: Registers this function as a DLT view.</li>
+                            <li><code>spark.readStream.table(...)</code>: Converts the static table customer_raw into a continuous stream, enabling incremental processing.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold mb-4 text-indigo-700 dark:text-indigo-400">Chapter 4: Designing SCD Type 1 Table</h3>
+                    <div class="mb-4">
+                        <h4 class="font-bold mb-2 text-sm">Concepts</h4>
+                        <ul class="list-disc ml-6 space-y-1 text-sm text-slate-500">
+                            <li><strong>Target:</strong> The destination table for the processed data.</li>
+                            <li><strong>Keys:</strong> The primary key(s) (e.g., <code>c_custkey</code>) used to match incoming source records with existing target records.</li>
+                            <li><strong>Stored as SCD Type 1:</strong> Instructs DLT to perform "Upserts" (Update if key exists, Insert if not).</li>
+                            <li><strong>Sequence By:</strong> The column used to resolve conflicts. If multiple records arrive for the same key, the one with the highest <code>sequence_by</code> value is treated as the source of truth.</li>
+                            <li><strong>Apply as Deletes/Truncates:</strong> Logic defining when to remove rows or wipe the table.</li>
+                        </ul>
+                    </div>
+
+                    <strong class="block mb-2 text-sm">Code: SCD Type 1 Implementation</strong>
+                    <div class="code-block">
+<span class="keyword">import</span> dlt
+<span class="keyword">from</span> pyspark.sql.functions <span class="keyword">import</span> expr
+
+<span class="comment"># 1. Initialize the target streaming table</span>
+dlt.create_streaming_table(<span class="string">"customer_scd1_bronze"</span>)
+
+<span class="comment"># 2. Apply CDC logic</span>
+dlt.apply_changes(
+  target = <span class="string">"customer_scd1_bronze"</span>,
+  source = <span class="string">"customer_bronze_vw"</span>,
+  keys = [<span class="string">"c_custkey"</span>],
+  stored_as_scd_type = 1, <span class="comment"># Type 1 = Overwrite</span>
+
+  <span class="comment"># Define logic for deletions and truncations using expressions</span>
+  apply_as_deletes = expr(<span class="string">"src_action = 'D'"</span>),
+  apply_as_truncates = expr(<span class="string">"src_action = 'T'"</span>),
+
+  <span class="comment"># Order records by this timestamp to handle out-of-order data</span>
+  sequence_by = <span class="string">"src_insert_dt"</span>,
+
+  <span class="comment"># Exclude internal metadata columns from the final table schema</span>
+  except_column_list = [<span class="string">"src_action"</span>, <span class="string">"src_insert_dt"</span>]
+)
+</div>
+                    <div class="mt-2 p-3 bg-slate-100 dark:bg-slate-800 rounded text-xs text-slate-600 dark:text-slate-400">
+                        <strong>Explanation:</strong>
+                        <ul class="list-disc ml-4 mt-1">
+                            <li><code>stored_as_scd_type = 1</code>: Configures the table for overwrite behavior.</li>
+                            <li><code>apply_as_deletes</code>: If src_action is 'D', DLT physically removes the row.</li>
+                            <li><code>apply_as_truncates</code>: If src_action is 'T', DLT clears the table.</li>
+                            <li><code>sequence_by</code>: Critical for correctness. If a record arrives "late" (older timestamp than current), DLT ignores it in Type 1.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold mb-4 text-indigo-700 dark:text-indigo-400">Chapter 5: Designing SCD Type 2 Table</h3>
+                    <div class="mb-4">
+                        <h4 class="font-bold mb-2 text-sm">Concepts</h4>
+                        <ul class="list-disc ml-6 space-y-1 text-sm text-slate-500">
+                            <li><strong>Stored as SCD Type 2:</strong> Instructs DLT to keep history.</li>
+                            <li><strong>__START_AT & __END_AT:</strong> DLT automatically adds and manages these columns.
+                                <ul class="list-disc ml-4">
+                                    <li><code>__START_AT</code>: The timestamp when the value became valid (derived from sequence_by).</li>
+                                    <li><code>__END_AT</code>: The timestamp when the value became invalid (replaced by a newer record). NULL means the record is currently active.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Selecting Active Records:</strong> To query the current state of data, you filter where <code>__END_AT IS NULL</code>.</li>
+                        </ul>
+                    </div>
+
+                    <strong class="block mb-2 text-sm">Code: SCD Type 2 Implementation</strong>
+                    <div class="code-block">
+<span class="comment"># 1. Initialize target table for SCD2</span>
+dlt.create_streaming_table(<span class="string">"customer_scd2_bronze"</span>)
+
+<span class="comment"># 2. Apply CDC logic</span>
+dlt.apply_changes(
+  target = <span class="string">"customer_scd2_bronze"</span>,
+  source = <span class="string">"customer_bronze_vw"</span>,
+  keys = [<span class="string">"c_custkey"</span>],
+  stored_as_scd_type = 2, <span class="comment"># Type 2 = History</span>
+
+  <span class="comment"># We generally don't truncate/delete history in SCD2, so those params are omitted here</span>
+  except_column_list = [<span class="string">"src_action"</span>, <span class="string">"src_insert_dt"</span>],
+  sequence_by = <span class="string">"src_insert_dt"</span>
+)
+</div>
+                    <div class="mt-2 mb-6 p-3 bg-slate-100 dark:bg-slate-800 rounded text-xs text-slate-600 dark:text-slate-400">
+                        <strong>Explanation:</strong>
+                        <ul class="list-disc ml-4 mt-1">
+                            <li><code>stored_as_scd_type = 2</code>: Enables automatic history tracking.</li>
+                            <li>Manual management of start/end dates is handled entirely by the DLT engine.</li>
+                        </ul>
+                    </div>
+
+                    <strong class="block mb-2 text-sm">Code: Downstream Usage (Joining)</strong>
+                    <div class="code-block">
+<span class="comment"># Example: Filtering for active records only</span>
+<span class="keyword">def</span> joined_vw():
+  df_c = spark.read.table(<span class="string">"live.customer_scd2_bronze"</span>).where(<span class="string">"__END_AT is null"</span>)
+  <span class="comment"># ... join logic ...</span>
+  <span class="keyword">return</span> df
+</div>
+                </div>
+
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold mb-4 text-indigo-700 dark:text-indigo-400">Chapter 6: Backloading and Out-of-Order Data</h3>
+                    <div class="mb-4">
+                        <h4 class="font-bold mb-2 text-sm">Concepts</h4>
+                        <ul class="list-disc ml-6 space-y-1 text-sm text-slate-500">
+                            <li><strong>The Problem:</strong> In traditional ETL, if data for "yesterday" arrives after data for "today" has been loaded, the history chain breaks.</li>
+                            <li><strong>The DLT Solution:</strong> DLT uses the <code>sequence_by</code> column. If an "old" record arrives:
+                                <ul class="list-disc ml-4">
+                                    <li><strong>SCD Type 1:</strong> It is effectively ignored because a newer record already exists.</li>
+                                    <li><strong>SCD Type 2:</strong> DLT dynamically rewrites the history. It inserts the backfilled record into the correct time slot and adjusts the <code>__START_AT</code> and <code>__END_AT</code> of adjacent records to maintain a continuous, non-overlapping timeline.</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <strong class="block mb-2 text-sm">Code: Simulating Backfill (SQL)</strong>
+                    <div class="code-block">
+<span class="comment">-- Insert a record with a timestamp in the past (yesterday)</span>
+<span class="keyword">INSERT INTO</span> dev.bronze.customer_raw
+<span class="keyword">VALUES</span> (
+    ...,
+    <span class="string">'Old Record for Back Loading'</span>, <span class="comment">-- Comment to verify data</span>
+    <span class="string">'I'</span>,
+    <span class="func">current_timestamp</span>() - interval <span class="string">'1 days'</span> <span class="comment">-- Explicitly creating a "late arriving" event</span>
+);
+</div>
+                    <div class="mt-2 p-3 bg-slate-100 dark:bg-slate-800 rounded text-xs text-slate-600 dark:text-slate-400">
+                        <strong>Explanation:</strong> Even though the pipeline processes this record now, DLT sees the <code>interval '1 days'</code> timestamp. It inserts this record between the 3-day-old baseline and the current active record in the SCD Type 2 table.
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold mb-4 text-indigo-700 dark:text-indigo-400">Chapter 7: Handling Deletes and Truncates</h3>
+                    <div class="mb-4">
+                        <h4 class="font-bold mb-2 text-sm">Concepts</h4>
+                        <ul class="list-disc ml-6 space-y-1 text-sm text-slate-500">
+                            <li><strong>Deletes ('D'):</strong>
+                                <ul class="list-disc ml-4">
+                                    <li><strong>SCD1:</strong> Removes the row physically.</li>
+                                    <li><strong>SCD2:</strong> Expires the active record (sets <code>__END_AT</code>) so it is no longer returned in "active" queries.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Truncates ('T'):</strong> Used for full data resets. Wipes the target table clean.</li>
+                        </ul>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <strong class="block mb-2 text-sm">Code: Triggering a Delete</strong>
+                            <div class="code-block text-xs">
+<span class="comment">-- Insert a record with Action 'D'</span>
+<span class="keyword">INSERT INTO</span> dev.bronze.customer_raw
+<span class="keyword">VALUES</span> (
+    <span class="keyword">NULL</span>, ..., <span class="comment">-- Values don't matter, only the Key matters</span>
+    <span class="string">'I'</span>, <span class="comment">-- (Example artifact, irrelevant logic here)</span>
+    <span class="string">'D'</span>, <span class="comment">-- src_action = 'D' triggers the delete</span>
+    <span class="func">current_timestamp</span>()
+);
+</div>
+                            <div class="mt-2 p-2 bg-slate-100 dark:bg-slate-800 rounded text-xs text-slate-600 dark:text-slate-400">
+                                <strong>Explanation:</strong> The pipeline logic <code>apply_as_deletes = expr("src_action = 'D'")</code> activates. DLT identifies the record by key and performs the deletion/expiration.
+                            </div>
+                        </div>
+
+                        <div>
+                            <strong class="block mb-2 text-sm">Code: Triggering a Truncate</strong>
+                            <div class="code-block text-xs">
+<span class="comment">-- Insert a record with Action 'T'</span>
+<span class="keyword">INSERT INTO</span> dev.bronze.customer_raw
+<span class="keyword">VALUES</span> (
+    <span class="keyword">NULL</span>, ...,
+    <span class="string">'T'</span>, <span class="comment">-- src_action = 'T' triggers truncate</span>
+    <span class="func">current_timestamp</span>()
+);
+</div>
+                            <div class="mt-2 p-2 bg-slate-100 dark:bg-slate-800 rounded text-xs text-slate-600 dark:text-slate-400">
+                                <strong>Explanation:</strong> The logic <code>apply_as_truncates = expr("src_action = 'T'")</code> activates. The entire dataset in the target table is dropped.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="mynotes" class="content-section">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold">My Notes</h2>
+                        <p class="text-sm text-slate-500">Your notes are saved in your browser.</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button id="download-txt" class="px-4 py-2 bg-slate-700 text-white rounded-lg text-sm hover:bg-slate-600">Download .txt</button>
+                        <button id="clear-all" class="px-4 py-2 bg-red-900/50 text-red-200 rounded-lg text-sm hover:bg-red-800">Clear All</button>
+                    </div>
+                </div>
+                
+                <textarea id="notes-input" class="notes-area mb-6" placeholder="Write down your own thoughts, code snippets, or reminders here..."></textarea>
+                
+                <div class="flex space-x-2 mb-8">
+                    <button id="save-notes" class="px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500">Save Notes</button>
+                    <button id="copy-clipboard" class="px-6 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-300 dark:hover:bg-slate-700">Copy to Clipboard</button>
+                </div>
+
+                <div class="p-6 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg">
+                    <h3 class="text-xl font-bold mb-4">Preview</h3>
+                    <div id="notes-preview" class="whitespace-pre-wrap font-mono text-sm opacity-80"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="databricks.js"></script>
+</body>
+</html>

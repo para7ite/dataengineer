@@ -1,0 +1,41 @@
+
+        body { font-family: 'Inter', sans-serif; }
+        .code-block { 
+            background-color: #1e293b; 
+            color: #e2e8f0; 
+            border-radius: 0.5rem; 
+            padding: 1rem; 
+            position: relative; 
+            overflow-x: auto; 
+            margin-bottom: 1.5rem; 
+            font-family: 'Fira Code', monospace; 
+            font-size: 0.875rem; 
+            border-left: 4px solid #38bdf8;
+            white-space: pre; 
+            line-height: 1.6;
+        }
+        .ascii-art {
+            font-size: 0.7rem; 
+            line-height: 1.1;
+            color: #a5f3fc;
+            overflow-x: auto;
+        }
+        .nav-link.active { background-color: #f1f5f9; color: #020617; border-left: 4px solid #3b82f6; font-weight: 600; }
+        .dark .nav-link.active { background-color: #1e293b; color: #f8fafc; border-left-color: #38bdf8; }
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .notes-area { width: 100%; min-height: 200px; background-color: #0f172a; color: #94a3b8; font-family: 'Fira Code', monospace; padding: 1.5rem; border-radius: 0.5rem; border: 1px solid #1e293b; resize: vertical; }
+        
+        /* Custom cards */
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .feature-card { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1.5rem; background-color: white; }
+        .dark .feature-card { background-color: #1e293b; border-color: #334155; }
+        .step-badge { background-color: #3b82f6; color: white; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: bold; margin-right: 0.5rem; }
+        
+        /* Syntax Highlighting Extras */
+        .keyword { color: #f472b6; }
+        .string { color: #a3e635; }
+        .comment { color: #64748b; font-style: italic; }
+        .func { color: #60a5fa; }
+        .variable { color: #facc15; }

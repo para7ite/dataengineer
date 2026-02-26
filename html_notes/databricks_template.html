@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databricks Master Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="databricks.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+    <div class="flex h-screen overflow-hidden">
+        <aside class="w-80 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col flex-shrink-0">
+            <div class="p-6 border-b flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">Databricks</h1>
+                    <p class="text-xs text-slate-500">Platform Architecture</p>
+                </div>
+                <button id="theme-toggle" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">🌓</button>
+            </div>
+            <nav id="sidebar-nav" class="p-4 flex flex-col space-y-2 overflow-y-auto flex-grow">
+                <a href="#" class="nav-link active p-3 rounded-lg transition-all" data-target="challenges">1. Challenges & Lakehouse</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="architecture">2. Platform Architecture</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="unity">3. Unity Catalog & Volumes</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="admin">4. Admin & Console</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dev">5. Development & Best Practices</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dbutils">6. DBUTILS & Widgets</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="workflows">7. Workflows & Jobs</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="compute">8. Compute & Clusters</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="copyinto">9. Ingestion (COPY INTO)</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="autoloader">10. Ingestion (Auto Loader)</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="medallion">11. Medallion Architecture</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dlt">12. Delta Live Tables (DLT)</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dlt-advanced">13. DLT Advanced Patterns</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dlt-cdc">14. SCD & CDC in DLT</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dlt-expectations">15. DLT Data Quality</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="dlt-scheduling">16. DLT Advanced & Scheduling</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="secrets">17. Secret Scopes & Security</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="users-identity">18. User & Identity Management</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="user-management-walkthrough">19. User Management Walkthrough</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="unity-security">20. Object-Level Security</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="unity-functions">21. Functions in Unity Catalog</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="row-level-filters">22. Row Level Filters</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="column-level-masking">23. Column Level Masking</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="workspace-binding">24. Workspace Catalog Binding</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="delta-sharing">25. Delta Sharing</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="serverless">26. Serverless Compute</a>
+                <div class="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800">
+                    <a href="#" class="nav-link p-3 rounded-lg transition-all text-blue-500 font-bold" data-target="mynotes">📝 My Notes</a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-10 overflow-y-auto">
+            
+            <section id="challenges" class="content-section active">
+                <h2 class="text-4xl font-extrabold mb-6">Challenges & The Lakehouse</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="architecture" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Platform Architecture</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="unity" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Unity Catalog & Volumes</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="admin" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Administration & Console</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="dev" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Development & Best Practices</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="dbutils" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Databricks Utilities (DBUTILS)</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="workflows" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Workflows, Orchestration & Scheduling</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="compute" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Compute & Clusters</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="copyinto" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Ingestion: COPY INTO</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="autoloader" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Ingestion: Auto Loader</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="medallion" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Medallion Architecture</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="dlt" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Delta Live Tables (DLT)</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="dlt-advanced" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">DLT Advanced Patterns</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="dlt-cdc" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">14. SCD & CDC in DLT</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="dlt-expectations" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">15. DLT Data Quality & Expectations</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="dlt-scheduling" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">16. DLT Advanced & Scheduling</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="secrets" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">17. Secret Scopes & Security</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="users-identity" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">18. User & Identity Management</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+            
+            <section id="user-management-walkthrough" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">19. User Management Walkthrough</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="unity-security" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">20. Object-Level Security in Unity Catalog</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="unity-functions" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">21. Functions in Unity Catalog</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="row-level-filters" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">22. Row Level Filters</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="column-level-masking" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">23. Column Level Masking</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="workspace-binding" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">24. Workspace Catalog Binding in Unity Catalog</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="delta-sharing" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">25. Delta Sharing</h2>
+                <p class="text-lg text-slate-500">Content goes here...</p>
+            </section>
+
+            <section id="serverless" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">26. Serverless Compute</h2>
+                
+                <div class="space-y-8 text-slate-700 dark:text-slate-300">
+                    
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-slate-900 dark:text-slate-100 border-b pb-2 border-slate-200 dark:border-slate-800">Introduction</h3>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>What is Serverless Compute?</strong> It eliminates the need to worry about configuring clusters. Databricks manages the complexity and automatically scales them based on your requirements.</li>
+                            <li>You only need to enable serverless and attach it to your notebook, job, DLT pipeline, or SQL warehouse.</li>
+                            <li>Databricks intelligently scales up and down the cluster as needed.</li>
+                            <li>For Express Edition Databricks workspaces, serverless is enabled by default for notebooks, pipelines, SQL warehouses, and jobs.</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-slate-900 dark:text-slate-100 border-b pb-2 border-slate-200 dark:border-slate-800">Serverless Architecture</h3>
+                        <p class="mb-3">Databricks architecture is broadly divided into two parts: <strong>Data Plane</strong> and <strong>Control Plane</strong>.</p>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>Key Architectural Change:</strong> The <em>serverless compute plane</em> resides in your control plane, whereas the <em>classic compute plane</em> resides in your data plane.</li>
+                            <li><strong>How it works:</strong>
+                                <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-600 dark:text-slate-400">
+                                    <li>Databricks maintains a huge fleet of pre-running VMs.</li>
+                                    <li>When selected, it takes only a few seconds to attach a cluster.</li>
+                                    <li>The compute plane is placed in the same region as your Databricks workspace for low latency.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Security & Isolation:</strong> High isolation is maintained. VMs used to process your data are never reused for other customers; a completely new VM is spun up for each customer, alongside network-level isolation.</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-slate-900 dark:text-slate-100 border-b pb-2 border-slate-200 dark:border-slate-800">Availability & Enabling</h3>
+                        <ul class="list-disc pl-5 space-y-2 mb-4">
+                            <li><strong>Check Region Availability:</strong> Verify if Serverless is available in your region via the official Databricks website under "Features with limited region availability" (e.g., it may be available in Central India but not South India).</li>
+                        </ul>
+                        <p class="font-semibold mb-2">Steps to Enable:</p>
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Go to the <strong>Account Console</strong> as an account admin.</li>
+                            <li>Navigate to <strong>Settings</strong> &gt; <strong>Feature Enablement</strong>.</li>
+                            <li>Enable the option: <em>"Serverless compute for workflows, notebooks, and data life tables"</em>.</li>
+                        </ol>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-slate-900 dark:text-slate-100 border-b pb-2 border-slate-200 dark:border-slate-800">Budget Policies</h3>
+                        <p class="mb-3">Tracking serverless costs is vital. Budget policies help you tag different types of costs incurred.</p>
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li>Go to <strong>Settings</strong> &gt; <strong>Compute</strong>.</li>
+                            <li>Click on <strong>Budget policies</strong>, then <strong>Manage</strong>, and <strong>Create</strong>.</li>
+                            <li>Provide a name (e.g., <code>demo_budget</code>) and a tag (e.g., <code>demo_BP</code>).</li>
+                            <li><strong>Permissions:</strong> Go to the Permissions tab on the policy, edit permissions, and select "User" from the drop-down to grant access to relevant users.</li>
+                        </ol>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-slate-900 dark:text-slate-100 border-b pb-2 border-slate-200 dark:border-slate-800">Serverless with Notebooks</h3>
+                        <ul class="list-disc pl-5 space-y-2 mb-4">
+                            <li><strong>Language Support:</strong> Currently supports Python and SQL.</li>
+                            <li><strong>Connection:</strong> Click "Connect" in your notebook and select the "Serverless" option. It attaches in seconds.</li>
+                            <li><strong>Cost Advantage:</strong> You only pay a DBU charge to Databricks, which includes the underlying infrastructure cost.</li>
+                            <li><strong>Configuration Options:</strong>
+                                <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-600 dark:text-slate-400">
+                                    <li><strong>Memory:</strong> Choose <em>Standard</em> (small notebooks) or <em>High Memory</em> (large workloads).</li>
+                                    <li><strong>Budget Policy:</strong> Apply your created policy (e.g., <code>demo_budget</code>).</li>
+                                    <li><strong>Environments & Libraries:</strong> Choose environments or install PyPI libraries directly.</li>
+                                    <li><strong>Logs & Profiling:</strong> View PIP/cluster logs and leverage the Query Profile to analyze performance.</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div class="bg-slate-900 rounded-lg p-4 font-mono text-sm shadow-inner">
+                                <span class="text-green-400 block mb-2"># Python Example</span>
+                                <span class="text-slate-400 block mb-1"># Run Spark range to create 100 rows</span>
+                                <span class="text-blue-300">spark</span><span class="text-slate-300">.range(</span><span class="text-orange-300">100</span><span class="text-slate-300">).display()</span>
+                            </div>
+                            <div class="bg-slate-900 rounded-lg p-4 font-mono text-sm shadow-inner">
+                                <span class="text-green-400 block mb-2">-- SQL Example</span>
+                                <span class="text-slate-400 block mb-1">-- Execute SQL to select from range</span>
+                                <span class="text-purple-400">%sql</span><br>
+                                <span class="text-blue-300">SELECT</span> <span class="text-slate-300">*</span> <span class="text-blue-300">FROM</span> <span class="text-slate-300">range(</span><span class="text-orange-300">100</span><span class="text-slate-300">)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-slate-900 dark:text-slate-100 border-b pb-2 border-slate-200 dark:border-slate-800">Serverless for Jobs & DLT</h3>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>Using for Jobs:</strong> Navigate to your workflow, select the existing job, and click <strong>"Swap"</strong> to change compute from classic to Serverless. Apply your budget policy and trigger. All tasks inside will utilize serverless.</li>
+                            <li><strong>Using for DLT Pipelines:</strong> Go to Workflows &gt; Pipelines, open pipeline settings, and check the <strong>"Serverless"</strong> option.</li>
+                            <li><strong>Benefits:</strong> Highly beneficial for incrementally refreshing materialized views in DLT.</li>
+                            <li><strong>Things to keep in mind:</strong>
+                                <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-600 dark:text-slate-400">
+                                    <li><strong>Auto-termination:</strong> Computes automatically terminate if idle for a few minutes.</li>
+                                    <li><strong>Pay-as-you-go:</strong> You are strictly billed only for the amount of time you actively use serverless.</li>
+                                    <li><em>Note: Always check Databricks docs for any current limitations regarding serverless.</em></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </section>
+            <section id="mynotes" class="content-section">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold">My Notes</h2>
+                        <p class="text-sm text-slate-500">Your notes are saved in your browser.</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button id="download-txt" class="px-4 py-2 bg-slate-700 text-white rounded-lg text-sm hover:bg-slate-600">Download .txt</button>
+                        <button id="clear-all" class="px-4 py-2 bg-red-900/50 text-red-200 rounded-lg text-sm hover:bg-red-800">Clear All</button>
+                    </div>
+                </div>
+                
+                <textarea id="notes-input" class="notes-area mb-6" placeholder="Write down your own thoughts, code snippets, or reminders here..."></textarea>
+                
+                <div class="flex space-x-2 mb-8">
+                    <button id="save-notes" class="px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500">Save Notes</button>
+                    <button id="copy-clipboard" class="px-6 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-300 dark:hover:bg-slate-700">Copy to Clipboard</button>
+                </div>
+
+                <div class="p-6 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg">
+                    <h3 class="text-xl font-bold mb-4">Preview</h3>
+                    <div id="notes-preview" class="whitespace-pre-wrap font-mono text-sm opacity-80"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+    <script src="databricks.js"></script>
+</body>
+</html>

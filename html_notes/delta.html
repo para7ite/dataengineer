@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In-Depth Delta Lake Master Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* PRESERVED: Added white-space: pre to keep code formatting intact */
+        .code-block { 
+            background-color: #1e293b; 
+            color: #e2e8f0; 
+            border-radius: 0.5rem; 
+            padding: 1rem; 
+            position: relative; 
+            overflow-x: auto; 
+            margin-bottom: 1.5rem; 
+            font-family: 'Fira Code', monospace; 
+            font-size: 0.875rem; 
+            border-left: 4px solid #38bdf8;
+            white-space: pre; 
+            line-height: 1.6;
+        }
+        .nav-link.active { background-color: #f1f5f9; color: #020617; border-left: 4px solid #3b82f6; font-weight: 600; }
+        .dark .nav-link.active { background-color: #1e293b; color: #f8fafc; border-left-color: #38bdf8; }
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .notes-area { width: 100%; min-height: 200px; background-color: #0f172a; color: #94a3b8; font-family: 'Fira Code', monospace; padding: 1.5rem; border-radius: 0.5rem; border: 1px solid #1e293b; resize: vertical; }
+        
+        /* Syntax highlighting simulation */
+        .comment { color: #94a3b8; font-style: italic; }
+        .keyword { color: #c084fc; }
+        .string { color: #a5f3fc; }
+        .func { color: #60a5fa; }
+        .variable { color: #fca5a5; }
+        .step-badge { background-color: #3b82f6; color: white; padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: bold; margin-right: 0.5rem; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+    <div class="flex h-screen overflow-hidden">
+        <aside class="w-72 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col">
+            <div class="p-6 border-b flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">Delta Lake</h1>
+                    <p class="text-xs text-slate-500">Master Notes</p>
+                </div>
+                <button id="theme-toggle" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">🌓</button>
+            </div>
+            <nav id="sidebar-nav" class="p-4 flex flex-col space-y-2 overflow-y-auto flex-grow">
+                <a href="#" class="nav-link active p-3 rounded-lg transition-all" data-target="fundamentals">1. Fundamentals & Inspect</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="metadata">2. Delta Log & Versioning</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="timetravel">3. Time Travel (Deep Dive)</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="evolution">4. Schema Evolution</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="maintenance">5. Vacuum & API Utils</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="conversion">6. Parquet Conversion</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="optimization">7. Opt: ZOrder, D-Vectors & Liquid</a>
+                <a href="#" class="nav-link p-3 rounded-lg transition-all" data-target="cheat-sheet">8. Cheat Sheet</a>
+                <div class="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800">
+                    <a href="#" class="nav-link p-3 rounded-lg transition-all text-blue-500 font-bold" data-target="mynotes">📝 My Notes</a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-10 overflow-y-auto">
+            
+            <section id="fundamentals" class="content-section active">
+                <h2 class="text-4xl font-extrabold mb-6">Fundamentals & Inspection</h2>
+                <p class="text-lg mb-4">Delta Lake is an open-source storage layer bringing <strong>ACID transactions</strong> to Apache Spark. It enables <strong>Lakehouse architecture</strong> on your data lake.</p>
+                
+                <h3 class="text-2xl font-bold mb-4">Core Capabilities</h3>
+                <ul class="list-disc ml-6 space-y-2 mb-6">
+                    <li><strong>ACID Transactions:</strong> Ensures Atomicity, Consistency, Isolation, and Durability.</li>
+                    <li><strong>Unified Batch & Streaming:</strong> A table can be a source and a sink simultaneously.</li>
+                    <li><strong>Open Source Audit History:</strong> Logs every change made to the data.</li>
+                    <li><strong>Schema Evolution:</strong> Adapts to schema changes without full rewrites.</li>
+                </ul>
+
+                <h3 class="text-xl font-semibold mt-8 mb-2">Inspection Commands</h3>
+                <div class="code-block">
+<span class="comment">-- List tables in the default database</span>
+<span class="keyword">show tables in</span> <span class="keyword">default</span>;
+
+<span class="comment">-- Check metadata (location, provider, properties)</span>
+<span class="keyword">describe extended</span> sales_parquet;
+</div>
+
+                <h3 class="text-xl font-semibold mt-6 mb-2">Why Delta? (The Parquet Limit)</h3>
+                <p class="mb-2">Trying to update a standard Parquet table will often fail or require full overwrites.</p>
+                <div class="code-block">
+<span class="comment">-- This typically fails on raw Parquet without Delta</span>
+<span class="keyword">update</span> <span class="keyword">default</span>.sales_parquet <span class="keyword">set</span> amount = 0 <span class="keyword">where</span> trx_id = <span class="string">'1734117021'</span>;
+</div>
+
+                <h3 class="text-xl font-semibold mt-6 mb-2">Creating/Overwriting Delta Table</h3>
+                <div class="code-block">
+<span class="comment">-- Save DataFrame as Delta Table with Overwrite mode</span>
+<span class="variable">df_sales</span>.write.format(<span class="string">"delta"</span>) \
+  .mode(<span class="string">"overwrite"</span>) \
+  .option(<span class="string">"path"</span>, <span class="string">"/data/output/sales_delta_1/"</span>) \
+  .saveAsTable(<span class="string">"sales_delta"</span>)
+</div>
+            </section>
+
+            <section id="metadata" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Delta Log & Versioning</h2>
+                <h3 class="text-xl font-semibold mb-2">The _delta_log Folder</h3>
+                <p class="mb-4">Delta stores metadata in <strong>JSON files</strong> within a <code>_delta_log</code> folder. These files track every operation.</p>
+                
+                <h3 class="text-xl font-semibold mb-2">Versioning History</h3>
+                <div class="code-block">
+<span class="comment">-- SQL History</span>
+<span class="keyword">DESCRIBE HISTORY</span> Sales_Delta;
+
+<span class="comment">-- Python History (using DeltaTable)</span>
+<span class="keyword">from</span> delta <span class="keyword">import</span> <span class="func">DeltaTable</span>
+<span class="variable">dt</span> = <span class="func">DeltaTable</span>.forName(spark, <span class="string">"sales_delta"</span>)
+<span class="func">display</span>(<span class="variable">dt</span>.history())
+</div>
+            </section>
+
+            <section id="timetravel" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Time Travel (Deep Dive)</h2>
+                <p class="mb-4">Access previous versions of your data to analyze history or recover from accidental changes.</p>
+                
+                <h3 class="text-xl font-semibold mb-2">1. PySpark Syntax</h3>
+                <div class="code-block">
+<span class="comment">-- Option A: Using .option("versionAsOf")</span>
+<span class="keyword">spark</span>.read.format(<span class="string">"delta"</span>).option(<span class="string">"versionAsOf"</span>, 0).load(<span class="string">"path"</span>)
+
+<span class="comment">-- Option B: Using @v syntax</span>
+<span class="keyword">spark</span>.read.table(<span class="string">"table_name@v0"</span>)
+</div>
+
+                <h3 class="text-xl font-semibold mt-6 mb-2">2. SQL Syntax</h3>
+                <div class="code-block">
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> table_name <span class="keyword">VERSION AS OF</span> 0;
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> table_name <span class="keyword">TIMESTAMP AS OF</span> <span class="string">'2023-10-27 10:30:00'</span>;
+</div>
+
+                <h3 class="text-xl font-semibold mt-6 mb-2">3. Restoring Data</h3>
+                <div class="code-block">
+<span class="keyword">RESTORE TABLE</span> table_name <span class="keyword">VERSION AS OF</span> 5;
+</div>
+            </section>
+
+            <section id="evolution" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Schema Evolution</h2>
+                <p class="mb-4">Delta Lake can automatically merge schemas when appending data. New columns will be <code>NULL</code> for existing rows.</p>
+                
+                <h3 class="text-xl font-semibold mb-2">Python: mergeSchema</h3>
+                <div class="code-block">
+<span class="variable">df_new</span>.write.format(<span class="string">"delta"</span>) \
+  .mode(<span class="string">"append"</span>) \
+  .option(<span class="string">"mergeSchema"</span>, <span class="keyword">True</span>) \
+  .option(<span class="string">"path"</span>, <span class="string">"/data/output/sales_delta_1/"</span>) \
+  .saveAsTable(<span class="string">"sales_delta"</span>)
+</div>
+
+                <h3 class="text-xl font-semibold mt-6 mb-2">SQL: Auto Merge</h3>
+                <div class="code-block">
+<span class="keyword">SET</span> spark.databricks.delta.schema.autoMerge.enabled = <span class="keyword">true</span>;
+<span class="keyword">INSERT INTO</span> table_name <span class="keyword">SELECT</span> * <span class="keyword">FROM</span> new_data;
+</div>
+            </section>
+
+            <section id="maintenance" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Maintenance & Utilities</h2>
+                
+                <h3 class="text-xl font-bold text-blue-500 mb-2">Python DeltaTable API</h3>
+                <div class="code-block">
+<span class="keyword">from</span> delta <span class="keyword">import</span> <span class="func">DeltaTable</span>
+
+<span class="comment">-- 1. Get Table Reference</span>
+<span class="variable">dt</span> = <span class="func">DeltaTable</span>.forName(spark, <span class="string">"sales_delta"</span>)
+
+<span class="comment">-- 2. View History</span>
+<span class="func">display</span>(<span class="variable">dt</span>.history())
+
+<span class="comment">-- 3. Check if path is a Delta Table</span>
+<span class="func">DeltaTable</span>.isDeltaTable(spark, <span class="string">"/data/output/sales_delta_1"</span>)
+</div>
+
+                <h3 class="text-xl font-bold text-red-500 mt-8 mb-2">Vacuum Operations</h3>
+                <div class="code-block">
+<span class="comment">-- Standard Vacuum (168 hours = 7 days)</span>
+<span class="keyword">VACUUM</span> table_name <span class="keyword">RETAIN</span> 168 <span class="keyword">HOURS</span>;
+
+<span class="comment">-- FORCE Vacuum (0 Hours) - DANGEROUS</span>
+<span class="keyword">SET</span> spark.databricks.delta.retentionDurationCheck.enabled = <span class="keyword">false</span>;
+<span class="keyword">VACUUM</span> table_name <span class="keyword">RETAIN</span> 0 <span class="keyword">HOURS</span>;
+</div>
+            </section>
+
+            <section id="conversion" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Converting to Delta</h2>
+                
+                <h3 class="text-xl font-semibold mb-2">Method 1: Convert Files (Python)</h3>
+                <p class="mb-2 text-sm text-slate-500">Note: This converts the underlying Parquet files to Delta format, but does <strong>not</strong> create a catalog table.</p>
+                <div class="code-block">
+<span class="keyword">from</span> delta.tables <span class="keyword">import</span> *
+<span class="func">DeltaTable</span>.convertToDelta(spark, <span class="string">"parquet.`/data/output/sales_parquet_1`"</span>)
+</div>
+
+                <h3 class="text-xl font-semibold mt-6 mb-2">Method 2: Convert Table (SQL)</h3>
+                <p class="mb-2 text-sm text-slate-500">Note: This converts the table in the Metastore to a Delta table.</p>
+                <div class="code-block">
+<span class="keyword">CONVERT TO DELTA</span> sales_parquet;
+</div>
+            </section>
+
+            <section id="optimization" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Optimization: Z-Order, DV & Liquid</h2>
+                
+                <div class="mb-12">
+                    <h3 class="text-xl font-bold text-indigo-500 mb-4">1. Z-Ordering & Data Skipping</h3>
+                    
+                    <div class="p-6 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+                        <h4 class="text-lg font-semibold mb-2">The Problem: High Cardinality</h4>
+                        <p class="mb-4">Without specific optimization, searching for high-cardinality columns (like <code>order_id</code>) leads to <strong>scanning all files</strong>. This happens because data is typically written based on ingestion time.</p>
+                        
+                        <h4 class="text-lg font-semibold mb-2">The Solution: Z-Ordering</h4>
+                        <p class="mb-4"><strong>Z-Ordering</strong> sorts and co-locates data in the underlying files. Delta Lake tracks the <code>Min/Max</code> values for columns. By clustering similar values into the same files, Delta can effectively "skip" files.</p>
+                        
+                        <h4 class="text-lg font-semibold mb-2">Strategy</h4>
+                        <ul class="list-disc ml-6 space-y-2 mb-4 text-sm">
+                            <li><strong>Partitioning:</strong> Use for <strong>Low Cardinality</strong> (e.g., <code>Country</code>, <code>Date</code>).</li>
+                            <li><strong>Z-Ordering:</strong> Use for <strong>High Cardinality</strong> (e.g., <code>Invoice_ID</code>) <em>within</em> partitions.</li>
+                        </ul>
+                        
+                        <div class="code-block mb-4">
+<span class="comment">-- Optimization on a specific partition (Best Practice)</span>
+<span class="keyword">OPTIMIZE</span> sales_data_partition <span class="keyword">WHERE</span> country = <span class="string">'Australia'</span> 
+<span class="keyword">ZORDER BY</span> invoice_number;
+</div>
+                        <div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded border border-blue-200 dark:border-blue-800">
+                            <strong class="text-blue-600 dark:text-blue-400">Note on Auto Compaction:</strong>
+                            <p class="text-sm mt-1">Auto Compaction merges small files but <strong>does NOT perform Z-Ordering</strong>. You must explicitly run the <code>OPTIMIZE ... ZORDER BY</code> command.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-12">
+                    <h3 class="text-xl font-bold text-orange-500 mb-4">2. Deletion Vectors (DVs)</h3>
+                    
+                    <div class="p-6 bg-orange-50 dark:bg-orange-950/20 rounded-lg border border-orange-200 dark:border-orange-800">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-bold mb-2">The Problem (Copy-on-Write)</h4>
+                                <p class="text-sm mb-4">In standard Delta/Parquet, deleting <strong>one single row</strong> requires rewriting the <strong>entire file</strong> containing that row. For large files, this is extremely inefficient.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-2">The Solution (Merge-on-Read)</h4>
+                                <p class="text-sm mb-4">With DVs, Delta doesn't rewrite the file immediately. It adds a <strong>"flag"</strong> (vector) to the deleted row. The physical removal happens later during `OPTIMIZE`.</p>
+                            </div>
+                        </div>
+
+                        <h4 class="font-bold mt-4 mb-2">How to Enable & Check</h4>
+                        <div class="code-block">
+<span class="comment">-- 1. Enable Feature</span>
+<span class="keyword">ALTER TABLE</span> table_name <span class="keyword">SET TBLPROPERTIES</span> (<span class="string">'delta.enableDeletionVectors'</span> = <span class="keyword">true</span>);
+
+<span class="comment">-- 2. Verify Behavior</span>
+<span class="keyword">DELETE FROM</span> table_name <span class="keyword">WHERE</span> id = 1;
+<span class="keyword">DESCRIBE HISTORY</span> table_name;
+<span class="comment">-- Result: "numDeletionVectorsAdded": 1, "numFilesAdded": 0 (No Rewrite!)</span>
+</div>
+                    </div>
+                </div>
+
+                <div class="mb-12">
+                    <h3 class="text-xl font-bold text-teal-500 mb-4">3. Liquid Clustering (Deep Dive)</h3>
+                    <p class="mb-6">Liquid Clustering is the modern replacement for Partitioning + Z-Ordering. It is adaptive, incremental, and solves the "small file problem" automatically.</p>
+
+                    <div class="bg-slate-900 text-slate-200 p-8 rounded-xl shadow-2xl border border-slate-700">
+                        <h4 class="text-2xl font-bold mb-6 border-b border-slate-600 pb-4">End-to-End Flow: The "Self-Organizing Bookshelf"</h4>
+                        
+                        <div class="mb-8">
+                            <span class="step-badge">STEP 1</span> <span class="font-bold text-lg">Create with Liquid Clustering</span>
+                            <p class="text-sm text-slate-400 mt-2 mb-3">Notice: No <code>PARTITION BY</code> and No <code>ZORDER</code>. You only declare intent.</p>
+                            <div class="code-block bg-black border-none pl-4">
+<span class="keyword">CREATE TABLE</span> sales_liquid (
+  invoice_id STRING,
+  country STRING,
+  event_date DATE,
+  amount DOUBLE
+)
+<span class="keyword">USING DELTA</span>
+<span class="keyword">CLUSTER BY</span> (invoice_id, country, event_date);</div>
+                        </div>
+
+                        <div class="mb-8 pl-4 border-l-2 border-slate-700">
+                            <span class="step-badge">STEP 2</span> <span class="font-bold">Initial Ingestion</span>
+                            <p class="mt-2 text-sm text-slate-400">Data is written quickly. Metadata records the clustering strategy, but heavy reordering doesn't block ingestion.</p>
+                        </div>
+
+                        <div class="mb-8 pl-4 border-l-2 border-slate-700">
+                            <span class="step-badge">STEP 3</span> <span class="font-bold">System Learns (Learning Phase)</span>
+                            <p class="mt-2 text-sm text-slate-400">As you run queries like <code>WHERE country = 'India'</code>, Databricks observes filter selectivity and query frequency.</p>
+                        </div>
+
+                        <div class="mb-8 pl-4 border-l-2 border-teal-600 bg-teal-900/10 p-4 rounded-r">
+                            <span class="step-badge bg-teal-600">STEP 4</span> <span class="font-bold text-teal-300">Background Optimization</span>
+                            <p class="mt-2 text-sm">Files are rewritten <strong>incrementally</strong>.
+                            <br>Before: Files contained mixed countries.
+                            <br>After: File A has 'India' rows, File B has 'US' rows.</p>
+                        </div>
+
+                        <div class="mb-8 pl-4 border-l-2 border-slate-700">
+                            <span class="step-badge">STEP 5</span> <span class="font-bold">Performance Gain</span>
+                            <p class="mt-2 text-sm text-slate-400">Queries now skip non-relevant files based on the new cluster stats. Data scanned drops significantly.</p>
+                        </div>
+
+                        <div class="mb-8 pl-4 border-l-2 border-slate-700">
+                            <span class="step-badge">STEP 6</span> <span class="font-bold">New Data Arrives</span>
+                            <p class="mt-2 text-sm text-slate-400">New data is added without breaking old clustering. The system adapts incrementally.</p>
+                        </div>
+
+                        <div class="mb-8 pl-4 border-l-2 border-slate-700">
+                            <span class="step-badge">STEP 7</span> <span class="font-bold">Integration with Deletion Vectors</span>
+                            <p class="mt-2 text-sm text-slate-400">If you <code>DELETE</code> rows, DVs mark them as removed without immediate rewrites. Auto clustering cleans this up later.</p>
+                        </div>
+
+                        <div class="p-4 bg-white/5 rounded border border-white/10 text-center">
+                            <h5 class="font-bold text-teal-400 mb-2">Mental Model 🧠</h5>
+                            <p class="italic text-sm">"Liquid Clustering is like a self-organizing bookshelf: books move closer together based on how often you read them — without you rearranging them manually."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="cheat-sheet" class="content-section">
+                <h2 class="text-3xl font-bold mb-6">Delta Lake Cheat Sheet</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 border rounded shadow-sm bg-white dark:bg-slate-800">
+                        <h4 class="font-bold border-b pb-2 mb-2">Reads & Writes</h4>
+                        <ul class="text-xs space-y-2 font-mono">
+                            <li>df.write.format("delta").save("path")</li>
+                            <li>spark.read.format("delta").load("path")</li>
+                            <li>spark.read.table("table@v1")</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 border rounded shadow-sm bg-white dark:bg-slate-800">
+                        <h4 class="font-bold border-b pb-2 mb-2">DML (SQL)</h4>
+                        <ul class="text-xs space-y-2 font-mono">
+                            <li>UPDATE table SET col=val WHERE cond</li>
+                            <li>DELETE FROM table WHERE cond</li>
+                            <li>MERGE INTO target USING src ON match...</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 border rounded shadow-sm bg-white dark:bg-slate-800">
+                        <h4 class="font-bold border-b pb-2 mb-2">Maintenance</h4>
+                        <ul class="text-xs space-y-2 font-mono">
+                            <li>VACUUM table RETAIN 168 HOURS</li>
+                            <li>OPTIMIZE table ZORDER BY (col)</li>
+                            <li>DESCRIBE HISTORY table</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 border rounded shadow-sm bg-white dark:bg-slate-800">
+                        <h4 class="font-bold border-b pb-2 mb-2">Clustering & DVs</h4>
+                        <ul class="text-xs space-y-2 font-mono">
+                            <li>CLUSTER BY (col1, col2) -- Creation</li>
+                            <li>ALTER TABLE CLUSTER BY (col1)</li>
+                            <li>TBLPROPERTIES('delta.enableDeletionVectors'='true')</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="mynotes" class="content-section">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold">My Notes</h2>
+                        <p class="text-sm text-slate-500">Your notes are saved in your browser.</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button id="download-txt" class="px-4 py-2 bg-slate-700 text-white rounded-lg text-sm hover:bg-slate-600">Download .txt</button>
+                        <button id="clear-all" class="px-4 py-2 bg-red-900/50 text-red-200 rounded-lg text-sm hover:bg-red-800">Clear All</button>
+                    </div>
+                </div>
+                
+                <textarea id="notes-input" class="notes-area mb-6" placeholder="Write down your own thoughts, code snippets, or reminders here..."></textarea>
+                
+                <div class="flex space-x-2 mb-8">
+                    <button id="save-notes" class="px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500">Save Notes</button>
+                    <button id="copy-clipboard" class="px-6 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-300 dark:hover:bg-slate-700">Copy to Clipboard</button>
+                </div>
+
+                <div class="p-6 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg">
+                    <h3 class="text-xl font-bold mb-4">Preview</h3>
+                    <div id="notes-preview" class="whitespace-pre-wrap font-mono text-sm opacity-80"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Tab Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = e.currentTarget.dataset.target;
+                document.querySelectorAll('.content-section').forEach(s => s.classList.toggle('active', s.id === target));
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l === link));
+            });
+        });
+
+        // Theme Toggle
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // --- My Notes Logic ---
+        const notesInput = document.getElementById('notes-input');
+        const notesPreview = document.getElementById('notes-preview');
+        const saveBtn = document.getElementById('save-notes');
+
+        window.onload = () => {
+            const saved = localStorage.getItem('pyspark_delta_notes');
+            if (saved) {
+                notesInput.value = saved;
+                notesPreview.innerText = saved;
+            }
+        };
+
+        saveBtn.addEventListener('click', () => {
+            const val = notesInput.value;
+            localStorage.setItem('pyspark_delta_notes', val);
+            notesPreview.innerText = val;
+            alert('Notes saved successfully!');
+        });
+
+        document.getElementById('copy-clipboard').addEventListener('click', () => {
+            navigator.clipboard.writeText(notesInput.value);
+            alert('Copied to clipboard!');
+        });
+
+        document.getElementById('download-txt').addEventListener('click', () => {
+            const blob = new Blob([notesInput.value], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'MyDeltaLakeNotes.txt';
+            a.click();
+        });
+
+        document.getElementById('clear-all').addEventListener('click', () => {
+            if(confirm('Are you sure you want to clear all notes?')) {
+                notesInput.value = '';
+                notesPreview.innerText = '';
+                localStorage.removeItem('pyspark_delta_notes');
+            }
+        });
+    </script>
+</body>
+</html>

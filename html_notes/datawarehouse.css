@@ -1,0 +1,28 @@
+        body { font-family: 'Inter', sans-serif; }
+        .code-block { 
+            background-color: #1e293b; 
+            color: #e2e8f0; 
+            border-radius: 0.5rem; 
+            padding: 1rem; 
+            position: relative; 
+            overflow-x: auto; 
+            margin-bottom: 1.5rem; 
+            font-family: 'Fira Code', monospace; 
+            font-size: 0.875rem; 
+            border-left: 4px solid #38bdf8;
+            white-space: pre; 
+            line-height: 1.6;
+        }
+        .nav-link.active { background-color: #f1f5f9; color: #020617; border-left: 4px solid #3b82f6; font-weight: 600; }
+        .dark .nav-link.active { background-color: #1e293b; color: #f8fafc; border-left-color: #38bdf8; }
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .notes-area { width: 100%; min-height: 200px; background-color: #0f172a; color: #94a3b8; font-family: 'Fira Code', monospace; padding: 1.5rem; border-radius: 0.5rem; border: 1px solid #1e293b; resize: vertical; }
+        
+        /* Custom Table Styles */
+        .custom-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.9rem; }
+        .custom-table th { background-color: #f1f5f9; text-align: left; padding: 0.75rem; border-bottom: 2px solid #e2e8f0; }
+        .dark .custom-table th { background-color: #1e293b; border-bottom: 2px solid #334155; color: #e2e8f0; }
+        .custom-table td { padding: 0.75rem; border-bottom: 1px solid #e2e8f0; }
+        .dark .custom-table td { border-bottom: 1px solid #334155; color: #94a3b8; }

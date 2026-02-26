@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Pandas & Matplotlib Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Set theme on initial load
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .code-block {
+            background-color: #1e293b; /* slate-800 */
+            color: #e2e8f0; /* slate-200 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            position: relative;
+            overflow-x: auto;
+        }
+        .output-block {
+            background-color: #f1f5f9; /* slate-100 */
+            color: #334155; /* slate-700 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: monospace;
+            white-space: pre;
+        }
+        .dark .output-block {
+            background-color: #0f172a; /* slate-900 */
+            color: #94a3b8; /* slate-400 */
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #475569; /* slate-600 */
+            color: #f8fafc; /* slate-50 */
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover { background-color: #64748b; }
+        .nav-link { transition: all 0.2s; }
+        .nav-link.active {
+            background-color: #e2e8f0; /* slate-200 */
+            color: #0f172a; /* slate-900 */
+            font-weight: 600;
+            border-left: 3px solid #6366f1; /* indigo-500 */
+        }
+        .dark .nav-link.active {
+            background-color: #334155; /* slate-700 */
+            color: #f8fafc; /* slate-50 */
+            border-left: 3px solid #818cf8; /* indigo-400 */
+        }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+        
+        /* Custom scrollbar for sidebar */
+        aside::-webkit-scrollbar { width: 6px; }
+        aside::-webkit-scrollbar-track { background: transparent; }
+        aside::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 20px; }
+        .dark aside::-webkit-scrollbar-thumb { background-color: #475569; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 h-screen overflow-hidden">
+
+    <div class="flex h-full">
+        <aside class="w-64 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex-shrink-0 flex flex-col h-full">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center shrink-0">
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 dark:text-white">Data Science</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Pandas & Matplotlib</p>
+                </div>
+                 <button id="theme-toggle" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none">
+                    <svg id="theme-icon-light" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    <svg id="theme-icon-dark" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 10.607a1 1 0 011.414 0l.707-.707a1 1 0 111.414 1.414l-.707.707a1 1 0 01-1.414 0zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z"></path></svg>
+                </button>
+            </div>
+            
+            <nav id="sidebar-nav" class="p-2 space-y-1 overflow-y-auto flex-grow">
+                <div class="px-3 py-1 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-2">Pandas Basics</div>
+                <a href="#" class="nav-link active px-3 py-2 rounded-md text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 block" data-target="data-structures">1. Data Structures</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 block" data-target="inspecting">2. Loading & Inspecting</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 block" data-target="selection">3. Selection & Indexing</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 block" data-target="filtering-sorting">4. Filtering & Sorting</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 block" data-target="cleaning">5. Data Cleaning</a>
+                
+                <div class="px-3 py-1 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-4">Advanced Pandas</div>
+                <a href="#" class="nav-link px-3 py-2 rounded-md text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 block" data-target="combining">6. Combining Data</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 block" data-target="stats">7. Statistical Methods</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 block" data-target="adv-grouping">8. Advanced Grouping</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 block" data-target="window-funcs">9. Window Functions</a>
+
+                <div class="px-3 py-1 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-4">Visualization</div>
+                <a href="#" class="nav-link px-3 py-2 rounded-md text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 block" data-target="matplotlib">10. Matplotlib Basics</a>
+                
+                <div class="px-3 py-1 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-4">Personal</div>
+                <a href="#" class="nav-link px-3 py-2 rounded-md text-sm text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 font-medium block" data-target="my-notebook">My Notebook</a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-8 lg:p-10 overflow-y-auto h-full scroll-smooth">
+            
+            <section id="data-structures" class="content-section active">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">1. Pandas Data Structures</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Pandas is built around two primary data structures: the <strong>Series</strong> (1-dimensional) and the <strong>DataFrame</strong> (2-dimensional).</p>
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-2">Series</h3>
+                        <p class="mb-4">A one-dimensional labeled array. Think of it as a single column in a spreadsheet.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>import pandas as pd
+a = [1, 7, 2]
+myvar = pd.Series(a, index = ["x", "y", "z"])
+print(myvar)</code></pre></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-2">DataFrame</h3>
+                        <p class="mb-4">A two-dimensional labeled data structure (rows and columns).</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>data = {"Name":['A','B','C'], 'Age':[1,2,3]}
+df = pd.DataFrame(data)</code></pre></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="inspecting" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">2. Loading & Inspecting Data</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-2">Loading Data</h3>
+                        <p class="mb-2">The most common way to load data is using <code>read_csv</code>.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>df = pd.read_csv('data.csv')
+# Other options: read_excel(), read_json(), read_sql()</code></pre></div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-2">Inspecting Structure</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-medium text-slate-700 dark:text-slate-300">Head & Columns</h4>
+                                <div class="code-block text-sm"><button class="copy-btn">Copy</button><pre><code>df.head()     # First 5 rows
+df.tail()     # Last 5 rows
+df.shape      # (rows, cols)
+df.columns    # Index object of column names</code></pre></div>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-slate-700 dark:text-slate-300">Info & Stats</h4>
+                                <div class="code-block text-sm"><button class="copy-btn">Copy</button><pre><code>df.info()     # Dtypes & non-null counts
+df.describe() # Summary stats (mean, std, etc)</code></pre></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="selection" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">3. Selection & Indexing</h2>
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-2">Column Selection</h3>
+                        <p class="mb-4">Use single brackets for a Series, double brackets for a DataFrame.</p>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>series_obj = df['Name']        # Returns Series
+dataframe_obj = df[['Name']]   # Returns DataFrame with 1 column
+subset = df[['Name', 'Age']]   # Returns DataFrame with 2 columns</code></pre></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-2">Loc vs iLoc</h3>
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-200 dark:border-slate-700">
+                                    <th class="py-2">Method</th>
+                                    <th class="py-2">Description</th>
+                                    <th class="py-2">Example</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-slate-100 dark:border-slate-800">
+                                    <td class="py-2 font-mono text-indigo-600 dark:text-indigo-400">.loc[]</td>
+                                    <td class="py-2">Label-based</td>
+                                    <td class="py-2 font-mono">df.loc[row_label, 'col_name']</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 font-mono text-indigo-600 dark:text-indigo-400">.iloc[]</td>
+                                    <td class="py-2">Integer position-based</td>
+                                    <td class="py-2 font-mono">df.iloc[0, 1]</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="filtering-sorting" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">4. Filtering & Sorting</h2>
+                 <div class="space-y-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-2">Filtering & nlargest</h3>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code># Boolean Filtering
+high_earners = df[df['salary'] > 50000]
+
+# nlargest() - handy utility
+top_3 = df.nlargest(3, 'salary')
+# Equivalent to: df.sort_values('salary', ascending=False).head(3)</code></pre></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-2">Sorting</h3>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>df.sort_values('Age', ascending=False)
+df.sort_index(ascending=True)</code></pre></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="cleaning" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">5. Data Cleaning</h2>
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-2">Renaming Columns</h3>
+                        <p class="mb-4 text-sm text-slate-600 dark:text-slate-400">There is a subtle difference between renaming a DataFrame slice vs a Series.</p>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-indigo-600 dark:text-indigo-400 mb-2">DataFrame Rename</h4>
+                                <p class="text-xs mb-2">Use double brackets <code>[[]]</code>. Allows renaming multiple columns.</p>
+                                <div class="code-block text-xs"><pre><code># Returns DataFrame
+df[["salary"]].rename(
+    columns={"salary": "max_salary"}
+)</code></pre></div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-indigo-600 dark:text-indigo-400 mb-2">Series Rename</h4>
+                                <p class="text-xs mb-2">Use single brackets <code>[]</code>. Renames the Series itself.</p>
+                                <div class="code-block text-xs"><pre><code># Returns Series
+df["salary"].rename("SecondHighestSalary")</code></pre></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-2">Handling Nulls</h3>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code>df.fillna('0', inplace=True)
+df.dropna(inplace=True)
+df.drop_duplicates(inplace=True)</code></pre></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="combining" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">6. Combining DataFrames</h2>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                    <h3 class="text-xl font-semibold mb-2">Merge (SQL Join)</h3>
+                    <div class="code-block"><button class="copy-btn">Copy</button><pre><code># how: 'inner', 'outer', 'left', 'right', 'cross'
+df.merge(df2, on='id', how='inner')</code></pre></div>
+                </div>
+            </section>
+
+            <section id="stats" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">7. Statistical Methods</h2>
+                 <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                    <p class="mb-4">Common aggregations: <code>.mean()</code>, <code>.median()</code>, <code>.sum()</code>, <code>.min()</code>, <code>.max()</code>, <code>.std()</code>.</p>
+                    <div class="code-block"><button class="copy-btn">Copy</button><pre><code># Max value of a specific column
+max_sal = employee["salary"].max()
+
+print("mean=", df.mean(numeric_only=True))</code></pre></div>
+                </div>
+            </section>
+
+            <section id="adv-grouping" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">8. Advanced Grouping</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-amber-50 dark:bg-amber-900/20 p-6 rounded-lg border border-amber-200 dark:border-amber-800">
+                        <h3 class="text-xl font-bold mb-4 text-amber-800 dark:text-amber-200">The <code>value_counts()</code> & MultiIndex behavior</h3>
+                        <p class="mb-4">When you run:</p>
+                        <div class="code-block mb-4"><pre><code>reactions.groupby('user_id')['reaction'].value_counts()</code></pre></div>
+                        <p class="mb-2">The result is a Series with a <strong>MultiIndex</strong> (Hierarchical Index).</p>
+                        <ul class="list-disc list-inside mb-4 space-y-1 ml-2 text-sm">
+                            <li><strong>Index Levels:</strong> <code>user_id</code> (from groupby) and <code>reaction</code> (from value_counts).</li>
+                            <li><strong>Values:</strong> The count of each reaction per user.</li>
+                        </ul>
+                        <div class="output-block mb-4">Index (MultiIndex)        Values
+--------------------------------
+user_id  reaction
+1        like              3
+         love              1
+2        sad               4</div>
+                        
+                        <h4 class="font-bold text-lg mt-6 mb-2 text-amber-800 dark:text-amber-200">Resetting the Index</h4>
+                        <p class="mb-2">When you call <code>.reset_index()</code>, pandas follows these rules:</p>
+                        <ol class="list-decimal list-inside space-y-2 text-sm ml-2">
+                            <li>Each <strong>index level</strong> becomes a <strong>column</strong>.</li>
+                            <li>The <strong>Series values</strong> become a <strong>column</strong>.</li>
+                            <li>If the Series values are unnamed, they get a default name (like <code>0</code> or <code>count</code>).</li>
+                        </ol>
+                        
+                        <div class="mt-4 code-block"><pre><code># Naming the count column explicitly
+(reactions
+ .groupby('user_id')['reaction']
+ .value_counts()
+ .rename('count')
+ .reset_index())</code></pre></div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-2">Groupby Transform</h3>
+                        <p class="mb-4 text-sm"><code>transform()</code> returns a Series with the <strong>same length as the original dataframe</strong>. This is crucial for appending aggregate stats back to the original rows.</p>
+                        
+                        <div class="code-block mb-4"><button class="copy-btn">Copy</button><pre><code>df.groupby("Date")["Data"].transform("sum")
+# Returns: 55, 108, 66... (aligned with original rows)</code></pre></div>
+
+                        <h4 class="font-semibold mt-4 mb-2">Common Transform Functions</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                            <div class="p-3 bg-slate-100 dark:bg-slate-800 rounded">
+                                <code class="text-indigo-600 dark:text-indigo-400">transform('size')</code>
+                                <p class="mt-1 text-xs">Counts rows (includes NaN). <span class="font-bold text-green-600">Best for row counts.</span></p>
+                            </div>
+                            <div class="p-3 bg-slate-100 dark:bg-slate-800 rounded">
+                                <code class="text-indigo-600 dark:text-indigo-400">transform(len)</code>
+                                <p class="mt-1 text-xs">Counts rows (includes NaN).</p>
+                            </div>
+                            <div class="p-3 bg-slate-100 dark:bg-slate-800 rounded">
+                                <code class="text-indigo-600 dark:text-indigo-400">transform('count')</code>
+                                <p class="mt-1 text-xs">Counts non-null values only.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="window-funcs" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">9. Window Functions & Ranking</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-4">Cumulative & Shifts</h3>
+                        <div class="code-block"><button class="copy-btn">Copy</button><pre><code># Running Total
+df['running_sum'] = df.groupby('user_id')['amount'].cumsum()
+
+# Running Max
+df['running_max'] = df.groupby('user_id')['amount'].cummax()
+
+# Shift (Previous/Next Row)
+df['prev'] = df.groupby('user_id')['amount'].shift(1)  # Previous value
+df['next'] = df.groupby('user_id')['amount'].shift(-1) # Next value</code></pre></div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-xl font-semibold mb-4">Ranking Methods</h3>
+                        <p class="mb-4 text-sm">Different methods handle ties differently.</p>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-indigo-600 dark:text-indigo-400 mb-2">Method: 'dense'</h4>
+                                <p class="text-xs mb-2">No gaps in ranking. (e.g., 1, 2, 2, 3)</p>
+                                <div class="code-block text-xs"><pre><code>df.groupby('user')['score'].rank(
+    method='dense', 
+    ascending=False
+)</code></pre></div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-indigo-600 dark:text-indigo-400 mb-2">Method: 'first'</h4>
+                                <p class="text-xs mb-2">Ties broken by index order. (e.g., 1, 2, 3, 4)</p>
+                                <div class="code-block text-xs"><pre><code>df.groupby('user')['score'].rank(
+    method='first', 
+    ascending=False
+)</code></pre></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             <section id="matplotlib" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">10. Matplotlib Basics</h2>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800">
+                    <p class="mb-4">The standard plotting library for Python.</p>
+                    <div class="code-block"><button class="copy-btn">Copy</button><pre><code>import matplotlib.pyplot as plt
+
+x = [1, 2, 3, 4]
+y = [10, 20, 25, 30]
+
+# Create a figure and axis
+fig, ax = plt.subplots(figsize=(10, 6))
+
+# Plot data
+ax.plot(x, y, label='Growth', color='blue', marker='o')
+
+# Customize
+ax.set_title('Basic Line Plot')
+ax.set_xlabel('Time')
+ax.set_ylabel('Value')
+ax.legend()
+ax.grid(True)
+
+plt.show()</code></pre></div>
+                </div>
+            </section>
+
+            <section id="my-notebook" class="content-section">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-slate-900 dark:text-white">My Personal Notebook</h2>
+                    <button id="save-notes-btn" class="px-4 py-2 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 transition shadow-sm">Save Notes</button>
+                </div>
+                
+                <div class="bg-white dark:bg-slate-900/50 rounded-lg shadow-sm border border-slate-100 dark:border-slate-800 p-1">
+                    <textarea id="global-notes" class="w-full h-[70vh] p-6 bg-transparent border-none resize-none focus:ring-0 text-slate-700 dark:text-slate-300 font-mono leading-relaxed" placeholder="Type your personal notes here..."></textarea>
+                </div>
+                <div id="save-feedback" class="mt-2 text-right text-sm text-green-600 dark:text-green-400 h-6"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('#sidebar-nav .nav-link');
+            const contentSections = document.querySelectorAll('main > .content-section');
+            const themeToggleButton = document.getElementById('theme-toggle');
+            const lightIcon = document.getElementById('theme-icon-light');
+            const darkIcon = document.getElementById('theme-icon-dark');
+            const saveBtn = document.getElementById('save-notes-btn');
+            const notesArea = document.getElementById('global-notes');
+            const feedback = document.getElementById('save-feedback');
+
+            // --- Theme Logic ---
+            function updateThemeIcons() {
+                if (document.documentElement.classList.contains('dark')) {
+                    lightIcon.classList.remove('hidden');
+                    darkIcon.classList.add('hidden');
+                } else {
+                    lightIcon.classList.add('hidden');
+                    darkIcon.classList.remove('hidden');
+                }
+            }
+            updateThemeIcons();
+            themeToggleButton.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+                updateThemeIcons();
+            });
+
+            // --- Navigation Logic ---
+            function setActiveSection(targetId) {
+                // Update Nav UI
+                navLinks.forEach(link => {
+                    const isActive = link.dataset.target === targetId;
+                    link.classList.toggle('active', isActive);
+                    // Handle specific coloring for text vs bg
+                    if(isActive) {
+                        link.classList.remove('text-slate-700', 'dark:text-slate-300');
+                        link.classList.add('text-indigo-700', 'dark:text-indigo-300', 'bg-slate-100', 'dark:bg-slate-800');
+                    } else {
+                        link.classList.add('text-slate-700', 'dark:text-slate-300');
+                        link.classList.remove('text-indigo-700', 'dark:text-indigo-300', 'bg-slate-100', 'dark:bg-slate-800');
+                    }
+                });
+                
+                // Update Content UI
+                contentSections.forEach(section => {
+                    section.classList.toggle('active', section.id === targetId);
+                });
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    setActiveSection(e.currentTarget.dataset.target);
+                });
+            });
+
+            // --- Copy Button Logic ---
+            document.querySelectorAll('.copy-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    // Find the code block text
+                    const code = e.target.nextElementSibling.innerText;
+                    navigator.clipboard.writeText(code).then(() => {
+                        const originalText = e.target.textContent;
+                        e.target.textContent = 'Copied!';
+                        e.target.classList.add('bg-green-600', 'text-white');
+                        setTimeout(() => { 
+                            e.target.textContent = originalText; 
+                            e.target.classList.remove('bg-green-600', 'text-white');
+                        }, 2000);
+                    });
+                });
+            });
+
+            // --- Notebook Logic (Centralized) ---
+            // Load saved notes
+            const savedNotes = localStorage.getItem('global_pandas_notes');
+            if (savedNotes) {
+                notesArea.value = savedNotes;
+            }
+
+            saveBtn.addEventListener('click', () => {
+                const notes = notesArea.value;
+                localStorage.setItem('global_pandas_notes', notes);
+                
+                feedback.textContent = 'Notes saved successfully!';
+                setTimeout(() => { feedback.textContent = ''; }, 2000);
+            });
+            
+            // Auto-save every 30 seconds as a backup
+            setInterval(() => {
+                if(notesArea.value !== localStorage.getItem('global_pandas_notes')) {
+                    localStorage.setItem('global_pandas_notes', notesArea.value);
+                }
+            }, 30000);
+        });
+    </script>
+</body>
+</html>

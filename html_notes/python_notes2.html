@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Python OOP & Data Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Set theme on initial load
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .code-block {
+            background-color: #1e293b; /* slate-800 */
+            color: #e2e8f0; /* slate-200 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            position: relative;
+            overflow-x: auto;
+            height: 100%; /* Ensure full height for layout */
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #475569; /* slate-600 */
+            color: #f8fafc; /* slate-50 */
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: background-color 0.2s;
+            z-index: 10;
+        }
+        .copy-btn:hover { background-color: #64748b; /* slate-500 */ }
+        .nav-link { transition: all 0.2s; }
+        .nav-link.active {
+            background-color: #e2e8f0; /* slate-200 */
+            color: #0f172a; /* slate-900 */
+            font-weight: 600;
+        }
+        .dark .nav-link.active {
+            background-color: #334155; /* slate-700 */
+            color: #f8fafc; /* slate-50 */
+        }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+        .diagram-box {
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .diagram-box.active {
+            border-color: #6366f1; /* indigo-500 */
+            background-color: #e0e7ff; /* indigo-100 */
+            transform: scale(1.05);
+        }
+        .dark .diagram-box.active { background-color: #3730a3; /* indigo-800 */ }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        table th, table td { border-bottom: 1px solid #e2e8f0; }
+        .dark table th, .dark table td { border-color: #334155; }
+        @media (min-width: 768px) { .chart-container { height: 400px; } }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+
+    <div class="flex h-screen">
+        <aside class="w-64 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex-shrink-0 flex flex-col">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Python OOP</h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Interactive Notes</p>
+                </div>
+                 <button id="theme-toggle" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500">
+                    <svg id="theme-icon-light" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    <svg id="theme-icon-dark" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 10.607a1 1 0 011.414 0l.707-.707a1 1 0 111.414 1.414l-.707.707a1 1 0 01-1.414 0zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z"></path></svg>
+                </button>
+            </div>
+            <nav id="sidebar-nav" class="p-2 flex flex-col space-y-1 flex-grow overflow-y-auto text-sm">
+                <a href="#" class="nav-link active px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="classes">1. Classes & Objects</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="inheritance">2. Inheritance</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="polymorphism">3. Polymorphism</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="encapsulation">4. Encapsulation</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="abstraction">5. Abstraction</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="methods">6. Method Types</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="special-methods">7. Special Methods</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="modifiers">8. Modifiers & Keywords</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="list-methods">9. List Methods</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="exceptions">10. Exception Handling</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="files">11. File Handling</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="json-handling">12. JSON Handling</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="iterators">13. Iterators & Generators</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="async">14. Asynchronous</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="tips">15. Tricks & Algos</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" data-target="sql-db">16. SQL & Database</a>
+                <a href="#" class="nav-link px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 text-indigo-600 dark:text-indigo-400 font-bold" data-target="my-notes">★ My Notes</a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-8 lg:p-10 overflow-y-auto">
+            
+            <section id="classes" class="content-section active">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">1. Classes & Objects</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">The fundamental blueprint of Object-Oriented Programming.</p>
+                
+                <div class="bg-indigo-50 dark:bg-indigo-900/30 border-l-4 border-indigo-500 p-4 mb-6 rounded-r-lg">
+                    <h3 class="font-bold text-indigo-700 dark:text-indigo-300">🧠 Mental Model: The Cookie Cutter</h3>
+                    <p class="text-sm text-slate-700 dark:text-slate-300 mt-1">
+                        Think of a <strong>Class</strong> as a <em>Cookie Cutter</em> and <strong>Objects</strong> as the <em>Cookies</em>. 
+                        The cutter (Class) defines the shape and rules. You can make infinite cookies (Objects) from one cutter. 
+                        Each cookie is distinct (has its own sprinkles/data), but they all follow the same structure.  <br>
+                        Object-oriented programming (OOP) is a programming paradigm based on objects. Class is Blueprint and Object is instance of class which holds data. 
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-4 text-slate-800 dark:text-slate-100">Key Terminology</h3>
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex flex-col">
+                                <span class="font-bold text-indigo-600 dark:text-indigo-400">Class</span>
+                                <span class="text-slate-600 dark:text-slate-400">The blueprint/template (e.g., `Dog`). logic lives here.</span>
+                            </li>
+                            <li class="flex flex-col">
+                                <span class="font-bold text-indigo-600 dark:text-indigo-400">Object (Instance)</span>
+                                <span class="text-slate-600 dark:text-slate-400">A living entity created from the class (e.g., `my_dog`). Data lives here.</span>
+                            </li>
+                            <li class="flex flex-col">
+                                <span class="font-bold text-indigo-600 dark:text-indigo-400">self</span>
+                                <span class="text-slate-600 dark:text-slate-400">A reference to the <em>current</em> object. It tells Python "Use <em>this specific</em> cookie's data, not the other one's."</span>
+                            </li>
+                            <li class="flex flex-col">
+                                <span class="font-bold text-indigo-600 dark:text-indigo-400">__init__</span>
+                                <span class="text-slate-600 dark:text-slate-400">The Initializer. Runs automatically when a new object is created to set up initial attributes.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                         <h3 class="text-xl font-semibold mb-4 text-slate-800 dark:text-slate-100">Code Structure</h3>
+                        <div class="code-block h-full">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>class Dog:
+    # Class Variable (Shared by all dogs)
+    species = "Canine" 
+
+    def __init__(self, name, age):
+        # Instance Variables (Unique to this dog)
+        self.name = name 
+        self.age = age   
+
+    def bark(self):
+        # 'self.name' ensures we use THIS dog's name
+        return f"{self.name} says Woof!"
+
+# Creating Objects (Instantiation)
+dog1 = Dog("Buddy", 5)
+dog2 = Dog("Rex", 3)
+
+print(dog1.name)  # Buddy
+print(dog2.name)  # Rex (Different data, same code)</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="inheritance" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">2. Inheritance & MRO</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Don't Repeat Yourself (DRY). Inheritance allows child classes to adopt behaviors from parents.</p>
+                
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm mb-6">
+                    <div id="inheritance-diagram" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center mb-6">
+                        <div class="diagram-box active p-4 bg-slate-50 dark:bg-slate-800 rounded-lg" data-target="single">
+                            <h4 class="font-semibold">Single</h4>
+                            <p class="text-xs text-slate-500">One Parent → One Child</p>
+                        </div>
+                        <div class="diagram-box p-4 bg-slate-50 dark:bg-slate-800 rounded-lg" data-target="multilevel">
+                            <h4 class="font-semibold">Multilevel</h4>
+                            <p class="text-xs text-slate-500">Grandparent → Parent → Child</p>
+                        </div>
+                        <div class="diagram-box p-4 bg-slate-50 dark:bg-slate-800 rounded-lg" data-target="multiple">
+                            <h4 class="font-semibold">Multiple</h4>
+                            <p class="text-xs text-slate-500">Mom & Dad → Child</p>
+                        </div>
+                    </div>
+
+                    <div id="inheritance-content">
+                        <div data-id="single" class="content-section active">
+                            <h3 class="text-xl font-semibold mb-2">Single Inheritance</h3>
+                            <p class="text-sm mb-2 text-slate-500">The `Labrador` gets access to everything inside `Dog`.</p>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+                                <pre><code>class Dog:
+    def speak(self):
+        return "Woof"
+
+class Labrador(Dog): 
+    def fetch(self):
+        return "I have the stick!"
+
+lab = Labrador()
+print(lab.speak()) # Woof (Inherited)
+print(lab.fetch()) # I have the stick! (Own)</code></pre>
+                            </div>
+                        </div>
+                        <div data-id="multilevel" class="content-section">
+                            <h3 class="text-xl font-semibold mb-2">Multilevel Inheritance</h3>
+                             <p class="text-sm mb-2 text-slate-500">Chain of command. `GuideDog` has features of `Labrador` AND `Dog`.</p>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+                                <pre><code>class GuideDog(Labrador):
+    def guide(self):
+        print(f"Guiding safely...")
+
+gd = GuideDog()
+gd.speak() # From Dog (Grandparent)
+gd.fetch() # From Labrador (Parent)</code></pre>
+                            </div>
+                        </div>
+                        <div data-id="multiple" class="content-section">
+                            <h3 class="text-xl font-semibold mb-2">Multiple Inheritance & MRO</h3>
+                             <div class="p-3 mb-3 bg-yellow-50 dark:bg-yellow-900/20 text-xs border border-yellow-200 dark:border-yellow-700 rounded text-yellow-800 dark:text-yellow-200">
+                                <strong>MRO (Method Resolution Order):</strong> Python looks for methods from left to right. If both parents have the same method, the one listed first wins.
+                            </div>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+                                <pre><code>class Worker:
+    def work(self): print("Working hard")
+
+class Gamer:
+    def play(self): print("Playing hard")
+
+# Inherits from both
+class Developer(Worker, Gamer):
+    pass
+
+dev = Developer()
+dev.work()
+dev.play()</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="polymorphism" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">3. Polymorphism</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">"Many Forms". The ability of different objects to respond to the same function call in their own way.</p>
+                
+                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2 text-indigo-600 dark:text-indigo-400">1. Duck Typing (Implicit)</h3>
+                        <p class="mb-4 text-sm">Python's philosophy: <em>"If it walks like a duck and quacks like a duck, it's a duck."</em> We don't care about the type, only that it has the method.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>class Car:
+    def move(self): print("Drive")
+
+class Boat:
+    def move(self): print("Sail")
+
+def start_trip(vehicle):
+    vehicle.move() # Doesn't care if Car or Boat
+
+start_trip(Car())  # Drive
+start_trip(Boat()) # Sail</code></pre>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2 text-indigo-600 dark:text-indigo-400">2. Method Overriding</h3>
+                        <p class="mb-4 text-sm">A child class provides a specific implementation of a method that is already provided by its parent.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>class Animal:
+    def speak(self): print("...")
+
+class Dog(Animal):
+    def speak(self): print("Woof") # Override
+
+class Cat(Animal):
+    def speak(self): print("Meow") # Override</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 bg-slate-100 dark:bg-slate-800 p-4 rounded-lg">
+                    <h4 class="font-semibold text-sm mb-2">Note on Method Overloading</h4>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                        Python <strong>does not</strong> support traditional Method Overloading (multiple methods with same name but different arguments) like Java/C++. 
+                        Instead, we use <strong>default arguments</strong> (e.g., `def add(a, b=0):`) or `*args`.
+                    </p>
+                </div>
+            </section>
+
+            <section id="encapsulation" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">4. Encapsulation & Properties</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Restricting access to methods and variables to prevent direct modification. Protecting the data.</p>
+                
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-4">Access Modifiers</h3>
+                        <ul class="space-y-4 mb-6 text-sm">
+                            <li class="flex items-start">
+                                <span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded dark:bg-green-900 dark:text-green-300">Public</span>
+                                <span><code>self.name</code> - Accessible from anywhere.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="bg-yellow-100 text-yellow-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded dark:bg-yellow-900 dark:text-yellow-300">Protected</span>
+                                <span><code>self._name</code> - Indication to other devs: "Internal use only".</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded dark:bg-red-900 dark:text-red-300">Private</span>
+                                <span><code>self.__name</code> - Harder to access. Python mangles the name to `_Class__name`.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-4">The Pythonic Way: @property</h3>
+                        <p class="text-sm mb-4 text-slate-600 dark:text-slate-400">Don't use `get_age()` and `set_age()`. Use decorators to control access naturally.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>class Employee:
+    def __init__(self, salary):
+        self._salary = salary  # Protected
+
+    @property
+    def salary(self):          # Getter
+        return self._salary
+
+    @salary.setter
+    def salary(self, value):   # Setter
+        if value < 0:
+            print("Salary cannot be negative!")
+        else:
+            self._salary = value
+
+emp = Employee(50000)
+emp.salary = -1000  # Triggers logic: "Salary cannot be negative!"
+print(emp.salary)   # Accessed like a variable, not a function()</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="abstraction" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">5. Abstraction</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Hiding complexity and enforcing a structure. Abstraction acts as a "Contract" for child classes.</p>
+                
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <div class="flex items-center mb-4 p-4 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                        <div class="text-2xl mr-4">📜</div>
+                        <div>
+                            <h4 class="font-bold">The Contract</h4>
+                            <p class="text-sm text-slate-600 dark:text-slate-400">
+                                Abstract classes cannot be instantiated. They only exist to force subclasses to implement specific methods.
+                            </p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mb-4">Using `abc` (Abstract Base Classes)</h3>
+                    <div class="code-block">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code>from abc import ABC, abstractmethod
+
+class PaymentGateway(ABC):
+    @abstractmethod
+    def pay(self, amount):
+        pass  # No logic here, just the rule
+
+class PayPal(PaymentGateway):
+    def pay(self, amount):
+        print(f"Paying ${amount} via PayPal")
+
+class Stripe(PaymentGateway):
+    def pay(self, amount):
+        print(f"Paying ${amount} via Stripe")
+
+# p = PaymentGateway() # ❌ Error! Cannot create object of abstract class
+p = PayPal()           # ✅ OK
+p.pay(100)</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="methods" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">6. Method Types</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Understanding the key ways to define methods and their specific roles.</p>
+                
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm mb-6">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800">
+                                    <th class="p-3">Method Type</th>
+                                    <th class="p-3">Uses Object</th>
+                                    <th class="p-3">Uses Class</th>
+                                    <th class="p-3">Purpose</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b dark:border-slate-700">
+                                    <td class="p-3 font-semibold text-indigo-600 dark:text-indigo-400">Instance</td>
+                                    <td class="p-3">✅</td>
+                                    <td class="p-3">❌</td>
+                                    <td class="p-3">Object behavior (standard)</td>
+                                </tr>
+                                <tr class="border-b dark:border-slate-700">
+                                    <td class="p-3 font-semibold text-indigo-600 dark:text-indigo-400">Class</td>
+                                    <td class="p-3">❌</td>
+                                    <td class="p-3">✅</td>
+                                    <td class="p-3">Class-level logic</td>
+                                </tr>
+                                <tr class="border-b dark:border-slate-700">
+                                    <td class="p-3 font-semibold text-indigo-600 dark:text-indigo-400">Static</td>
+                                    <td class="p-3">❌</td>
+                                    <td class="p-3">❌</td>
+                                    <td class="p-3">Utility function</td>
+                                </tr>
+                                <tr class="border-b dark:border-slate-700">
+                                    <td class="p-3 font-semibold text-indigo-600 dark:text-indigo-400">Constructor</td>
+                                    <td class="p-3">✅</td>
+                                    <td class="p-3">❌</td>
+                                    <td class="p-3">Initialize object</td>
+                                </tr>
+                                <tr class="border-b dark:border-slate-700">
+                                    <td class="p-3 font-semibold text-indigo-600 dark:text-indigo-400">Destructor</td>
+                                    <td class="p-3">❌</td>
+                                    <td class="p-3">❌</td>
+                                    <td class="p-3">Cleanup</td>
+                                </tr>
+                                <tr class="border-b dark:border-slate-700">
+                                    <td class="p-3 font-semibold text-indigo-600 dark:text-indigo-400">Getter/Setter</td>
+                                    <td class="p-3">✅</td>
+                                    <td class="p-3">❌</td>
+                                    <td class="p-3">Encapsulation</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-indigo-600 dark:text-indigo-400">Abstract</td>
+                                    <td class="p-3">❌</td>
+                                    <td class="p-3">❌</td>
+                                    <td class="p-3">Force implementation</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-semibold mb-4">Comparison in Action</h3>
+                    <div class="code-block">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code>class Pizza:
+    def __init__(self, toppings):
+        self.toppings = toppings
+
+    # 1. Instance Method (Needs 'self' to access specific pizza toppings)
+    def describe(self):
+        return f"Pizza with {self.toppings}"
+
+    # 2. Class Method (Factory - creates objects in a specific way)
+    @classmethod
+    def margherita(cls):
+        # returns cls(["cheese", "tomato"]) -> Pizza(["cheese", "tomato"])
+        return cls(["cheese", "tomato"]) 
+
+    # 3. Static Method (Utility - just logic, doesn't need self or cls)
+    @staticmethod
+    def is_valid_size(size):
+        return size in ['S', 'M', 'L']
+
+# Usage
+p1 = Pizza(['mushrooms'])       # Standard Init
+p2 = Pizza.margherita()         # Class Method (Factory)
+
+print(p1.describe())            # Instance Method
+print(Pizza.is_valid_size('X')) # Static Method (False)</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="special-methods" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">7. Special (Magic) Methods</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">"Dunder" (Double UNDERscore) methods allow objects to behave like built-in types (e.g., adding them, printing them).</p>
+
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm mb-6">
+                    <h3 class="text-xl font-semibold mb-4">Lifecycle Methods (Constructor & Destructor)</h3>
+                    <div class="code-block">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code>class FileHandler:
+    # 1. Constructor: Runs when object is created
+    def __init__(self, filename):
+        print(f"Opening {filename}...")
+        self.filename = filename
+
+    # 2. Destructor: Runs when object is deleted/garbage collected
+    def __del__(self):
+        print(f"Closing {self.filename} and cleaning up memory.")
+
+# Creating object -> calls __init__
+f = FileHandler("data.txt") 
+
+# Deleting object -> calls __del__
+del f </code></pre>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-4">Representation</h3>
+                        <p class="text-sm mb-4 text-slate-600 dark:text-slate-400">Control how your object looks when printed.</p>
+                        <ul class="space-y-3">
+                            <li class="p-3 bg-slate-50 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                                <code class="font-bold text-indigo-600 dark:text-indigo-400">__str__(self)</code>
+                                <div class="text-sm mt-1">For End Users. Called by <code>print(obj)</code> or <code>str(obj)</code>. Should be readable.</div>
+                            </li>
+                            <li class="p-3 bg-slate-50 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+                                <code class="font-bold text-indigo-600 dark:text-indigo-400">__repr__(self)</code>
+                                <div class="text-sm mt-1">For Developers. Called by debugger/console. Should be unambiguous (e.g., `Dog(name='Buddy')`).</div>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                         <h3 class="text-xl font-semibold mb-4">Operator Overloading</h3>
+                         <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>class Vector:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    # Allows usage of '+' sign
+    def __add__(self, other):
+        return Vector(self.x + other.x, self.y + other.y)
+
+    def __str__(self):
+        return f"({self.x}, {self.y})"
+
+v1 = Vector(2, 4)
+v2 = Vector(1, 2)
+v3 = v1 + v2  # Calls v1.__add__(v2)
+print(v3)     # Output: (3, 6)</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-semibold mb-4">Common Magic Methods Cheat Sheet</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800">
+                                    <th class="p-3">Method</th>
+                                    <th class="p-3">Triggered By</th>
+                                    <th class="p-3">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">__init__</td><td class="p-3"><code>obj = Class()</code></td><td class="p-3">Constructor</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">__del__</td><td class="p-3"><code>del obj</code></td><td class="p-3">Destructor (Cleanup)</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">__iter__</td><td class="p-3"><code>for x in obj</code></td><td class="p-3">Return iterator object</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">__len__</td><td class="p-3"><code>len(obj)</code></td><td class="p-3">Returns length of object</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">__getitem__</td><td class="p-3"><code>obj[key]</code></td><td class="p-3">Accessing via index/key</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">__call__</td><td class="p-3"><code>obj()</code></td><td class="p-3">Makes the object callable like a function</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono">__eq__</td><td class="p-3"><code>obj1 == obj2</code></td><td class="p-3">Equality check</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="modifiers" class="content-section">
+                 <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">8. Modifiers & Keywords</h2>
+                 <p class="mb-6 text-slate-600 dark:text-slate-400">Essential Python keywords for scope, flow control, and debugging.</p>
+
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <input type="text" id="modifier-search" placeholder="Search modifiers..." class="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-md mb-4 bg-white dark:bg-slate-800">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left mb-6">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800">
+                                    <th class="p-3">Keyword</th>
+                                    <th class="p-3">Description</th>
+                                    <th class="p-3">Example Snippet</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modifier-table-body">
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold font-mono">global</td><td class="p-3">Declares a variable inside a function is the global one.</td><td class="p-3 font-mono text-xs">global x; x = 10</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold font-mono">nonlocal</td><td class="p-3">Refers to variable in nearest enclosing scope.</td><td class="p-3 font-mono text-xs">nonlocal x; x = 5</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold font-mono">lambda</td><td class="p-3">Creates a small, anonymous inline function.</td><td class="p-3 font-mono text-xs">lambda x: x * 2</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold font-mono">assert</td><td class="p-3">Debug tool. Raises error if condition is False.</td><td class="p-3 font-mono text-xs">assert age >= 0</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold font-mono">yield</td><td class="p-3">Pauses a function and returns a value (Generator).</td><td class="p-3 font-mono text-xs">yield i</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold font-mono">is</td><td class="p-3">Checks <strong>identity</strong> (same memory location).</td><td class="p-3 font-mono text-xs">x is None</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold font-mono">del</td><td class="p-3">Deletes a reference to an object.</td><td class="p-3 font-mono text-xs">del my_list[0]</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold font-mono">pass</td><td class="p-3">Null operation. Used as a placeholder.</td><td class="p-3 font-mono text-xs">def empty(): pass</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">Anonymous Functions (`lambda`)</h3>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+                                <pre><code># Standard Function
+def add(a, b):
+    return a + b
+
+# Lambda Equivalent
+# syntax: lambda args: expression
+add_l = lambda a, b: a + b
+
+print(add_l(5, 3)) # 8
+
+# Common use: sorting by key
+pairs = [(1, 'one'), (3, 'three'), (2, 'two')]
+pairs.sort(key=lambda x: x[1]) # Sort by name
+# [(1, 'one'), (3, 'three'), (2, 'two')]</code></pre>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">Scope (`global` vs `nonlocal`)</h3>
+                            <div class="code-block">
+                                <button class="copy-btn">Copy</button>
+                                <pre><code>x = 0  # Global
+
+def outer():
+    x = 10  # Enclosing
+
+    def inner():
+        nonlocal x # Modifies 'outer' x
+        x = 20
+        
+    def inner_global():
+        global x   # Modifies 'Global' x
+        x = 99
+
+    inner()
+    print("Outer:", x)  # 20
+    inner_global()
+    
+outer()
+print("Global:", x)     # 99</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="list-methods" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">9. List Methods</h2>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <input type="text" id="list-method-search" placeholder="Search methods..." class="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-md mb-4 bg-white dark:bg-slate-800">
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800">
+                                    <th class="p-3">Method</th>
+                                    <th class="p-3">Description</th>
+                                    <th class="p-3">Snippet</th>
+                                </tr>
+                            </thead>
+                            <tbody id="list-method-table-body">
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">append()</td><td class="p-3">Add element at end</td><td class="p-3 font-mono text-xs">lst.append(5)</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">extend()</td><td class="p-3">Add elements of another list to end</td><td class="p-3 font-mono text-xs">lst.extend([1,2])</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">insert()</td><td class="p-3">Insert element at specific index</td><td class="p-3 font-mono text-xs">lst.insert(1, "A")</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">remove()</td><td class="p-3">Remove first occurrence of value</td><td class="p-3 font-mono text-xs">lst.remove("A")</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">pop()</td><td class="p-3">Remove & return element at index</td><td class="p-3 font-mono text-xs">lst.pop(2)</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">clear()</td><td class="p-3">Remove all elements</td><td class="p-3 font-mono text-xs">lst.clear()</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">index()</td><td class="p-3">Returns index of value</td><td class="p-3 font-mono text-xs">lst.index(5)</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">count()</td><td class="p-3">Count occurrences of value</td><td class="p-3 font-mono text-xs">lst.count(5)</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">sort()</td><td class="p-3">Sorts the list (in-place)</td><td class="p-3 font-mono text-xs">lst.sort()</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">reverse()</td><td class="p-3">Reverses list (in-place)</td><td class="p-3 font-mono text-xs">lst.reverse()</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">copy()</td><td class="p-3">Returns a shallow copy</td><td class="p-3 font-mono text-xs">new = lst.copy()</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="code-block">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code>fruits = ['apple', 'banana', 'cherry']
+
+# Adding
+fruits.append('date')         # ['apple', 'banana', 'cherry', 'date']
+fruits.insert(1, 'blueberry') # ['apple', 'blueberry', 'banana', 'cherry', 'date']
+
+# Removing
+fruits.remove('banana')       # Removes first 'banana'
+last = fruits.pop()           # Removes 'date', returns it
+fruits.pop(0)                 # Removes 'apple' at index 0
+
+# Info
+print(fruits.index('cherry')) # Get index
+print(fruits.count('cherry')) # How many 'cherry'?
+
+# Ordering
+fruits.sort()                 # Alphabetical sort
+fruits.reverse()              # Reverse order</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="exceptions" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">10. Exception Handling</h2>
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-4">The Logic Block</h3>
+                        <div class="overflow-x-auto mb-4">
+                            <table class="w-full text-left">
+                                <thead><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-3">Block</th><th class="p-3">Purpose</th></tr></thead>
+                                <tbody>
+                                    <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">try</td><td class="p-3">Code that may raise error</td></tr>
+                                    <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">except</td><td class="p-3">Handles the error</td></tr>
+                                    <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">else</td><td class="p-3">Runs only if <strong>no error</strong> occurs</td></tr>
+                                    <tr><td class="p-3 font-semibold">finally</td><td class="p-3">Runs <strong>no matter what</strong> (cleanup)</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>try:
+    risky_code()
+except Exception as e:
+    print("Some error occurred:", e)
+else:
+    print("Success!")
+finally:
+    print("Done.")</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="files" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">11. File Handling</h2>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm mb-6">
+                    <h3 class="text-xl font-semibold mb-4">File Modes & Writing</h3>
+                    <div class="overflow-x-auto mb-4">
+                        <table class="w-full text-left mb-6">
+                            <thead><tr class="bg-slate-100 dark:bg-slate-800"><th class="p-3">Mode</th><th class="p-3">Description</th></tr></thead>
+                            <tbody>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono font-bold">'r'</td><td class="p-3">Read (Default). Error if file missing.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono font-bold">'w'</td><td class="p-3">Write. Creates new file. <strong>Overwrites</strong> existing content.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono font-bold">'a'</td><td class="p-3">Append. Creates new file. Adds to end of existing content.</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono font-bold">'x'</td><td class="p-3">Create. Error if file already exists.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mb-2">The `with` statement</h3>
+                    <p class="mb-4">Creates a context manager. Ensures file is closed automatically.</p>
+                    <div class="code-block"><button class="copy-btn">Copy</button><pre><code># 1. Writing (Overwrites)
+with open("demofile.txt", "w") as f:
+    f.write("Hello World!")
+
+# 2. Appending (Adds to end)
+with open("demofile.txt", "a") as f:
+    f.write("\nThis is a new line.")
+
+# 3. Reading
+with open("demofile.txt", "r") as f:
+    print(f.read())</code></pre></div>
+                </div>
+            </section>
+
+            <section id="json-handling" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">12. JSON Handling</h2>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800">
+                                    <th class="p-3">Function</th>
+                                    <th class="p-3">Direction</th>
+                                    <th class="p-3">Type</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono text-indigo-600 dark:text-indigo-400">dump()</td><td class="p-3">Write</td><td class="p-3">Python Object → JSON File</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono text-indigo-600 dark:text-indigo-400">dumps()</td><td class="p-3">Convert</td><td class="p-3">Python Object → String</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-mono text-indigo-600 dark:text-indigo-400">load()</td><td class="p-3">Read</td><td class="p-3">JSON File → Python Object</td></tr>
+                                <tr><td class="p-3 font-mono text-indigo-600 dark:text-indigo-400">loads()</td><td class="p-3">Parse</td><td class="p-3">String → Python Object</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="mb-2 font-semibold">Useful Parameters:</p>
+                    <ul class="list-disc list-inside mb-4 text-sm text-slate-600 dark:text-slate-400">
+                        <li><code>indent=4</code>: Pretty print</li>
+                        <li><code>sort_keys=True</code>: Sort dictionary keys alphabetically</li>
+                    </ul>
+                    <div class="code-block">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code>import json
+
+# Data
+data = { "name": "John", "age": 30 }
+
+# 1. dumps() -> To String
+json_str = json.dumps(data, indent=4)
+print(json_str)
+
+# 2. loads() -> From String
+new_data = json.loads(json_str)
+print(new_data["name"])
+
+# 3. dump() -> To File
+with open("data.json", "w") as f:
+    json.dump(data, f, indent=4)
+
+# 4. load() -> From File
+with open("data.json", "r") as f:
+    file_data = json.load(f)</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="iterators" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">13. Iterators & Generators</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2">Iterators</h3>
+                        <p class="mb-4 text-sm">An object that contains a countable number of values. <br>Uses <code>__iter__()</code> and <code>__next__()</code>.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>nums = [1, 2, 3]
+
+# Create an iterator from a list
+it = iter(nums)
+
+print(next(it)) # 1
+print(next(it)) # 2
+print(next(it)) # 3
+# next(it) -> Raises StopIteration Error</code></pre>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2">Generators (`yield`)</h3>
+                        <p class="mb-4 text-sm">Produces values lazily (one at a time) to save memory.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>def my_range(n):
+    i = 0
+    while i < n:
+        yield i
+        i += 1
+
+# No list created in memory!
+for num in my_range(5):
+    print(num)</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="async" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">14. Asynchronous Python</h2>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <p class="mb-4">Using `async` and `await` to run tasks concurrently.</p>
+                    <div class="code-block">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code>import asyncio
+
+async def task1():
+    await asyncio.sleep(2)
+    print("Task 1 done")
+
+async def task2():
+    await asyncio.sleep(1)
+    print("Task 2 done")
+
+async def main():
+    await asyncio.gather(task1(), task2())
+
+asyncio.run(main())</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tips" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">15. Tricks, Algorithms & Structures</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2">Common Operations</h3>
+                        <ul class="space-y-2 text-sm font-mono text-slate-700 dark:text-slate-300">
+                            <li>positive // 13 <span class="text-slate-400"># Floor division</span></li>
+                            <li>digits[::-1] <span class="text-slate-400"># Reverse list/string</span></li>
+                            <li>s = s.strip() <span class="text-slate-400"># Remove whitespace</span></li>
+                            <li>string.upper() <span class="text-slate-400"># Uppercase</span></li>
+                            <li>mxp = a.index(max(a)) <span class="text-slate-400"># Index of max val</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2">Recursive Flatten</h3>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>def flatten(lst):
+    result = []
+    for i in lst:
+        if isinstance(i, list):
+            result.extend(flatten(i))
+        else:
+            result.append(i)
+    return result</code></pre>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2">Type Checking</h3>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>isinstance(x, int) # True/False
+isinstance(x, (int, float)) # Multiple types</code></pre>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-semibold mb-2">Deque (Double-ended Queue)</h3>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code>from collections import deque
+# start must be iterable
+q = deque(['A']) # Good
+# q = deque(5)   # Error (int not iterable)</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             <section id="sql-db" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">16. SQL & Database Optimization</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Notes on Database Indexing and Performance.</p>
+                
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm mb-6">
+                    <h3 class="text-xl font-semibold mb-4">Indexing Basics</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <tbody>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Purpose</td><td class="p-3">Speeds up data retrieval</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Best For</td><td class="p-3">WHERE, JOIN, ORDER BY columns</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Trade-off</td><td class="p-3">Faster reads, Slower writes</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-semibold mb-4">Index Types</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800">
+                                    <th class="p-3">Type</th>
+                                    <th class="p-3">Description</th>
+                                    <th class="p-3">Example</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b dark:border-slate-700">
+                                    <td class="p-3 font-semibold">B-Tree</td>
+                                    <td class="p-3">Default. Good for ranges (`>`, `<`)</td>
+                                    <td class="p-3 font-mono text-xs">CREATE INDEX idx_age ON users(age);</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold">Hash</td>
+                                    <td class="p-3">Fast for equality (`=`). No ranges.</td>
+                                    <td class="p-3 font-mono text-xs">...USING HASH(email);</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="my-notes" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">My Notes</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Use this space to write down your own thoughts. Notes are saved to your browser's Local Storage.</p>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <textarea id="notes-textarea" class="w-full h-48 p-3 border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="Start typing your notes here..."></textarea>
+                    <button id="save-notes-btn" class="mt-4 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-slate-900">Save Notes</button>
+                    <div id="save-notes-feedback" class="mt-2 text-sm text-green-600 dark:text-green-400"></div>
+                </div>
+                 <div class="mt-6">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-900 dark:text-white">Saved Notes</h3>
+                    <div id="saved-notes-display" class="p-6 bg-white dark:bg-slate-900/50 rounded-lg shadow-sm prose dark:prose-invert max-w-none">
+                        <p class="text-slate-500 dark:text-slate-400">Your saved notes will appear here.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('#sidebar-nav .nav-link');
+            const contentSections = document.querySelectorAll('main > .content-section');
+            const inheritanceDiagramBoxes = document.querySelectorAll('#inheritance-diagram .diagram-box');
+            const inheritanceContentSections = document.querySelectorAll('#inheritance-content .content-section');
+            const themeToggleButton = document.getElementById('theme-toggle');
+            const lightIcon = document.getElementById('theme-icon-light');
+            const darkIcon = document.getElementById('theme-icon-dark');
+            const notesTextarea = document.getElementById('notes-textarea');
+            const saveNotesBtn = document.getElementById('save-notes-btn');
+            const savedNotesDisplay = document.getElementById('saved-notes-display');
+            const saveNotesFeedback = document.getElementById('save-notes-feedback');
+
+            function updateThemeIcons() {
+                if (document.documentElement.classList.contains('dark')) {
+                    lightIcon.classList.remove('hidden');
+                    darkIcon.classList.add('hidden');
+                } else {
+                    lightIcon.classList.add('hidden');
+                    darkIcon.classList.remove('hidden');
+                }
+            }
+
+            updateThemeIcons();
+
+            themeToggleButton.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                if (document.documentElement.classList.contains('dark')) {
+                    localStorage.theme = 'dark';
+                } else {
+                    localStorage.theme = 'light';
+                }
+                updateThemeIcons();
+            });
+
+            function setActiveSection(targetId) {
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.target === targetId);
+                });
+                contentSections.forEach(section => {
+                    section.classList.toggle('active', section.id === targetId);
+                });
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = e.currentTarget.dataset.target;
+                    setActiveSection(targetId);
+                });
+            });
+
+            if (inheritanceDiagramBoxes.length) {
+                inheritanceDiagramBoxes.forEach(box => {
+                    box.addEventListener('click', (e) => {
+                        const targetId = e.currentTarget.dataset.target;
+                        inheritanceDiagramBoxes.forEach(b => b.classList.remove('active', 'border-indigo-500', 'bg-indigo-100', 'transform', 'scale-105'));
+                        e.currentTarget.classList.add('active', 'border-indigo-500', 'bg-indigo-100', 'transform', 'scale-105');
+                        inheritanceContentSections.forEach(section => {
+                            section.classList.toggle('active', section.dataset.id === targetId);
+                        });
+                    });
+                });
+            }
+
+            document.querySelectorAll('.copy-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const code = e.target.nextElementSibling.querySelector('code').innerText;
+                    const textarea = document.createElement('textarea');
+                    textarea.value = code;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    try {
+                        document.execCommand('copy');
+                        e.target.textContent = 'Copied!';
+                    } catch (err) {
+                        e.target.textContent = 'Failed!';
+                    }
+                    document.body.removeChild(textarea);
+                    setTimeout(() => { e.target.textContent = 'Copy'; }, 2000);
+                });
+            });
+
+            function setupTableFilter(inputId, tableBodyId) {
+                const searchInput = document.getElementById(inputId);
+                if (!searchInput) return;
+                searchInput.addEventListener('input', (e) => {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const tableRows = document.querySelectorAll(`#${tableBodyId} tr`);
+                    tableRows.forEach(row => {
+                        const text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(searchTerm) ? '' : 'none';
+                    });
+                });
+            }
+
+            setupTableFilter('modifier-search', 'modifier-table-body');
+            setupTableFilter('list-method-search', 'list-method-table-body');
+
+            function loadNotes() {
+                const savedNotes = localStorage.getItem('userNotes');
+                if (savedNotes) {
+                    notesTextarea.value = savedNotes;
+                    savedNotesDisplay.innerHTML = savedNotes.replace(/\n/g, '<br>');
+                }
+            }
+
+            saveNotesBtn.addEventListener('click', () => {
+                const notes = notesTextarea.value;
+                localStorage.setItem('userNotes', notes);
+                savedNotesDisplay.innerHTML = notes.replace(/\n/g, '<br>');
+                saveNotesFeedback.textContent = 'Notes saved successfully!';
+                setTimeout(() => { saveNotesFeedback.textContent = ''; }, 3000);
+            });
+
+            loadNotes();
+        });
+    </script>
+</body>
+</html>

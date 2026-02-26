@@ -1,0 +1,318 @@
+1. What is Azure Data Factory?
+
+2. What are the main components of ADF?
+ • Pipeline
+ • Activity
+ • Dataset
+ • Linked Service
+ • Trigger
+ • Integration Runtime
+
+3. What is the difference between Dataset and Linked Service?
+
+4. What are the different types of activities in ADF?
+ • Data Movement (Copy Activity)
+ • Data Transformation (Data Flow, Databricks, Stored Procedure)
+ • Control Activities (If, ForEach, Until, Switch)
+
+5. What is Integration Runtime? Types?
+ • Azure IR
+ • Self-hosted IR
+ • Azure SSIS IR
+
+6. What is Copy Activity?
+
+7. What are triggers in ADF?
+ • Schedule Trigger
+ • Tumbling Window Trigger
+ • Event-based Trigger
+
+8. How do you pass parameters in ADF?
+
+9. What is a pipeline parameter vs variable?
+
+10. What are system variables in ADF?
+
+⸻
+
+🔹 Intermediate Level (2–4 Years)
+
+11. What is Mapping Data Flow?
+
+12. Difference between Copy Activity and Data Flow?
+
+13. How do you handle incremental load in ADF?
+
+14. What is watermarking?
+
+15. How do you implement SCD Type 1 and Type 2 in ADF?
+
+16. What is ForEach activity? How do you control parallelism?
+
+17. What is Lookup activity?
+
+18. Difference between Lookup and Get Metadata activity?
+
+19. What is the use of Get Metadata activity?
+
+20. How do you handle error handling in ADF?
+
+21. What are dependency conditions in ADF?
+ • Success
+ • Failure
+ • Completion
+ • Skipped
+
+22. How do you monitor pipelines?
+
+23. How do you secure credentials in ADF?
+
+24. What is Azure Key Vault integration?
+
+25. What is a parameterized dataset?
+
+⸻
+
+🔹 Advanced Level (4–5 Years)
+
+26. How do you optimize performance of Copy Activity?
+
+27. How do you improve Data Flow performance?
+
+28. What is partitioning in Data Flow?
+
+29. What is Debug mode in ADF?
+
+30. How do you implement dynamic file loading?
+
+31. How do you move files from on-prem to Azure?
+
+32. What is CI/CD in ADF?
+
+33. How do you implement Dev–Test–Prod deployment?
+
+34. What are ARM templates in ADF?
+
+35. How do you handle schema drift?
+
+36. What is time-to-live (TTL) in Integration Runtime?
+
+37. Difference between Tumbling Window and Schedule Trigger?
+
+38. How do you implement metadata-driven pipelines?
+
+39. How do you call REST APIs using ADF?
+
+40. How do you handle large files (100GB+) in ADF?
+
+⸻
+
+🔹 Scenario-Based Questions (Very Important)
+
+41. How would you design a pipeline to load daily incremental data?
+
+42. How do you handle failure and restart logic?
+
+43. A file arrives late — how will you handle it?
+
+44. How do you copy data from SQL Server to ADLS?
+
+45. How do you orchestrate Databricks from ADF?
+
+46. How do you reduce pipeline execution cost?
+
+47. How do you process 1000 files dynamically?
+
+48. How do you implement logging framework in ADF?
+
+49. How do you load data from multiple source tables dynamically?
+
+50. Real-time vs batch processing in ADF
+
+
+1. What are the different types of Integration Runtimes (IR) in Azure Data Factory (ADF) and when should you use each one? (17:44)
+*   Integration Runtime (IR) Definition: An IR is the compute infrastructure used by Azure Data Factory to provide data integration capabilities across different network environments. It's the "engine" that enables data movement, activity dispatch, and data flow execution.
+*   Types of Integration Runtimes:
+*   Azure IR:
+*   Purpose: This is a fully managed, serverless compute that Azure Data Factory provides by default. It's used for connecting to data stores and computing services in Azure.
+*   When to use: Ideal for data movement between cloud data stores, dispatching activities to various compute services like Azure HDInsight or Azure Batch, and executing Data Flow activities. It's suitable when your source and destination are both in Azure or accessible over the public internet.
+*   Self-Hosted IR:
+*   Purpose: This IR is installed on an on-premises machine or a virtual machine in a private network (like Azure Virtual Network). It acts as a bridge to move data securely between private network data stores and Azure.
+*   When to use: Use this when your data sources or destinations are behind a corporate firewall, on-premises, or in a private network (e.g., SQL Server on-premises, SharePoint on-premises). It encrypts data in transit and allows you to control the network path.
+*   Azure-SSIS IR:
+*   Purpose: This IR is used to natively execute SQL Server Integration Services (SSIS) packages in Azure Data Factory. It's essentially a fully managed cluster of Azure VMs dedicated to running SSIS workloads.
+*   When to use: Use this if you have existing SSIS packages and want to lift and shift them to Azure without re-writing them. It provides a familiar SSIS execution environment in the cloud.
+
+2. How would you design a fault-tolerant ADF pipeline to process billions of records daily? (38:31)
+*   Solution Approach:
+1.  Retry Policy (39:09): Implement retry policies on activities that might experience transient failures (e.g., network issues, temporary database unavailability). This can be configured for each activity within the ADF pipeline.
+2.  Leverage Parallelism (39:19): Utilize mapping data flows to leverage parallelism. This involves dividing large datasets into smaller partitions, which significantly enhances the speed of data processing.
+3.  Failure Alerts and Notifications (39:33):
+*   Set up alerts: Configure alerts to notify stakeholders (e.g., email, SMS) when a pipeline fails. This involves going to the Azure Monitor tab, selecting "Alerts," then "Create alert rule."
+*   Configure conditions: Set the alert condition to trigger on "Failed activity runs metrics" (42:34).
+*   Define thresholds: For example, set the threshold count to "greater than 0" or "greater than or equal to 1" over a certain period (e.g., last 1 minute) (42:47).
+*   Action Groups: Configure an action group to specify who receives the notifications (e.g., email addresses, SMS numbers) (43:38-43:52).
+
+3. The ADF pipeline is taking too long to execute. How would you debug and optimize it? (45:15)
+*   Debugging and Optimization Steps:
+1.  Monitor the pipeline: The first step is always to monitor the pipeline's execution to identify the exact activity or stage where the bottleneck is occurring. This provides insights into the root cause.
+2.  Potential Root Causes and Solutions:
+*   Data Flow Optimization (45:54): If a Data Flow activity is slow, consider data pruning in the initial stages. Filtering or selecting only necessary columns and rows early in the data flow can significantly reduce processing time.
+*   Copy Activity Issues (45:56): If a Copy Activity is slow, especially when pulling data from on-premises sources to Azure, investigate the self-hosted integration runtime.
+*   Self-Hosted IR Throttling (46:05): The virtual machine hosting the self-hosted IR might be experiencing resource constraints (e.g., high CPU, memory, or network utilization). In such cases, upgrading the VM resources might be necessary.
+*   Source/Sink Performance (46:05): The performance of the source or sink data store itself could be a bottleneck. Check database performance, network latency, or storage I/O limits.
+*   Network Latency: High network latency between the IR and the data source/sink can slow down data transfer.
+*   Data Skew: In Data Flows, if data is heavily skewed (unevenly distributed), it can lead to performance issues.
+*   Best Answer Philosophy: Always start by stating that you will monitor the pipeline to find the root cause. Then, list potential causes and corresponding solutions. Avoid jumping directly to a solution without diagnosis, as the actual problem might be different.
+
+4. How would you implement incremental data load in Azure Data Factory when working with large transactional databases? (46:48)
+*   Two Major Approaches:
+1.  Watermark Tables Approach (47:44):
+*   Mechanism: Create a "watermark table" in a database (e.g., SQL Database). This table stores the last processed timestamp or a unique identifier (like a maximum ID) from the source data.
+*   Process:
+*   Before each pipeline run, retrieve the current watermark value from the watermark table.
+*   Use this watermark value in your copy activity or data flow query to fetch only new or updated records from the source that are greater than the watermark.
+*   After successfully loading the new data, update the watermark table with the latest timestamp or ID from the source data.
+*   Benefit: This is a standard and widely applicable incremental loading approach across various platforms.
+2.  Change Data Capture (CDC) Feature (47:51):
+*   Mechanism: Azure Data Factory has a built-in CDC feature that allows direct tracking of data changes in supported source data stores without needing manual watermark tables.
+*   Process: ADF can directly detect and process inserts, updates, and deletes from the source database.
+*   Benefit: Simplifies incremental loading by abstracting away the manual management of watermark logic. This is generally preferred if the source supports CDC and ADF's CDC feature can be leveraged.
+
+5. How would you build a real-time streaming pipeline using ADF resources only? (51:37)
+*   Scenario Example: A manager wants a file loaded into a container in a data lake to automatically trigger an ADF pipeline as soon as it arrives, and the pipeline should run continuously.
+*   Solution: Event-Based Triggers (53:02):
+*   Instead of using a schedule trigger that runs every minute (which is inefficient and consumes resources unnecessarily), use an event-based trigger.
+*   Event Grid Trigger: Configure an Event Grid trigger in ADF that listens for specific events in your Azure Data Lake Storage Gen2 (or Blob Storage) container, such as "Blob created" or "File arrived" (53:02).
+*   Workflow: When a new file is uploaded to the specified container, the Event Grid trigger automatically activates the ADF pipeline. This ensures the pipeline runs only when new data is available, optimizing resource usage and providing real-time processing.
+*   Configuration (Example):
+1.  Go to the "Manage" tab in ADF, then "Triggers."
+2.  Create a "New" trigger and select "Event-based" (53:02).
+3.  Specify the Azure subscription, storage account, and container to monitor.
+4.  Select the desired event type (e.g., "Blob created").
+5.  Optionally, filter by folder path or file name.
+6.  Link the trigger to your ADF pipeline.
+
+6. How would you process multiple files dynamically using a single Copy Activity in ADF? (24:49)
+*   Scenario: Load multiple data files (e.g., from REST APIs) using a single Copy Activity without using a ForEach loop or other iterating activities.
+*   Solution: Parameterized Dataset and Wildcard Path (25:31):
+1.  Parameterize Source Dataset:
+*   Create a dataset for your REST API source.
+*   Add a parameter to this dataset, for example, fileName.
+*   In the dataset's file path, use this parameter (e.g., @dataset().fileName).
+2.  Use Lookup Activity (25:50):
+*   Add a Lookup activity to your pipeline.
+*   Configure it to call the REST API that lists the files (e.g., a metadata API or an endpoint that returns a list of file names/URLs).
+*   Ensure the Lookup activity output is an array of file names or URLs.
+3.  For Each Activity (28:22):
+*   Connect the Lookup activity's output to a ForEach activity.
+*   In the ForEach activity's "Items" property, use the output of the Lookup activity (e.g., @activity('LookupActivity').output.value).
+*   Set the ForEach activity to iterate over each item (which will be a file name/URL).
+4.  Copy Activity inside ForEach (30:00):
+*   Inside the ForEach loop, add a Copy Activity.
+*   Source: For the source, use the parameterized REST API dataset. Pass the current item from the ForEach loop to the fileName parameter of the dataset (e.g., @item().name or @item().url depending on the Lookup output structure) (37:00).
+*   Sink: Configure your sink dataset (e.g., Azure Data Lake Storage Gen2). For dynamic file naming in the sink, you can also use expressions. For example, to save files with their original names and a .CSV extension: @{item().name}.csv or @{item().item.name}.csv if the Lookup output is nested (37:07).
+*   Important: When passing the item name to the sink file path, encapsulate it in curly braces @{} to treat it as an expression.
+*   Refinement for Single Copy Activity (Video's Specific Solution for "Single Copy Activity"):
+*   While the initial approach involves ForEach, the video's interpretation of "single copy activity" for dynamic file loading from REST APIs might focus on the Copy Activity's "file path type" properties for dynamic paths within the source dataset itself, combined with a list of files obtained from a prior step.
+*   For REST APIs that provide a list of file paths in their response, a single Copy Activity can handle multiple files if the source dataset is configured with a wildcard file path or a list of files directly retrieved and passed as a parameter.
+*   The video shows an example where a Get Metadata activity is used to get a list of child items, and this list is then iterated over by a ForEach loop, with a Copy Data activity inside. So while the prompt mentioned a "single copy activity," the solution provided still uses a ForEach loop to iterate through the files and call a Copy Data activity for each. The key is to dynamically pass the file name to the Copy Data activity within the loop.
+
+7. How would you store all file names in a variable in ADF? How can we get the number of files stored in a folder? (1:10:04)
+*   Getting File Names and Number of Files:
+1.  Get Metadata Activity (1:10:36):
+*   Add a Get Metadata activity to your pipeline.
+*   Configure its dataset to point to the folder containing the files.
+*   In the "Field list" of the Get Metadata activity, select "Child items" (1:10:36). This will return an array of objects, where each object represents a file or subfolder with its name and type properties.
+*   Correction/Clarification: The video states you cannot directly get the number of files using Get Metadata (1:10:30), but you can get "child items." You then use a variable and loop to count them.
+2.  Storing File Names in a Variable (1:12:00):
+*   Initialize an "Array" type variable (e.g., fileList).
+*   Use a ForEach Activity to iterate over the Child items output of the Get Metadata activity (e.g., @activity('GetMetadata1').output.childItems) (1:12:00).
+*   Inside the ForEach loop, use an Append Variable Activity (1:12:51).
+*   Configure the Append Variable activity to append the name property of each item to your fileList array variable (e.g., @item().name).
+*   This will build an array variable containing all the file names.
+3.  Getting the Number of Files:
+*   Once the fileList array variable is populated, you can get the number of files by using the length() expression on the array variable (e.g., @length(variables('fileList'))). This can be done in a Set Variable activity or passed to another activity.
+
+8. How would you integrate Databricks with Azure Data Factory? It sometimes fails due to transient issues. How would you handle this? (1:30:50)
+*   Integrating Databricks with ADF:
+1.  Databricks Notebook Activity: In ADF, use a "Databricks Notebook" activity (or "Databricks Jar" or "Databricks Python") (1:31:24).
+2.  Linked Service: Configure a Linked Service to connect ADF to your Azure Databricks workspace. This linked service requires the Databricks workspace URL and an access token.
+3.  Notebook Path: In the Databricks Notebook activity, specify the path to your Databricks notebook.
+4.  Parameters (Optional): Pass parameters from ADF to your Databricks notebook if needed.
+*   Handling Transient Issues:
+1.  Retry Policy: On the Databricks Notebook activity (or any Databricks activity), configure the "Retry" property (1:32:34). Set the number of retries and retry interval. This allows the activity to automatically re-attempt execution in case of temporary failures.
+2.  Failure Notification: Even after applying a retry policy, if the Databricks activity still fails, implement a mechanism to send notifications:
+*   On-Fail Activity: Use a "Web Activity" or "Send Email" activity (if available through a Logic App/Function) connected to the Databricks activity's "On failure" path (red arrow) (1:32:42).
+*   Alert Rule: As discussed in Question 2, set up an Azure Monitor alert rule for failed pipeline runs or specific activity failures to notify stakeholders.
+
+9. How would you delete only those files which are older than 10 days in ADF? (1:34:55)
+*   Solution Approach: This requires iterating through files and checking their last modified date.
+1.  Get Metadata Activity (1:36:47):
+*   Add a Get Metadata activity.
+*   Configure its dataset to point to the folder you want to scan.
+*   In the "Field list," select "Child items" (1:37:34). This retrieves the names and types of files/subfolders.
+*   Important: Get Metadata on the folder level only provides the folder's last modified date, not individual files (1:37:09).
+2.  ForEach Activity (1:37:29):
+*   Connect the Get Metadata activity's output (Child items) to a ForEach activity.
+*   The ForEach loop will iterate over each file/subfolder.
+3.  Get Metadata (Inside ForEach) (1:37:47):
+*   Inside the ForEach loop, add another Get Metadata activity.
+*   This inner Get Metadata activity's dataset should be configured to point to the current item (file) from the ForEach loop (e.g., using @item().name to build the file path).
+*   In this inner Get Metadata activity's "Field list," select "Last modified" (1:38:00). This will give you the last modified timestamp for each individual file.
+4.  If Condition Activity (1:38:04):
+*   Connect the inner Get Metadata activity's output to an If Condition activity.
+*   Condition: Use an expression to check if the file's Last modified date is older than 10 days from the current UTC time.
+*   Example expression: @less(activity('GetMetadata2').output.lastModified, adddays(utcnow(), -10)) (1:39:56)
+*   utcnow(): Gets the current UTC date and time.
+*   adddays(utcnow(), -10): Calculates the date 10 days ago.
+*   less(): Checks if the file's last modified date is less than (older than) 10 days ago.
+5.  Delete Activity (Inside If Condition - True Branch):
+*   If the condition is true (file is older than 10 days), add a "Delete" activity inside the "True" branch of the If Condition.
+*   Configure the Delete activity to delete the current file (@item().name) from the storage.
+
+10. You need to copy only those files which are not available in the destination. How would you achieve this in ADF? (1:41:23)
+*   Scenario: Compare files in a source folder with files in a destination folder and copy only the new ones.
+*   Solution: Using Get Metadata, ForEach, and If Condition (1:43:56):
+1.  Get Metadata (Source) (1:45:30):
+*   Add a Get Metadata activity for your source folder.
+*   Select "Child items" in the field list. (e.g., GetMetadata_Source)
+2.  Get Metadata (Destination) (1:46:08):
+*   Add another Get Metadata activity for your destination folder.
+*   Select "Child items" in the field list. (e.g., GetMetadata_Sink)
+3.  ForEach Activity (1:47:00):
+*   Connect the GetMetadata_Source output to a ForEach activity.
+*   Set "Items" to @activity('GetMetadata_Source').output.childItems. This will iterate through each file in the source.
+4.  If Condition (Inside ForEach) (1:48:00):
+*   Inside the ForEach loop, add an If Condition activity.
+*   Condition: Check if the current source file (@item().name) does not exist in the list of destination files.
+*   To do this, use the contains() function with the GetMetadata_Sink output.
+*   Example expression: @not(contains(activity('GetMetadata_Sink').output.childItems, item().name))
+*   Refined Expression (as shown in video): @not(contains(activity('GetMetadata_Sink').output.childItems[*].name, item().name)) (2:02:46) - this specifically checks the name property of child items.
+5.  Copy Data Activity (Inside If Condition - True Branch) (2:03:14):
+*   If the condition is true (file not in destination), add a Copy Data activity in the "True" branch.
+*   Source: Configure to copy the current file (@item().name) from the source folder.
+*   Sink: Configure to copy to the destination folder with the same file name.
+*   Alternative Design Shown (More Detailed in Video):
+*   The video also shows a design where the destination file list is first stored in a variable using Set Variable or Append Variable activities inside a loop if the destination is large or dynamic. However, the direct contains on GetMetadata_Sink.output.childItems is simpler if the destination file list is relatively small and can be retrieved in one go. The video's final successful design uses the contains logic directly on the GetMetadata_Sink output within the If Condition activity.
+
+11. How would you enforce a specific order of file processing (e.g., header.csv first, then data.csv) when using a ForEach activity in ADF? (2:25:46)
+*   Problem: By default, ForEach activities process items in parallel, or the order is not guaranteed when iterating over Child items from a Get Metadata activity.
+*   Solution: Sequential Processing in ForEach (2:27:00):
+1.  Get Metadata Activity: Use a Get Metadata activity to get the list of files (Child items).
+2.  ForEach Activity: Connect its output to a ForEach activity.
+3.  Sequential Checkbox: In the "Settings" tab of the ForEach activity, enable the "Sequential" checkbox (2:27:35).
+*   Checked: When checked, the ForEach activity will process each item in the input array one by one in the order they appear in the array. This ensures sequential execution.
+*   Unchecked (Default): When unchecked, the ForEach activity processes items in parallel, which is faster but doesn't guarantee order.
+*   Controlling Order within the Array: If you need a specific order (e.g., header.csv always first), you might need an additional step to sort or filter the Child items array from the Get Metadata activity before passing it to the ForEach. This could involve an Array variable and Filter activity or Union/Sort expressions to construct the desired ordered array. However, the "Sequential" checkbox ensures that whatever order is provided to the ForEach will be maintained.
+
+12. How would you call a single secret stored in Azure Key Vault in ADF? What about a dynamic approach? (2:04:20)
+*   Calling a Single Secret (Static Approach):
+1.  Azure Key Vault Linked Service: Create a new Linked Service in ADF of type "Azure Key Vault." You'll need to specify your Key Vault URL.
+2.  Web Activity: Use a "Web Activity" in your pipeline.
+3.  Method: Set the method to "GET."
+4.  URL: Construct the URL to retrieve the secret from Key Vault. The format is typically: [https://.vault.azure.net/secrets/?api-version=2016-10-01](https://.vault.azure.net/secrets/?api-version=2016-10-01) 5. **Authentication:** Configure authentication (e.g., Managed Identity if ADF has permissions to Key Vault). 6. **Secure Output:** Enable "Secure Output" on the Web Activity to prevent the secret from appearing in plain text in logs. 7. **Accessing the Secret:** The secret value will be in the output of the Web Activity, which you can then use in subsequent activities (e.g.,@activity('WebActivity1').output.value). * **Dynamic Approach (for multiple secrets or varying secret names):** 1. **Key Vault Linked Service:** Same as above. 2. **Pipeline Parameters/Variables:** Define a pipeline parameter or variable to hold the secret name (e.g.,secretName). 3. **Web Activity (Parameterized URL):** * Use a Web Activity. * Construct the URL dynamically using string concatenation and thesecretNameparameter/variable:@{concat('https://', variables('keyVaultName'), '.vault.azure.net/secrets/', parameters('secretName'), '?api-version=2016-10-01')}`
+*   This allows you to pass different secret names to the pipeline and retrieve them dynamically without hardcoding.
+4.  Looping (Optional): If you need to retrieve multiple secrets, you can combine this with a ForEach activity that iterates over a list of secret names.
+
+This covers all the questions and their detailed solutions as presented in the video.

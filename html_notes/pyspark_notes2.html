@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive PySpark Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Set theme on initial load to prevent FOUC (Flash of Unstyled Content)
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .code-block {
+            background-color: #1e293b; /* slate-800 */
+            color: #e2e8f0; /* slate-200 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            position: relative;
+            overflow-x: auto;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #475569; /* slate-600 */
+            color: #f8fafc; /* slate-50 */
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #64748b; /* slate-500 */
+        }
+        .nav-link {
+            transition: all 0.2s;
+        }
+        .nav-link.active {
+            background-color: #e2e8f0; /* slate-200 */
+            color: #0f172a; /* slate-900 */
+            font-weight: 600;
+        }
+        .dark .nav-link.active {
+            background-color: #334155; /* slate-700 */
+            color: #f8fafc; /* slate-50 */
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        /* Custom Table Styles */
+        .custom-table th, .custom-table td {
+            padding: 0.75rem;
+            border-bottom-width: 1px;
+            border-color: #e2e8f0;
+        }
+        .dark .custom-table th, .dark .custom-table td {
+            border-color: #334155;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+
+    <div class="flex h-screen">
+        <aside class="w-64 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex-shrink-0 flex flex-col">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">PySpark</h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Interactive Notes</p>
+                </div>
+                 <button id="theme-toggle" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500">
+                    <svg id="theme-icon-light" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    <svg id="theme-icon-dark" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 10.607a1 1 0 011.414 0l.707-.707a1 1 0 111.414 1.414l-.707.707a1 1 0 01-1.414 0zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z"></path></svg>
+                </button>
+            </div>
+            <nav id="sidebar-nav" class="p-2 flex flex-col space-y-1 flex-grow overflow-y-auto">
+                <a href="#" class="nav-link active" data-target="basics">1. Basics & Setup</a>
+                <a href="#" class="nav-link" data-target="dataframe-ops">2. DataFrame Operations</a>
+                <a href="#" class="nav-link" data-target="data-cleaning">3. Data Cleaning</a>
+                <a href="#" class="nav-link" data-target="transformations">4. Transformations</a>
+                <a href="#" class="nav-link" data-target="advanced-ops">5. Advanced Operations</a>
+                <a href="#" class="nav-link" data-target="optimization">6. Optimization & Skew</a>
+                <a href="#" class="nav-link" data-target="storage">7. Storage Formats</a>
+                <a href="#" class="nav-link" data-target="execution-flow">8. Execution Flow</a>
+                <a href="#" class="nav-link" data-target="rdd-vs-df">9. RDD vs DataFrame</a>
+                <a href="#" class="nav-link" data-target="core-concepts">10. Core Concepts</a>
+                <a href="#" class="nav-link" data-target="internals-tuning">11. Internals & Performance</a>
+                <a href="#" class="nav-link" data-target="configs-scenarios">12. Configs & Scenarios</a>
+                <a href="#" class="nav-link" data-target="interview-qa">13. Interview Q&A</a>
+                <a href="#" class="nav-link" data-target="my-notes">★ My Notes</a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-8 lg:p-10 overflow-y-auto">
+            
+            <section id="basics" class="content-section active">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">1. Basics & Setup</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">This section covers the fundamental setup for a PySpark application, including creating a SparkSession and loading data.</p>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm space-y-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">SparkSession</h3>
+                        <p class="mb-4">The <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">SparkSession</code> is the entry point to programming Spark with the DataFrame API. It provides a unified interface to interact with Spark's functionalities.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python">from pyspark.sql import SparkSession
+
+# Create a SparkSession
+spark = SparkSession.builder \\
+    .appName("MySparkApp") \\
+    .getOrCreate()</code></pre>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-6 mb-2">SparkSession vs. SparkContext</h3>
+                        <p class="mb-4">Historically (Pre-Spark 2.0), <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">SparkContext (sc)</code> was the main entry point.</p>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-md">
+                                <h4 class="font-bold text-slate-900 dark:text-white">SparkContext (sc)</h4>
+                                <p class="text-sm text-slate-600 dark:text-slate-400">Low-level entry point used primarily for the RDD API. In modern PySpark, you rarely need to access this directly unless doing low-level manipulation.</p>
+                            </div>
+                            <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-md bg-indigo-50 dark:bg-indigo-900/20">
+                                <h4 class="font-bold text-indigo-900 dark:text-indigo-100">SparkSession (spark)</h4>
+                                <p class="text-sm text-indigo-800 dark:text-indigo-200">Unified entry point introduced in Spark 2.0. It manages RDDs, DataFrames, Datasets, and configurations. It wraps SparkContext.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-6 mb-2">Running Spark Applications [cite: 563]</h3>
+                        <p class="mb-4">There are three main ways to run and deploy Spark applications:</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left custom-table text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 dark:bg-slate-800">
+                                        <th>Mode</th>
+                                        <th>Where Driver Runs</th>
+                                        <th>Use Case</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-slate-600 dark:text-slate-400">
+                                    <tr>
+                                        <td class="font-semibold">Local Mode</td>
+                                        <td>On the developer's single machine.</td>
+                                        <td>Testing, debugging, and small datasets [cite: 566-567].</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-semibold">Client Mode</td>
+                                        <td>On the client (submit) node.</td>
+                                        <td>Interactive jobs (notebooks, Spark Shell)[cite: 580]. Risk: If client fails, app fails[cite: 581].</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-semibold">Cluster Mode</td>
+                                        <td>Inside the cluster (managed by Cluster Manager).</td>
+                                        <td>Production, large-scale batch jobs. Offloads the driver from the client[cite: 576].</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-6 mb-2">Creating a DataFrame</h3>
+                        <p class="mb-4">You can create a DataFrame by reading from a source like a CSV file or from an in-memory collection. It's a best practice to provide a schema to avoid an extra job for schema inference.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python">from pyspark.sql.types import StructType, StructField, StringType, IntegerType
+
+# Reading from a CSV
+df_from_csv = spark.read.csv("path/to/your/file.csv", inferSchema=True, header=True)
+
+# Creating from in-memory data with a defined schema
+data = [("Alice", 25, "Delhi"), ("Bob", 30, "Mumbai")]
+schema = StructType([
+    StructField("name", StringType(), True),
+    StructField("age", IntegerType(), True),
+    StructField("city", StringType(), True)
+])
+
+df_from_data = spark.createDataFrame(data, schema)
+df_from_data.show()</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="dataframe-ops" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">2. DataFrame Operations</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Basic operations to inspect and understand your DataFrame's structure and content.</p>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Inspecting DataFrames</h3>
+                    <p class="mb-4">These commands help you get a quick overview of your data without loading the entire dataset into memory.</p>
+                    <div class="code-block">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code class="language-python"># Print the schema in a tree format
+df.printSchema()
+
+# Show the first 20 rows
+df.show()
+
+# Get a summary of numerical columns (count, mean, stddev, min, max)
+df.describe().show()
+
+# Get column names and data types
+print(df.columns)
+print(df.dtypes)
+
+# Count the total number of rows
+print(df.count())
+
+# Select specific columns
+df.select("name", "age").show()
+
+# Get distinct rows
+df.distinct().show()</code></pre>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="data-cleaning" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">3. Data Cleaning</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Techniques for handling missing or null values in your DataFrame.</p>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm space-y-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Handling Nulls</h3>
+                        <p class="mb-4">Spark provides the <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">.na</code> attribute on DataFrames for handling null values.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python"># Drop rows with any null values
+df.na.drop(how='any').show()
+
+# Drop rows where all values are null
+df.na.drop(how='all').show()
+
+# Fill nulls in all numeric columns with a specific value
+df.na.fill(0).show()
+
+# Fill nulls in specific columns with custom values
+df.na.fill({'age': 25, 'city': 'Unknown'}).show()</code></pre>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-6 mb-2">Replacing Values</h3>
+                        <p class="mb-4">Use <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">df.na.replace</code> to swap values in specific columns.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python"># Replace 'Unknown' with 'N/A' in the 'city' column
+df.na.replace('Unknown', 'N/A', 'city').show()
+
+# Replace multiple values using a dictionary
+df.na.replace({'Unknown': 'N/A', ' - ': 'Empty'}, subset=['city']).show()</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="transformations" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">4. Transformations</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Core transformations like filtering, aggregating, and adding columns.</p>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm space-y-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Filtering Data</h3>
+                        <p class="mb-4">Use the <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">.filter()</code> or <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">.where()</code> method to select a subset of rows.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python">from pyspark.sql.functions import col
+
+# Filter for a specific value
+df.filter(df.city == 'Delhi').show()
+
+# Filter with multiple conditions
+df.filter((col("age") >= 25) & (col("age") <= 35)).show()
+
+# Filter out null values
+df.filter(df.name.isNotNull()).show()</code></pre>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-6 mb-2">Grouping and Aggregating</h3>
+                        <p class="mb-4">The <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">.groupBy()</code> method is used to group data, followed by an aggregation function like <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">.count()</code>, <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">.sum()</code>, or <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">.agg()</code>.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python">from pyspark.sql.functions import avg, max, min, count
+
+# Group by a column and count occurrences
+df.groupBy("city").count().show()
+
+# Perform multiple aggregations at once
+df.groupBy("city").agg(
+    avg("age").alias("avg_age"),
+    max("age").alias("max_age")
+).show()</code></pre>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-6 mb-2">Map vs. FlatMap [cite: 700]</h3>
+                        <p class="mb-4">A common interview topic is the distinction between these two functional transformations.</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left custom-table text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 dark:bg-slate-800">
+                                        <th>Aspect</th>
+                                        <th>map</th>
+                                        <th>flatMap</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-slate-600 dark:text-slate-400">
+                                    <tr>
+                                        <td><strong>Output</strong></td>
+                                        <td>One element for each input element (1:1 mapping).</td>
+                                        <td>Zero, one, or many elements for each input element (1:Many).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Return Type</strong></td>
+                                        <td>Returns an RDD of the exact same number of elements.</td>
+                                        <td>Can return an RDD with more or fewer elements (flattens the result).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Example</strong></td>
+                                        <td><code class="text-xs">rdd.map(x => x*2)</code><br>Input: [1,2,3] -> Output: [2,4,6]</td>
+                                        <td><code class="text-xs">rdd.flatMap(x => x.split(" "))</code><br>Input: ["Hello World"] -> Output: ["Hello", "World"]</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="advanced-ops" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">5. Advanced Operations</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">More complex operations like window functions, UDFs, and joins.</p>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm space-y-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Window Functions</h3>
+                        <p class="mb-4">Window functions perform a calculation across a set of table rows that are somehow related to the current row. This is useful for tasks like ranking.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python">from pyspark.sql.window import Window
+from pyspark.sql.functions import row_number, col
+
+# Define a window partitioned by city and ordered by age
+window_spec = Window.partitionBy("city").orderBy(col("age").desc())
+
+# Add a rank column based on the window
+df.withColumn("rank_in_city", row_number().over(window_spec)).show()</code></pre>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-6 mb-2">User-Defined Functions (UDFs)</h3>
+                        <p class="mb-4">UDFs allow you to define custom functions in Python and apply them to your DataFrame columns. However, they can be a performance bottleneck and should be avoided if a built-in function is available.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python">from pyspark.sql.functions import udf, col
+from pyspark.sql.types import StringType
+
+# Define a Python function
+def categorize_age(age):
+    return "Adult" if age >= 18 else "Child"
+
+# Register the function as a UDF
+udf_categorize = udf(categorize_age, StringType())
+
+# Apply the UDF to create a new column
+df.withColumn("category", udf_categorize(col("age"))).show()</code></pre>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-6 mb-2">Joins</h3>
+                        <p class="mb-4">Combine two DataFrames based on a common key.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python"># Assume df1 and df2 are two DataFrames with a common 'id' column
+# Inner join
+df1.join(df2, on="id", how="inner").show()
+
+# Left outer join
+df1.join(df2, df1.id == df2.id, "left_outer").show()</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="optimization" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">6. Optimization & Skew</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Techniques to improve the performance of your Spark jobs, especially when dealing with uneven data distribution (skew).</p>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm space-y-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Broadcast Join</h3>
+                        <p>Use for joining a large DataFrame with a small one. The smaller DataFrame is sent to all worker nodes, avoiding a costly shuffle.</p>
+                        <div class="code-block mt-4">
+                             <button class="copy-btn">Copy</button>
+                             <pre><code class="language-python">from pyspark.sql.functions import broadcast
+
+# broadcast(small_df) explicitly marks the DataFrame to be broadcasted
+result = sales.join(broadcast(products), "product_id")
+result.show()</code></pre>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-4 mb-2">Caching and Persisting</h3>
+                        <p class="mb-4"><code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">cache()</code> is simply a shorthand for <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">persist(StorageLevel.MEMORY_ONLY)</code>.</p>
+                        
+                        <div class="mb-4">
+                            <p class="font-semibold text-slate-800 dark:text-slate-300">Storage Levels:</p>
+                            <ul class="list-disc list-inside text-sm text-slate-600 dark:text-slate-400 ml-2">
+                                <li><strong>MEMORY_ONLY:</strong> (Default for cache) Fast, but can cause OOM if data is too big.</li>
+                                <li><strong>MEMORY_AND_DISK:</strong> Spills to disk if memory is full. Slower but safer.</li>
+                                <li><strong>DISK_ONLY:</strong> Stores only on disk.</li>
+                            </ul>
+                        </div>
+
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python">from pyspark.storagelevel import StorageLevel
+
+df.cache() # Same as persist(StorageLevel.MEMORY_ONLY)
+df.persist(StorageLevel.MEMORY_AND_DISK) # Store in memory, spill to disk if full</code></pre>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-4 mb-2">Partitioning</h3>
+                        <p><code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">repartition(n)</code> increases or decreases partitions with a full shuffle, ensuring even data distribution. <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">coalesce(n)</code> reduces partitions without a full shuffle, which is faster but can lead to uneven distribution.</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-4 mb-2">Handling Data Skew with Salting</h3>
+                        <p class="mb-4">Data skew occurs when data is not evenly distributed across partitions, causing some tasks to take much longer. Salting is a technique to fix this by adding a random key to redistribute the skewed data more evenly.</p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python">from pyspark.sql.functions import rand, floor
+
+# Number of partitions to distribute the skewed key into
+n = 100 
+
+# Step 1: Add a "salt" key with a random value between 0 and n-1
+df_salted = df.withColumn("salt_key", floor(rand() * n))
+
+# Step 2: Repartition based on the original key AND the new salt key
+# This breaks up the skewed data into smaller, more manageable chunks.
+df_shuffled = df_salted.repartition(n, "original_skewed_key", "salt_key")</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="storage" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">7. Storage Formats</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Understanding different ways to store data for efficient processing.</p>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm space-y-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Write Modes</h3>
+                        <p class="mb-4">When saving DataFrames, you can specify how to handle existing data using <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">.mode()</code>.</p>
+                        <ul class="list-disc list-inside mb-4 text-slate-600 dark:text-slate-400">
+                            <li><strong>overwrite:</strong> Overwrites existing data.</li>
+                            <li><strong>append:</strong> Appends to existing data.</li>
+                            <li><strong>ignore:</strong> Ignores the write operation if data exists (no error).</li>
+                            <li><strong>error (default):</strong> Throws an error if data exists.</li>
+                        </ul>
+                        <div class="code-block">
+                             <button class="copy-btn">Copy</button>
+                             <pre><code class="language-python">df.write.mode("overwrite").parquet("/path/to/data")
+df.write.mode("append").parquet("/path/to/data")
+df.write.mode("ignore").parquet("/path/to/data")</code></pre>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Parquet vs. CSV</h3>
+                        <p class="mb-4">
+                            <strong>CSV:</strong> Row-based, plain text, larger file size, no schema stored with the data.
+                            <br>
+                            <strong>Parquet:</strong> Columnar, compressed, smaller file size, stores schema. It's much faster for big data analytics because it allows Spark to read only the necessary columns (column pruning).
+                        </p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python"># Write DataFrame to Parquet
+df.write.mode("overwrite").parquet("/path/to/output_parquet")
+
+# Write DataFrame to CSV
+df.write.mode("overwrite").csv("/path/to/output_csv")</code></pre>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mt-6 mb-2">Partitioning vs. Bucketing</h3>
+                        <p class="mb-4">
+                            <strong>Partitioning:</strong> Splits data into separate physical directories based on a column's values (e.g., <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">/country=US/</code>, <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">/country=UK/</code>). Best for low-cardinality columns used frequently in filters.
+                            <br>
+                            <strong>Bucketing:</strong> Divides data into a fixed number of files (buckets) within a partition directory based on hashing a column. Helps optimize joins and aggregations on high-cardinality columns.
+                        </p>
+                        <div class="code-block">
+                            <button class="copy-btn">Copy</button>
+                            <pre><code class="language-python"># Save DataFrame partitioned by "country"
+df.write \\
+  .mode("overwrite") \\
+  .partitionBy("country") \\
+  .parquet("/path/to/customers_partitioned")
+
+# Save DataFrame bucketed by customer_id into 8 buckets
+df.write \\
+  .mode("overwrite") \\
+  .bucketBy(8, "customer_id") \\
+  .sortBy("customer_id") \\
+  .saveAsTable("bucketed_customers")</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="execution-flow" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">8. Spark Execution Flow</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">How Spark translates your code into executable tasks on the cluster.</p>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm space-y-4">
+                    <ol class="list-decimal list-inside space-y-2">
+                        <li><strong>Write Code:</strong> You write a transformation (e.g., <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">df.filter(...)</code>). Due to <strong>lazy evaluation</strong>, nothing happens yet.</li>
+                        <li><strong>Logical Plan:</strong> Spark adds this transformation to a logical plan, which is a DAG (Directed Acyclic Graph) of steps.</li>
+                        <li><strong>Action Trigger:</strong> You call an action (e.g., <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">.show()</code> or <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">.count()</code>). This triggers the execution.</li>
+                        <li><strong>Catalyst Optimizer:</strong> Before execution, the Catalyst Optimizer analyzes the logical plan and applies rules to improve performance, such as <strong>Predicate Pushdown</strong> (moving filters closer to the data source) and <strong>Column Pruning</strong> (reading only necessary columns).</li>
+                        <li><strong>Physical Plan:</strong> The optimized logical plan is converted into a physical plan, which details exactly how the job will be executed.</li>
+                        <li><strong>Job Execution:</strong> The physical plan is broken into Stages, which are broken into Tasks. Tasks are the smallest unit of work, operating on a single partition of data. These tasks are sent to executor nodes to be run in parallel.</li>
+                    </ol>
+                    <h3 class="text-xl font-semibold text-slate-900 dark:text-white pt-4 mb-2">explain() Method</h3>
+                    <p class="mb-4">The <code class="bg-slate-200 dark:bg-slate-700 p-1 rounded text-sm">explain()</code> method shows you the physical execution plan, which is useful for debugging and understanding performance.</p>
+                    <div class="code-block">
+                        <button class="copy-btn">Copy</button>
+                        <pre><code class="language-python">from pyspark.sql.functions import col
+df.filter(col("age") > 30).select("name").explain()</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="rdd-vs-df" class="content-section">
+                <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">9. RDD vs. DataFrame</h2>
+                <p class="mb-6 text-slate-600 dark:text-slate-400">Understanding the two main data abstractions in Spark.</p>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800">
+                                    <th class="p-3">Feature</th>
+                                    <th class="p-3">RDD (Resilient Distributed Dataset)</th>
+                                    <th class="p-3">DataFrame</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Abstraction</td><td class="p-3">Low-level</td><td class="p-3">High-level</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Schema</td><td class="p-3">No (unstructured)</td><td class="p-3">Yes (structured, named columns)</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">Performance</td><td class="p-3">Slower (no optimization)</td><td class="p-3">Faster (Catalyst Optimizer)</td></tr>
+                                <tr class="border-b dark:border-slate-700"><td class="p-3 font-semibold">API</td><td class="p-3">Functional (map, filter)</td><td class="p-3">SQL-like (select, filter, groupBy)</td></tr>
+                                <tr><td class="p-3 font-semibold">Use Cases</td><td class="p-3">Unstructured data, fine-grained control</td><td class="p-3">Structured data, ETL, analytics</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="core-concepts" class="content-section">
+    <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">10. Core Concepts</h2>
+    <p class="mb-6 text-slate-600 dark:text-slate-400">Key concepts that underpin how Spark works.</p>
+    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm space-y-4">
+
+        <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">A Deep Dive into Apache Spark's Architecture</h3>
+        <p class="mb-4 text-slate-600 dark:text-slate-400">Apache Spark is a powerful, open-source, distributed computing system designed for big data processing and analytics. Its architecture is a key reason for its speed, scalability, and fault tolerance. This document breaks down the core components and concepts that make up the Spark architecture.</p>
+
+        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Core Components of Spark Architecture</h3>
+        <p class="mb-4 text-slate-600 dark:text-slate-400">A Spark application runs as a set of independent processes on a cluster, coordinated by the <strong>SparkSession</strong> object in your main program (the driver program).</p>
+        
+        <div class="space-y-4">
+            <h4 class="font-bold text-slate-900 dark:text-white">1. Driver Program</h4>
+            <p class="text-slate-600 dark:text-slate-400">The driver is the process running the <code>main()</code> function of your application and creating the SparkSession. It acts as the central coordinator of a Spark application.</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-300">Key Responsibilities:</p>
+            <ul class="list-disc list-inside text-slate-600 dark:text-slate-400">
+                <li><strong>Orchestration:</strong> It oversees the entire execution of the application.</li>
+                <li><strong>Analysis and Scheduling:</strong> It analyzes the user's code, converts it into a logical plan (a Directed Acyclic Graph or DAG), and then creates a physical execution plan. This plan is then broken down into smaller, executable units called tasks.</li>
+                <li><strong>Task Distribution:</strong> It works with the Cluster Manager to schedule these tasks on the executors.</li>
+                <li><strong>Monitoring:</strong> It tracks the status of the executors and the execution of tasks.</li>
+            </ul>
+
+            <h4 class="font-bold text-slate-900 dark:text-white">2. Executors</h4>
+            <p class="text-slate-600 dark:text-slate-400">Executors are worker processes launched on the worker nodes in the cluster. They are responsible for the actual execution of the tasks assigned by the driver.</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-300">Key Responsibilities:</p>
+            <ul class="list-disc list-inside text-slate-600 dark:text-slate-400">
+                <li><strong>Task Execution:</strong> They run the individual tasks and return the results to the driver.</li>
+                <li><strong>Data Storage:</strong> They can cache data partitions in memory or on disk for iterative computations.</li>
+                <li><strong>Communication:</strong> They communicate with the driver to report the status of the tasks.</li>
+            </ul>
+
+            <h4 class="font-bold text-slate-900 dark:text-white">3. Cluster Manager</h4>
+            <p class="text-slate-600 dark:text-slate-400">The Cluster Manager is responsible for allocating and managing resources (CPU, memory) for Spark applications. Spark is agnostic to the underlying cluster manager.</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-300">Common Cluster Managers:</p>
+            <ul class="list-disc list-inside text-slate-600 dark:text-slate-400">
+                <li><strong>Standalone:</strong> A simple cluster manager included with Spark that makes it easy to set up a cluster.</li>
+                <li><strong>Apache Hadoop YARN:</strong> A widely used resource manager in the Hadoop ecosystem.</li>
+                <li><strong>Apache Mesos:</strong> A general-purpose cluster manager.</li>
+                <li><strong>Kubernetes:</strong> A popular open-source container orchestration system.</li>
+            </ul>
+        </div>
+
+        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Data Abstractions in Spark</h3>
+        <p class="mb-4 text-slate-600 dark:text-slate-400">Spark provides three main data abstractions for working with distributed data:</p>
+        <div class="space-y-4">
+            <h4 class="font-bold text-slate-900 dark:text-white">1. Resilient Distributed Datasets (RDDs)</h4>
+            <p class="text-slate-600 dark:text-slate-400">RDDs are the fundamental data structure in Spark. They are immutable, fault-tolerant, and distributed collections of objects.</p>
+            <ul class="list-disc list-inside text-slate-600 dark:text-slate-400">
+                <li><strong>Resilient and Fault-Tolerant:</strong> RDDs track the lineage of transformations used to build them. If a partition of an RDD is lost, it can be recomputed from the original data using this lineage.</li>
+                <li><strong>Distributed:</strong> The data in an RDD is partitioned and distributed across the nodes in a cluster.</li>
+                <li><strong>Immutable:</strong> Once an RDD is created, it cannot be changed. Transformations on an RDD create a new RDD.</li>
+            </ul>
+
+            <h4 class="font-bold text-slate-900 dark:text-white">2. DataFrames</h4>
+            <p class="text-slate-600 dark:text-slate-400">Introduced in Spark 1.3, a DataFrame is a distributed collection of data organized into named columns. It is conceptually equivalent to a table in a relational database or a data frame in R/Python (like pandas), but with optimizations for distributed processing.</p>
+            <ul class="list-disc list-inside text-slate-600 dark:text-slate-400">
+                <li><strong>Structured Data:</strong> DataFrames have a schema, which provides structure to the data.</li>
+                <li><strong>Optimization:</strong> They are heavily optimized by Spark's internal engine, using the Catalyst optimizer and the Tungsten execution engine to generate highly efficient execution plans.</li>
+                <li><strong>Rich API:</strong> They provide a higher-level API for data manipulation.</li>
+            </ul>
+
+            <h4 class="font-bold text-slate-900 dark:text-white">3. Datasets</h4>
+            <p class="text-slate-600 dark:text-slate-400">Introduced in Spark 1.6, a Dataset is an extension of the DataFrame API that provides a type-safe, object-oriented programming interface. Datasets combine the performance benefits of DataFrames with the type safety of RDDs.</p>
+            <ul class="list-disc list-inside text-slate-600 dark:text-slate-400">
+                <li><strong>Type Safety:</strong> Datasets are strongly typed, which means that type errors can be caught at compile time (in statically-typed languages like Scala and Java).</li>
+                <li><strong>Best of Both Worlds:</strong> They offer the convenience of the DataFrame API with the flexibility and type safety of RDDs.</li>
+            </ul>
+        </div>
+
+        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Spark Execution Flow</h3>
+        <p class="mb-4 text-slate-600 dark:text-slate-400">The execution of a Spark application can be broken down into the following steps:</p>
+        <ol class="list-decimal list-inside text-slate-600 dark:text-slate-400 space-y-2">
+            <li><strong>Job Submission:</strong> The user submits a Spark application using <code>spark-submit</code>.</li>
+            <li><strong>Driver Initialization:</strong> The driver program is launched, and it creates a <code>SparkSession</code>.</li>
+            <li><strong>DAG Creation:</strong> The driver analyzes the transformations and actions in the user's code and creates a Directed Acyclic Graph (DAG). The DAG represents the sequence of computations to be performed. This happens because of lazy evaluation.</li>
+            <li><strong>DAG Scheduling:</strong> The DAG Scheduler splits the DAG into a set of stages. A stage is a collection of tasks that can be executed in parallel. Stages are created based on the shuffle boundaries in the transformations.</li>
+            <li><strong>Task Scheduling:</strong> The Task Scheduler sends the tasks from each stage to the executors for execution.</li>
+            <li><strong>Task Execution:</strong> The executors run the tasks on the data partitions.</li>
+            <li><strong>Result Collection:</strong> The results are sent back to the driver or written to an external storage system.</li>
+        </ol>
+
+        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">The Role of the Directed Acyclic Graph (DAG)</h3>
+        <p class="text-slate-600 dark:text-slate-400">The DAG is central to Spark's execution model. It represents the dependencies between different RDDs and the transformations applied to them.</p>
+        <ul class="list-disc list-inside text-slate-600 dark:text-slate-400">
+            <li><strong>Vertices:</strong> Represent RDDs or DataFrames.</li>
+            <li><strong>Edges:</strong> Represent the transformations to be applied.</li>
+        </ul>
+        <p class="mt-2 text-slate-600 dark:text-slate-400">When an action is called, the DAG is submitted to the DAG Scheduler, which optimizes the execution plan and divides it into stages. This allows Spark to execute tasks in parallel and efficiently recover from failures.</p>
+
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Transformations vs. Actions (Lazy Evaluation)</h3>
+            <p class="text-slate-600 dark:text-slate-400">A core principle of Spark is <strong>lazy evaluation</strong>. Spark operations are divided into two types:</p>
+            <ul class="list-disc list-inside space-y-2 mt-2">
+                <li class="text-slate-600 dark:text-slate-400"><strong>Transformations:</strong> These are operations (like <code>map()</code>, <code>filter()</code>, <code>groupByKey()</code>) that create a new DataFrame/RDD from an existing one. Transformations are lazy, meaning they don't execute immediately. Instead, they build up the DAG of computations.</li>
+                <li class="text-slate-600 dark:text-slate-400"><strong>Actions:</strong> These are operations (like <code>count()</code>, <code>collect()</code>, <code>save()</code>) that return a value to the driver program or write data to an external storage system. An action is what triggers the execution of the DAG.</li>
+            </ul>
+            <p class="mt-2 text-slate-600 dark:text-slate-400">This lazy approach allows Spark to optimize the entire execution plan before running any code, which can lead to significant performance improvements.</p>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">The Shuffle Phase</h3>
+            <p class="text-slate-600 dark:text-slate-400">A <strong>shuffle</strong> is the process of redistributing data across the partitions, often across different executors on the cluster. This is required for certain transformations (like <code>reduceByKey</code>, <code>groupBy</code>, or <code>join</code>) that need to group or aggregate data with the same key. Shuffling is a costly operation as it involves significant disk I/O and network I/O. Minimizing the number of shuffles is a key aspect of optimizing Spark jobs.</p>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">The Engine Behind DataFrames: Catalyst and Tungsten</h3>
+            <p class="text-slate-600 dark:text-slate-400">The high performance of DataFrames and Datasets comes from two key components under the hood:</p>
+            <ul class="list-disc list-inside space-y-2 mt-2">
+                <li class="text-slate-600 dark:text-slate-400"><strong>Catalyst Optimizer:</strong> This is Spark's advanced query optimizer. When you write DataFrame code or a SQL query, Catalyst converts it into a series of logical and physical plans, applying sophisticated rules and optimizations (like predicate pushdown and column pruning) to create the most efficient execution plan.</li>
+                <li class="text-slate-600 dark:text-slate-400"><strong>Tungsten Execution Engine:</strong> After Catalyst optimizes the plan, Tungsten takes over. It's a physical execution engine that optimizes Spark jobs by managing memory explicitly (avoiding the overhead of JVM garbage collection), generating optimized bytecode at runtime, and using columnar data layouts to improve CPU efficiency.</li>
+            </ul>
+        </div>
+        
+        <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Conclusion</h3>
+        <p class="text-slate-600 dark:text-slate-400">The architecture of Apache Spark, with its driver-executor model, powerful data abstractions, lazy evaluation, and DAG-based execution engine, is what makes it a leading platform for large-scale data processing. Understanding these core concepts is crucial for developing efficient and scalable Spark applications.</p>
+        
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Fault Tolerance</h3>
+            <p class="text-slate-600 dark:text-slate-400">Spark achieves fault tolerance through RDDs. Every RDD maintains a <strong>lineage</strong>, which is a graph of all the transformations used to create it. If a partition of data is lost on a node, Spark can use the lineage to recompute that specific partition from the original source data.</p>
+        </div>
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Broadcast Variables</h3>
+            <p class="text-slate-600 dark:text-slate-400">A read-only variable that is cached on each machine in the cluster rather than being shipped with every task. This is highly efficient for giving every node access to a large lookup table or machine learning model, reducing network communication costs.</p>
+        </div>
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Accumulators</h3>
+            <p class="text-slate-600 dark:text-slate-400">Shared variables that can only be "added" to by tasks running on the cluster. They are write-only for executors. The driver program can read the final aggregated value. They are useful for counters or sums, like tracking errors or processed records during a job.</p>
+        </div>
+    </div>
+</section>
+
+<section id="internals-tuning" class="content-section">
+    <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">11. Internals & Performance</h2>
+    <p class="mb-6 text-slate-600 dark:text-slate-400">Deep dive into Partitions, Shuffling, Joins, and the Optimizer.</p>
+
+    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm space-y-8">
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">1. Partitions: How many?</h3>
+            <ul class="list-disc list-inside space-y-2 text-slate-600 dark:text-slate-400">
+                <li><strong>When reading Parquet/CSV:</strong> Partitions = number of input file splits. Spark does not automatically repartition on read.</li>
+                <li><strong>After filter:</strong> No change. A filter does not cause a shuffle.</li>
+                <li><strong>After join / groupBy:</strong> Partitions reset to default = <strong>200</strong>.
+                    <br><code class="text-sm bg-slate-200 dark:bg-slate-700 px-1 rounded">spark.sql.shuffle.partitions = 200</code>
+                </li>
+            </ul>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">2. Shuffle</h3>
+            <p class="mb-2 text-slate-600 dark:text-slate-400">Shuffle is the process of exchanging data between executors when partitioning changes. It is an expensive operation.</p>
+            <p class="font-medium text-slate-800 dark:text-slate-300">Operations causing shuffle:</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                <span class="bg-slate-100 dark:bg-slate-800 p-2 rounded text-center text-sm">groupBy</span>
+                <span class="bg-slate-100 dark:bg-slate-800 p-2 rounded text-center text-sm">groupByKey</span>
+                <span class="bg-slate-100 dark:bg-slate-800 p-2 rounded text-center text-sm">join</span>
+                <span class="bg-slate-100 dark:bg-slate-800 p-2 rounded text-center text-sm">distinct</span>
+                <span class="bg-slate-100 dark:bg-slate-800 p-2 rounded text-center text-sm">reduceByKey</span>
+                <span class="bg-slate-100 dark:bg-slate-800 p-2 rounded text-center text-sm">orderBy</span>
+                <span class="bg-slate-100 dark:bg-slate-800 p-2 rounded text-center text-sm">repartition</span>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">3. Joins</h3>
+            <p class="mb-2 text-slate-600 dark:text-slate-400">Spark chooses the join type based on dataset size.</p>
+            <ul class="list-disc list-inside space-y-1 text-slate-600 dark:text-slate-400">
+                <li>Broadcast Hash Join (Fastest)</li>
+                <li>Shuffle Hash Join</li>
+                <li>Sort-Merge Join (Standard for large data)</li>
+                <li>Nested Loop Join (Rare, slow)</li>
+            </ul>
+            <div class="mt-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-md">
+                <h4 class="font-bold text-yellow-800 dark:text-yellow-200">Best Practice</h4>
+                <p class="text-sm text-yellow-700 dark:text-yellow-300 mb-2">Spark defaults to Broadcast join when the smaller side is < 10 MB (<code class="text-xs">spark.sql.autoBroadcastJoinThreshold = 10MB</code>).</p>
+                <p class="text-sm text-yellow-700 dark:text-yellow-300">Always broadcast small lookups explicitly:</p>
+                <code class="block mt-1 text-sm bg-black/10 dark:bg-black/30 p-1 rounded">broadcast(df_small)</code>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Catalyst Optimizer</h3>
+            <p class="mb-2 text-slate-600 dark:text-slate-400">The core of Spark SQL that converts a logical plan into an optimized physical plan.</p>
+            <ul class="list-disc list-inside space-y-2 text-slate-600 dark:text-slate-400">
+                <li><strong>Predicate Pushdown:</strong> The optimization where filters are "pushed down" to the data source (like Parquet or SQL DB). Instead of reading all data into Spark and then filtering, Spark asks the source to only return the relevant rows. This drastically reduces network I/O and memory usage.</li>
+                <li><strong>Constant folding:</strong> Pre-calculating expressions (e.g., <code>1 + 2</code> becomes <code>3</code>) before execution.</li>
+                <li><strong>Column pruning:</strong> Reading only the columns required by the query, ignoring the rest.</li>
+                <li><strong>Join reordering:</strong> Rearranging joins to minimize the size of intermediate datasets.</li>
+            </ul>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">4. AQE (Adaptive Query Execution)</h3>
+            <p class="mb-2 text-slate-600 dark:text-slate-400">Enabled by default in Spark 3+, AQE dynamically changes the plan <strong>at runtime</strong> based on completed stage statistics.</p>
+            <ul class="list-disc list-inside space-y-1 text-slate-600 dark:text-slate-400 mb-2">
+                <li>Dynamic switch to broadcast join</li>
+                <li>Coalesce shuffle partitions</li>
+                <li>Handle skewed joins</li>
+                <li>Optimize subqueries</li>
+            </ul>
+            <code class="text-sm bg-slate-200 dark:bg-slate-700 px-2 py-1 rounded">spark.sql.adaptive.enabled = true</code>
+        </div>
+        
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">5. File Reading Behavior</h3>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-md">
+                    <h4 class="font-bold mb-2">Parquet</h4>
+                    <ul class="text-sm space-y-2 text-slate-600 dark:text-slate-400">
+                        <li>✅ <strong>Splittable:</strong> Can be read in parallel.</li>
+                        <li>✅ <strong>Predicate pushdown supported:</strong> Only needed rows are read.</li>
+                        <li>✅ <strong>Columnar Storage:</strong> Fast reading of specific columns.</li>
+                        <li>✅ <strong>Schema included:</strong> No inference needed.</li>
+                    </ul>
+                </div>
+                <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-md">
+                     <h4 class="font-bold mb-2">CSV</h4>
+                    <ul class="text-sm space-y-2 text-slate-600 dark:text-slate-400">
+                        <li>✅ <strong>Splittable:</strong> Can be read in parallel.</li>
+                        <li>❌ <strong>No Predicate Pushdown:</strong> Must read the full file to filter.</li>
+                        <li>⚠️ <strong>Row-based:</strong> Must read every column in a row, even if you only select one.</li>
+                        <li>⚠️ <strong>Type Inference:</strong> Spark must scan the file twice (once to guess types, once to read data) unless schema is provided.</li>
+                        <li>⚠️ <strong>No Compression (Default):</strong> Text files are large compared to compressed binary Parquet.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="border-t border-slate-200 dark:border-slate-700 pt-6">
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">Spark Memory Management [cite: 42, 53]</h3>
+            <p class="mb-4 text-slate-600 dark:text-slate-400">Spark executors run as Java processes. The memory within the JVM Heap is divided into specific regions to balance storage (caching) and execution (processing).</p>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-semibold text-slate-800 dark:text-slate-300">Memory Allocation Formula</h4>
+                    <p class="text-sm font-mono bg-slate-100 dark:bg-slate-800 p-2 rounded mt-1 mb-4">
+                        Spark Memory = (Java Heap - Reserved 300MB) * spark.memory.fraction
+                    </p>
+                    <ul class="list-disc list-inside text-slate-600 dark:text-slate-400 space-y-2 text-sm">
+                        <li><strong>Reserved Memory:</strong> Fixed at 300MB for system recovery[cite: 72].</li>
+                        <li><strong>User Memory (25%):</strong> Stores user-defined data structures, UDFs, and metadata[cite: 71].</li>
+                        <li><strong>Spark Memory (75%):</strong> The pool managed by Spark, split further into Storage and Execution[cite: 68].</li>
+                    </ul>
+                </div>
+                <div class="bg-indigo-50 dark:bg-indigo-900/20 p-4 rounded-lg">
+                    <h4 class="font-semibold text-indigo-900 dark:text-indigo-100 mb-2">Inside Spark Memory (75%)</h4>
+                    <div class="space-y-3">
+                        <div class="bg-white dark:bg-slate-900 p-3 rounded border border-indigo-100 dark:border-indigo-800">
+                            <span class="font-bold text-indigo-600 dark:text-indigo-400">Storage Memory:</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 block">Used for caching and persisting data (.cache(), .persist()). Can be evicted if necessary. [cite: 69]</span>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-3 rounded border border-indigo-100 dark:border-indigo-800">
+                            <span class="font-bold text-indigo-600 dark:text-indigo-400">Execution Memory:</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 block">Used for shuffles, joins, sorts, and aggregations. Short-lived. [cite: 70]</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-slate-200 dark:border-slate-700 pt-6">
+            <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">Common Performance Issues & Fixes [cite: 621]</h3>
+            
+            <div class="space-y-4">
+                <div class="bg-red-50 dark:bg-red-900/10 p-4 rounded-lg border border-red-100 dark:border-red-900/30">
+                    <h4 class="font-bold text-red-900 dark:text-red-100">1. Small File Problem</h4>
+                    <p class="text-sm text-red-800 dark:text-red-200 mt-1"><strong>Issue:</strong> Too many small input files cause massive overhead in scheduling and file I/O (opening/closing many files)[cite: 628].</p>
+                    <p class="text-sm text-slate-700 dark:text-slate-300 mt-2 font-semibold">Fix:</p>
+                    <ul class="list-disc list-inside text-sm text-slate-600 dark:text-slate-400">
+                        <li>Use <code class="bg-white dark:bg-slate-800 px-1 rounded">.coalesce()</code> or <code class="bg-white dark:bg-slate-800 px-1 rounded">.repartition()</code> to reduce partition count before writing.</li>
+                        <li>Combine small files before processing if possible[cite: 630].</li>
+                    </ul>
+                </div>
+
+                <div class="bg-orange-50 dark:bg-orange-900/10 p-4 rounded-lg border border-orange-100 dark:border-orange-900/30">
+                    <h4 class="font-bold text-orange-900 dark:text-orange-100">2. Serialization Overhead</h4>
+                    <p class="text-sm text-orange-800 dark:text-orange-200 mt-1"><strong>Issue:</strong> High CPU usage due to converting objects to bytes for network transfer (Java serialization is slow)[cite: 648].</p>
+                    <p class="text-sm text-slate-700 dark:text-slate-300 mt-2 font-semibold">Fix:</p>
+                    <ul class="list-disc list-inside text-sm text-slate-600 dark:text-slate-400">
+                        <li>Use the <strong>Kryo</strong> serializer, which is much faster and more compact.</li>
+                        <li>Config: <code class="bg-white dark:bg-slate-800 px-1 rounded text-xs">spark.serializer = org.apache.spark.serializer.KryoSerializer</code>[cite: 649].</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="configs-scenarios" class="content-section">
+    <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">12. Configs & Scenarios</h2>
+    <p class="mb-6 text-slate-600 dark:text-slate-400">Reference for configurations and real-world implementation strategies.</p>
+
+    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm space-y-8">
+        
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">1. Repartition vs Coalesce</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left custom-table text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 dark:bg-slate-800">
+                            <th>Feature</th>
+                            <th>repartition(n)</th>
+                            <th>coalesce(n)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-600 dark:text-slate-400">
+                        <tr>
+                            <td>Shuffle</td>
+                            <td>✅ Causes shuffle</td>
+                            <td>❌ No shuffle</td>
+                        </tr>
+                        <tr>
+                            <td>Partition Count</td>
+                            <td>Can increase or decrease</td>
+                            <td>Only decreases</td>
+                        </tr>
+                        <tr>
+                            <td>Data Balance</td>
+                            <td>Balanced partitions</td>
+                            <td>Partitions become unbalanced</td>
+                        </tr>
+                        <tr>
+                            <td>Best Practice</td>
+                            <td>Use for distributing data evenly</td>
+                            <td>Use when decreasing partitions</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+             <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">Caching Strategy</h3>
+             <p class="text-slate-600 dark:text-slate-400 mb-2"><code>df.cache()</code> is lazy. <code>df.count()</code> triggers it.</p>
+             <p class="font-medium">When to cache?</p>
+             <ul class="list-disc list-inside text-slate-600 dark:text-slate-400">
+                 <li>Reused multiple times</li>
+                 <li>Expensive to compute</li>
+                 <li>Small enough to fit in memory</li>
+             </ul>
+        </div>
+        
+        <div>
+             <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">2. Skew Handling</h3>
+             <p class="text-slate-600 dark:text-slate-400 mb-2">Data skew causes slow tasks.</p>
+             <p class="font-medium">Fixes:</p>
+             <ul class="list-disc list-inside text-slate-600 dark:text-slate-400">
+                 <li>Salting keys</li>
+                 <li>Broadcast join small side</li>
+                 <li>Enable AQE skew handling</li>
+             </ul>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">3. Common Important Configurations</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left custom-table text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 dark:bg-slate-800">
+                            <th>Config</th>
+                            <th>Default</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-600 dark:text-slate-400">
+                        <tr>
+                            <td class="font-mono">spark.default.parallelism</td>
+                            <td>num cores</td>
+                            <td>RDD operations</td>
+                        </tr>
+                        <tr>
+                             <td class="font-mono">spark.sql.shuffle.partitions</td>
+                            <td>200</td>
+                            <td>Shuffle ops partitions</td>
+                        </tr>
+                        <tr>
+                             <td class="font-mono">spark.sql.autoBroadcastJoinThreshold</td>
+                            <td>10MB</td>
+                            <td>Broadcast join threshold</td>
+                        </tr>
+                        <tr>
+                             <td class="font-mono">spark.sql.adaptive.enabled</td>
+                            <td>true</td>
+                            <td>AQE</td>
+                        </tr>
+                         <tr>
+                             <td class="font-mono">spark.serializer</td>
+                            <td>Java</td>
+                            <td>Use Kryo (faster)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+             <p class="mt-2 text-sm text-slate-500">To enable Kryo: <code class="bg-slate-200 dark:bg-slate-700 px-1 rounded">spark.serializer=org.apache.spark.serializer.KryoSerializer</code></p>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-4">Real-World Example: Broadcast & Cache</h3>
+            <p class="mb-4 text-slate-600 dark:text-slate-400">
+                <strong>Scenario:</strong> Feature engineering for ML. <br>
+                Big fact table (500M rows) joined with a Small lookup table (5MB).
+            </p>
+            <div class="code-block mb-6">
+                <button class="copy-btn">Copy</button>
+<pre><code class="language-python"># Step 1: Broadcast dimension (fast join, avoids shuffle)
+df_joined = big_df.join(broadcast(lookup), "key")
+
+# Step 2: Cache joined data (used multiple times downstream)
+df_joined.cache()
+
+# Step 3: Many transformations reuse it without re-computing the join
+df_joined.groupBy("user").agg(...)
+df_joined.groupBy("product").agg(...)</code></pre>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left custom-table text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 dark:bg-slate-800">
+                            <th>Feature</th>
+                            <th>Broadcast</th>
+                            <th>Cache</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-600 dark:text-slate-400">
+                        <tr>
+                            <td class="font-semibold">Purpose</td>
+                            <td>Speed up joins</td>
+                            <td>Reuse DataFrame</td>
+                        </tr>
+                         <tr>
+                            <td class="font-semibold">Solves</td>
+                            <td>Shuffle</td>
+                            <td>Recomputation</td>
+                        </tr>
+                         <tr>
+                            <td class="font-semibold">Works on</td>
+                            <td>Small table</td>
+                            <td>Any DataFrame</td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold">When to use</td>
+                            <td>Joining small & big tables</td>
+                            <td>Reusing DF multiple times</td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold">Memory use</td>
+                            <td>Very small</td>
+                            <td>Large (be careful)</td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold">Risk</td>
+                            <td>None</td>
+                            <td>Can OOM if too big</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="interview-qa" class="content-section">
+    <h2 class="text-3xl font-bold mb-4 text-slate-900 dark:text-white">13. Interview Q&A</h2>
+    <p class="mb-6 text-slate-600 dark:text-slate-400">Common questions related to failure handling and distributed variables.</p>
+    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm space-y-8">
+        
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-4">Driver & Executor Failures [cite: 527-535]</h3>
+            
+            <div class="space-y-4">
+                <div class="p-4 border border-red-200 dark:border-red-900 rounded-md bg-red-50 dark:bg-red-900/20">
+                    <h4 class="font-bold text-red-900 dark:text-red-200">Q: What happens if the Driver fails?</h4>
+                    <p class="text-slate-700 dark:text-slate-300 mt-2">
+                        <strong>A:</strong> The entire Spark application fails. The driver is the "brain" and single point of failure. Recovery depends on the cluster manager (e.g., YARN can restart it), but the app generally stops [cite: 529-530].
+                    </p>
+                </div>
+
+                <div class="p-4 border border-green-200 dark:border-green-900 rounded-md bg-green-50 dark:bg-green-900/20">
+                    <h4 class="font-bold text-green-900 dark:text-green-200">Q: What happens if an Executor fails?</h4>
+                    <p class="text-slate-700 dark:text-slate-300 mt-2">
+                        <strong>A:</strong> The Driver detects the failure and re-schedules the failed tasks on another available executor. Spark uses the <strong>Lineage</strong> graph to recompute the lost data partitions. The application continues running [cite: 533-535].
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-4">Accumulators & Broadcast Variables [cite: 593-620]</h3>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-semibold text-slate-800 dark:text-slate-200 mb-2">Q: Are Accumulators mutable?</h4>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-3">
+                        No. From the executor's perspective, they are <strong>write-only</strong>. Only the Driver can read the value. They are used for counters/sums. [cite: 599-602]
+                    </p>
+                    <div class="text-xs bg-yellow-100 dark:bg-yellow-900/30 p-2 rounded text-yellow-800 dark:text-yellow-200">
+                        <strong>Warning:</strong> If a task fails and restarts, the accumulator might count the same record twice. Use for debugging only, not critical logic. [cite: 610-611]
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-slate-800 dark:text-slate-200 mb-2">Q: Are Broadcast Variables mutable?</h4>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                        No. Once created, they are <strong>read-only and immutable</strong>. This ensures consistency across all nodes. If you need to update the data, you must broadcast a new variable. [cite: 606, 619]
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section id="my-notes" class="content-section">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-3xl font-bold text-slate-900 dark:text-white">My Notes</h2>
+        <div class="space-x-2">
+            <button id="download-notes-btn" class="px-3 py-1 text-sm bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded text-slate-800 dark:text-slate-200 transition-colors">
+                Download .txt
+            </button>
+            <button id="clear-notes-btn" class="px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 rounded transition-colors">
+                Clear All
+            </button>
+        </div>
+    </div>
+    
+    <p class="mb-6 text-slate-600 dark:text-slate-400">Use this space to write down your own thoughts, code snippets, or reminders. Your notes will be saved in your browser and will be here when you return.</p>
+    
+    <div class="bg-white dark:bg-slate-900/50 p-6 rounded-lg shadow-sm">
+        <label for="notes-textarea" class="sr-only">Your Notes</label>
+        <textarea id="notes-textarea" class="w-full h-64 p-4 border border-slate-300 dark:border-slate-600 rounded-md bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:outline-none font-mono text-sm" placeholder="Start typing your notes here..."></textarea>
+        
+        <div class="flex justify-between items-center mt-4">
+            <div class="flex items-center space-x-4">
+                <button id="save-notes-btn" class="px-4 py-2 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-slate-900 transition-colors">
+                    Save Notes
+                </button>
+                <span id="save-notes-feedback" class="text-sm font-medium text-green-600 dark:text-green-400 opacity-0 transition-opacity duration-300"></span>
+            </div>
+            <button id="copy-notes-btn" class="text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 text-sm font-medium transition-colors">
+                Copy to Clipboard
+            </button>
+        </div>
+    </div>
+
+    <div class="mt-8">
+        <h3 class="text-2xl font-bold mb-4 text-slate-900 dark:text-white">Preview</h3>
+        <div id="saved-notes-display" class="p-6 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg shadow-inner prose dark:prose-invert max-w-none whitespace-pre-wrap font-mono text-sm">
+            <span class="text-slate-400 italic">No notes saved yet.</span>
+        </div>
+    </div>
+</section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('#sidebar-nav .nav-link');
+            const contentSections = document.querySelectorAll('main > .content-section');
+            const themeToggleButton = document.getElementById('theme-toggle');
+            const lightIcon = document.getElementById('theme-icon-light');
+            const darkIcon = document.getElementById('theme-icon-dark');
+            const notesTextarea = document.getElementById('notes-textarea');
+            const saveNotesBtn = document.getElementById('save-notes-btn');
+            const savedNotesDisplay = document.getElementById('saved-notes-display');
+            const saveNotesFeedback = document.getElementById('save-notes-feedback');
+            const downloadNotesBtn = document.getElementById('download-notes-btn');
+            const clearNotesBtn = document.getElementById('clear-notes-btn');
+            const copyNotesBtn = document.getElementById('copy-notes-btn');
+
+            function updateThemeIcons() {
+                if (document.documentElement.classList.contains('dark')) {
+                    lightIcon.classList.remove('hidden');
+                    darkIcon.classList.add('hidden');
+                } else {
+                    lightIcon.classList.add('hidden');
+                    darkIcon.classList.remove('hidden');
+                }
+            }
+
+            updateThemeIcons();
+
+            themeToggleButton.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                if (document.documentElement.classList.contains('dark')) {
+                    localStorage.theme = 'dark';
+                } else {
+                    localStorage.theme = 'light';
+                }
+                updateThemeIcons();
+            });
+
+            function setActiveSection(targetId) {
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.target === targetId);
+                });
+                contentSections.forEach(section => {
+                    section.classList.toggle('active', section.id === targetId);
+                });
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = e.currentTarget.dataset.target;
+                    setActiveSection(targetId);
+                });
+            });
+
+            // Set initial state
+            setActiveSection('basics');
+
+            document.querySelectorAll('.copy-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const code = e.target.nextElementSibling.innerText;
+                    const textarea = document.createElement('textarea');
+                    textarea.value = code;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    try {
+                        document.execCommand('copy');
+                        e.target.textContent = 'Copied!';
+                    } catch (err) {
+                        e.target.textContent = 'Failed!';
+                        console.error('Failed to copy text: ', err);
+                    }
+                    document.body.removeChild(textarea);
+                    setTimeout(() => { e.target.textContent = 'Copy'; }, 2000);
+                });
+            });
+
+            // --- My Notes Logic ---
+
+            function loadNotes() {
+                const savedNotes = localStorage.getItem('pysparkUserNotes');
+                if (savedNotes) {
+                    notesTextarea.value = savedNotes;
+                    savedNotesDisplay.textContent = savedNotes; // Use textContent for security/formatting
+                } else {
+                    savedNotesDisplay.innerHTML = '<span class="text-slate-400 italic">No notes saved yet.</span>';
+                }
+            }
+
+            function showFeedback(message, isError = false) {
+                saveNotesFeedback.textContent = message;
+                saveNotesFeedback.classList.remove('opacity-0', 'text-green-600', 'text-red-600', 'dark:text-green-400', 'dark:text-red-400');
+                saveNotesFeedback.classList.add(isError ? 'text-red-600' : 'text-green-600');
+                saveNotesFeedback.classList.add(isError ? 'dark:text-red-400' : 'dark:text-green-400');
+                
+                // Trigger reflow to restart transition
+                void saveNotesFeedback.offsetWidth;
+                saveNotesFeedback.classList.remove('opacity-0');
+
+                setTimeout(() => {
+                    saveNotesFeedback.classList.add('opacity-0');
+                }, 3000);
+            }
+
+            // Save
+            saveNotesBtn.addEventListener('click', () => {
+                const notes = notesTextarea.value;
+                localStorage.setItem('pysparkUserNotes', notes);
+                savedNotesDisplay.textContent = notes;
+                showFeedback('Notes saved successfully!');
+            });
+
+            // Download
+            downloadNotesBtn.addEventListener('click', () => {
+                const notes = notesTextarea.value;
+                if (!notes) {
+                    showFeedback('Nothing to download!', true);
+                    return;
+                }
+                const blob = new Blob([notes], { type: 'text/plain' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'pyspark_notes.txt';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            });
+
+            // Clear
+            clearNotesBtn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to delete all your notes? This cannot be undone.')) {
+                    localStorage.removeItem('pysparkUserNotes');
+                    notesTextarea.value = '';
+                    savedNotesDisplay.innerHTML = '<span class="text-slate-400 italic">No notes saved yet.</span>';
+                    showFeedback('All notes cleared.', true);
+                }
+            });
+
+            // Copy
+            copyNotesBtn.addEventListener('click', () => {
+                if (!notesTextarea.value) return;
+                notesTextarea.select();
+                document.execCommand('copy');
+                const originalText = copyNotesBtn.textContent;
+                copyNotesBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyNotesBtn.textContent = originalText;
+                }, 2000);
+            });
+
+            // Load on start
+            loadNotes();
+        });
+    </script>
+</body>
+</html>

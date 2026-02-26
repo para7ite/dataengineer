@@ -1,0 +1,67 @@
+todo
+unity catalog access different catalog to different user
+do zorder files check how it search
+in clustering column needs to be in first 32 column
+date handeling in spark
+
+
+Analyze this video and generate a comprehensive study guide. Organize the notes by the timestamps or chapters in the video.
+
+Requirements:
+
+    Concepts: Explain every theoretical concept mentioned in detail.
+
+    Code: Extract every single line of code shown or discussed. distinct code blocks for each example. Do not summarize the code; write it out fully with syntax highlighting.
+
+    Explanation: Add comments to the code blocks explaining what specific functions or lines are doing based on the speaker's explanation and if you will like diagram is important make text diagram for that
+
+    Formatting: Use Markdown, bolding for key terms, and bullet points for readability
+
+
+I have some raw notes taken from a video, and I need to add them to my existing topic.html notes file.
+
+Here are your instructions:
+
+    Clean the text: Remove all timestamps, speaker labels, and filler words from the raw video notes.
+
+    Do NOT summarize: Keep absolutely all the factual content, explanations, and details intact. I want the whole content, just without the video-specific formatting.
+
+    Format as HTML: Convert the cleaned notes into clean, well-structured HTML. Use appropriate tags like <h2>, <h3> for logical sections, <ul>/<li> for bullet points, <p> for paragraphs, and <strong> for key terms.
+
+    Merge and Rewrite: Integrate this new HTML content logically into my existing topic.html code. Ensure the styling and formatting remain consistent.
+
+    Output the complete, updated HTML code so I can replace my current file.
+
+Here is my Raw Notes:
+
+
+    "Please double-check the HTML code you just generated against the original text notes I provided.
+
+        Did you include every single bullet point and sub-point?
+
+        Are all code snippets included without truncation?
+
+        If you missed anything, please list exactly what was omitted and provide the corrected HTML block.
+
+
+
+I have an HTML file where I keep my notes. I will provide:
+1) My current HTML code
+2) A new set of notes text
+
+Your task:
+- Insert the new notes into the existing HTML properly.
+- Do remove or you can update and make it better.
+- Preserve all structure, styling, scripts, and formatting from the text i share dont remove anything from new notes.
+- Only add the new notes in a logical section.
+- If needed, create new sections/headings but do not alter old ones.
+- Return the full updated HTML code..
+
+trigger syntax
+create trigger [trigger_name] 
+[before | after]  
+{insert | update | delete}  
+on [table_name]  
+FOR EACH ROW
+BEGIN
+END;
